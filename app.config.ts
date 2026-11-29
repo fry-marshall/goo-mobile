@@ -1,0 +1,88 @@
+import type { ConfigContext, ExpoConfig } from 'expo/config';
+
+export const APP_VERSION = '2.0.0';
+export const BASE_IDENTIFIER = 'rentals.goo.app';
+
+// Filled in once the project is linked with `eas init` (the id is public, not a secret).
+export const EAS_PROJECT_ID = '';
+
+export type AppVariant = 'development' | 'staging' | 'production';
+
+const VARIANTS: Record<AppVariant, { name: string; suffix: string; scheme: string }> = {
+  development: { name: 'GoO (dev)', suffix: '.dev', scheme: 'goo-dev' },
+  staging: { name: 'GoO (staging)', suffix: '.staging', scheme: 'goo-staging' },
+  production: { name: 'GoO', suffix: '', scheme: 'goo' },
+};
+
+export function getAppVariant(value: string | undefined): AppVariant {
+  if (value === undefined || value === '') return 'development';
+  if (value in VARIANTS) return value as AppVariant;
+  throw new Error(`Unknown APP_VARIANT "${value}"`);
+}
+
+type Env = Record<string, string | undefined>;
+
+export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
+  const variant = getAppVariant(env.APP_VARIANT);
+  const { name, suffix, scheme } = VARIANTS[variant];
+  const identifier = `${BASE_IDENTIFIER}${suffix}`;
+
+  return {
+    ...config,
+    name,
+    slug: 'goo-mobile',
+    version: APP_VERSION,
+    scheme,
+    orientation: 'portrait',
+    icon: './assets/images/icon.png',
+    userInterfaceStyle: 'automatic',
+    runtimeVersion: { policy: 'fingerprint' },
+    ...(EAS_PROJECT_ID
+      ? {
+          updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+          extra: { ...config.extra, appVariant: variant, eas: { projectId: EAS_PROJECT_ID } },
+        }
+      : { extra: { ...config.extra, appVariant: variant } }),
+    ios: {
+      bundleIdentifier: identifier,
+      icon: './assets/expo.icon',
+      supportsTablet: false,
+      // Firebase config files are EAS file environment variables, never committed.
+      ...(env.GOOGLE_SERVICE_INFO_PLIST
+        ? { googleServicesFile: env.GOOGLE_SERVICE_INFO_PLIST }
+        : {}),
+    },
+    android: {
+      package: identifier,
+      adaptiveIcon: {
+        backgroundColor: '#E6F4FE',
+        foregroundImage: './assets/images/android-icon-foreground.png',
+        backgroundImage: './assets/images/android-icon-background.png',
+        monochromeImage: './assets/images/android-icon-monochrome.png',
+      },
+      predictiveBackGestureEnabled: false,
+      ...(env.GOOGLE_SERVICES_JSON ? { googleServicesFile: env.GOOGLE_SERVICES_JSON } : {}),
+    },
+    web: {
+      favicon: './assets/images/favicon.png',
+    },
+    plugins: [
+      'expo-router',
+      'expo-secure-store',
+      [
+        'expo-splash-screen',
+        {
+          backgroundColor: '#208AEF',
+          image: './assets/images/splash-icon.png',
+          imageWidth: 76,
+        },
+      ],
+    ],
+    experiments: {
+      typedRoutes: true,
+      reactCompiler: true,
+    },
+  };
+}
+
+export default ({ config }: ConfigContext): ExpoConfig => buildConfig(config, process.env);

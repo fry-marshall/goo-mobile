@@ -1,0 +1,53 @@
+import { APP_VERSION, buildConfig, getAppVariant } from './app.config';
+
+describe('app config', () => {
+  it('uses rentals.goo.app on iOS and Android in production', () => {
+    const config = buildConfig({}, { APP_VARIANT: 'production' });
+
+    expect(config.ios?.bundleIdentifier).toBe('rentals.goo.app');
+    expect(config.android?.package).toBe('rentals.goo.app');
+  });
+
+  it.each([
+    ['staging', 'rentals.goo.app.staging'],
+    ['development', 'rentals.goo.app.dev'],
+  ])('suffixes the identifier in %s', (variant, identifier) => {
+    const config = buildConfig({}, { APP_VARIANT: variant });
+
+    expect(config.ios?.bundleIdentifier).toBe(identifier);
+    expect(config.android?.package).toBe(identifier);
+  });
+
+  it('is version 2.0.0 in every variant', () => {
+    expect(APP_VERSION).toBe('2.0.0');
+    for (const variant of ['development', 'staging', 'production']) {
+      expect(buildConfig({}, { APP_VARIANT: variant }).version).toBe('2.0.0');
+    }
+  });
+
+  it('defaults to development and rejects an unknown variant', () => {
+    expect(getAppVariant(undefined)).toBe('development');
+    expect(() => getAppVariant('prod')).toThrow('Unknown APP_VARIANT "prod"');
+  });
+
+  it('reads the Firebase files only from EAS file variables', () => {
+    const withoutFiles = buildConfig({}, { APP_VARIANT: 'production' });
+    expect(withoutFiles.android?.googleServicesFile).toBeUndefined();
+    expect(withoutFiles.ios?.googleServicesFile).toBeUndefined();
+
+    const withFiles = buildConfig(
+      {},
+      {
+        APP_VARIANT: 'production',
+        GOOGLE_SERVICES_JSON: '/eas/google-services.json',
+        GOOGLE_SERVICE_INFO_PLIST: '/eas/GoogleService-Info.plist',
+      },
+    );
+    expect(withFiles.android?.googleServicesFile).toBe('/eas/google-services.json');
+    expect(withFiles.ios?.googleServicesFile).toBe('/eas/GoogleService-Info.plist');
+  });
+
+  it('uses the fingerprint runtime version policy for EAS Update', () => {
+    expect(buildConfig({}, {}).runtimeVersion).toEqual({ policy: 'fingerprint' });
+  });
+});
