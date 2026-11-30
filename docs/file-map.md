@@ -119,6 +119,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/when-sheet/month-calendar.tsx`          | screen  |
 | `src/screens/when-sheet/when-sheet.test.tsx`         | test    |
 | `src/screens/where-sheet/index.tsx`                  | screen  |
+| `src/screens/where-sheet/use-current-place.ts`       | screen  |
 | `src/screens/where-sheet/where-sheet.test.tsx`       | test    |
 
 ## 3. Sign in, create an account

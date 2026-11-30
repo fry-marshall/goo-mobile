@@ -1,15 +1,127 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { QueryState } from '@/components/query-state';
+import { daysLabel, departureLabel } from '@/features/search/day-choices';
+import { activeFiltersCount } from '@/features/search/search-params';
+import { useSearchStore } from '@/features/search/search-store';
+import { useVehicleSearch } from '@/features/search/use-vehicle-search';
+import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
+import { colors, fontSize, lineHeight, spacing } from '@/theme';
+
+import { SearchHeader } from './search-header';
+import { SortChips } from './sort-chips';
+import { VehicleCard } from './vehicle-card';
+
+// The search radius of the API (spec section 2).
+const SEARCH_RADIUS_KM = 50;
 
 export function SearchResultsScreen() {
+  const startDate = useSearchStore((state) => state.startDate);
+  const days = useSearchStore((state) => state.days);
+  const place = useSearchStore((state) => state.place);
+  const filters = useSearchStore((state) => state.filters);
+  const sort = useSearchStore((state) => state.sort);
+  const apply = useSearchStore((state) => state.apply);
+  const clearFilters = useSearchStore((state) => state.clearFilters);
+
+  const search = useVehicleSearch({ startDate, days, place, filters, sort });
+  const today = useMemo(() => new Date(), []);
+  const filtersCount = activeFiltersCount(filters);
+  const effectiveSort = sort ?? (place ? 'distance' : 'price');
+
+  const when = startDate
+    ? `${departureLabel(startDate, today)} · ${daysLabel(days)}`
+    : 'Choisir les jours';
+
   return (
-    <PlaceholderScreen
-      title="Voitures libres"
-      links={[
-        { label: 'Changer', href: '/search/when' },
-        { label: 'Lieu', href: '/search/where' },
-        { label: 'Filtres', href: '/search/filters' },
-        { label: 'Une voiture', href: '/cars/demo' },
-      ]}
-    />
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <View style={styles.header}>
+        <SearchHeader
+          placeLabel={place?.label ?? 'Autour d’Abidjan'}
+          daysLabel={when}
+          onChangePlace={() => router.push('/search/where')}
+          onChangeDays={() => router.push('/search/when')}
+        />
+        <SortChips
+          sort={effectiveSort}
+          hasLocation={place !== null}
+          activeFilters={filtersCount}
+          loading={search.isFetching && (search.data !== undefined || sort !== null)}
+          onSortChange={(next) => apply({ sort: next })}
+          onOpenFilters={() => router.push('/search/filters')}
+        />
+      </View>
+      <View style={styles.body}>
+        <QueryState
+          query={search}
+          skeleton="card"
+          errorMessages={VEHICLE_ERROR_MESSAGES}
+          isEmpty={(data) => data.items.length === 0}
+          empty={
+            filtersCount > 0 ? (
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>Enlevez un filtre pour en voir plus</Text>
+                <Button label="Tout effacer" variant="ghost" onPress={clearFilters} />
+              </View>
+            ) : (
+              <View style={styles.empty}>
+                <Text accessibilityRole="header" style={styles.emptyTitle}>
+                  {`Pas de voiture près de ${search.data?.area || place?.area || 'vous'}`}
+                </Text>
+                <Text style={styles.emptyText}>
+                  {`Aucune voiture à moins de ${SEARCH_RADIUS_KM} km pour l'instant`}
+                </Text>
+                <Button
+                  label="Changer de lieu"
+                  variant="ghost"
+                  onPress={() => router.push('/search/where')}
+                />
+              </View>
+            )
+          }
+        >
+          {(data) => (
+            <FlatList
+              data={data.items}
+              keyExtractor={(item) => item.id}
+              contentContainerStyle={styles.list}
+              renderItem={({ item }) => (
+                <VehicleCard vehicle={item} onPress={(id) => router.push(`/cars/${id}`)} />
+              )}
+            />
+          )}
+        </QueryState>
+      </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  header: {
+    backgroundColor: colors.surface,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.lg,
+    gap: spacing.xs,
+  },
+  body: { flex: 1, paddingHorizontal: spacing.xl },
+  list: { gap: spacing.xxl, paddingVertical: spacing.xl },
+  empty: { gap: spacing.md, paddingVertical: spacing.xxxl, alignItems: 'stretch' },
+  emptyTitle: {
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
+    fontWeight: '700',
+    color: colors.text,
+    textAlign: 'center',
+  },
+  emptyText: {
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+});
