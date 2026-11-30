@@ -39,6 +39,18 @@ export function makeRenterRental(
   };
 }
 
+/** The owner said yes: to pay before payment_deadline_at (approved_at + 4 h, D-023). */
+export function makeApprovedRenterRental(
+  overrides: Partial<RentalAsRenterItemDto> = {},
+): RentalAsRenterItemDto {
+  return makeRenterRental({
+    status: 'approved',
+    request_expires_at: null,
+    payment_deadline_at: '2026-11-26T13:00:00.000Z',
+    ...overrides,
+  });
+}
+
 export function makePaidRenterRental(
   overrides: Partial<RentalAsRenterItemDto> = {},
 ): RentalAsRenterItemDto {
