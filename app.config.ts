@@ -90,6 +90,15 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
         },
       ],
       [
+        'expo-image-picker',
+        {
+          cameraPermission:
+            "GoO utilise l'appareil photo pour les photos de votre voiture et de vos papiers.",
+          photosPermission:
+            'GoO utilise vos photos pour les photos de votre voiture et de vos papiers.',
+        },
+      ],
+      [
         'expo-splash-screen',
         {
           backgroundColor: '#208AEF',

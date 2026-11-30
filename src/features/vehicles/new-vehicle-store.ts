@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import type {
+  CreateVehicleDto,
   CreateVehicleDtoTransmission,
   CreateVehicleDtoVehicleType,
 } from '@/api/generated/model';
@@ -57,3 +58,31 @@ export const useNewVehicleStore = create<NewVehicleState>((set) => ({
   update: (patch) => set(patch),
   reset: () => set(initial),
 }));
+
+function given(price: number | null): number | undefined {
+  return price && price > 0 ? price : undefined;
+}
+
+/** The body of POST /vehicles; null while a step of the draft is missing. */
+export function toCreateVehicleDto(draft: NewVehicleDraft): CreateVehicleDto | null {
+  const { transmission, seats, vehicleType, location, payoutAccountId } = draft;
+  if (!transmission || !seats || !vehicleType || !location || !payoutAccountId) return null;
+  return {
+    brand: draft.brand,
+    model: draft.model,
+    year: draft.year,
+    transmission,
+    nb_seats: seats,
+    vehicle_type: vehicleType,
+    daily_price: given(draft.prices.dailyPrice),
+    daily_price_outside: given(draft.prices.dailyPriceOutside),
+    daily_price_driver: given(draft.prices.dailyPriceDriver),
+    daily_price_driver_outside: given(draft.prices.dailyPriceDriverOutside),
+    location: location.address,
+    location_latitude: location.latitude,
+    location_longitude: location.longitude,
+    area: location.area,
+    payout_account_id: payoutAccountId,
+    license_plate: draft.licensePlate.trim(),
+  };
+}
