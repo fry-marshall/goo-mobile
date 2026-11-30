@@ -215,6 +215,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/features/rentals/rental-filters.test.ts`        | test    |
 | `src/features/rentals/rental-filters.ts`             | feature |
 | `src/features/rentals/use-my-rentals.ts`             | feature |
+| `src/lib/share-file.ts`                              | other   |
 | `src/screens/my-payments/index.tsx`                  | screen  |
 | `src/screens/my-payments/my-payments.test.tsx`       | test    |
 | `src/screens/my-rentals/index.tsx`                   | screen  |
