@@ -1,4 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import {
+  getUsersFindPayoutAccountsQueryKey,
   useUsersCreatePayoutAccount,
   useUsersDeletePayoutAccount,
   useUsersFindPayoutAccounts,
@@ -8,10 +11,17 @@ export function usePayoutAccounts() {
   return useUsersFindPayoutAccounts();
 }
 
+function useRefreshPayoutAccounts() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: getUsersFindPayoutAccountsQueryKey() });
+}
+
+/** The caller refreshes the list when it needs it (the new-car flow uses the new id at once). */
 export function useAddPayoutAccount() {
   return useUsersCreatePayoutAccount();
 }
 
 export function useDeletePayoutAccount() {
-  return useUsersDeletePayoutAccount();
+  const refresh = useRefreshPayoutAccounts();
+  return useUsersDeletePayoutAccount({ mutation: { onSuccess: () => void refresh() } });
 }
