@@ -1,16 +1,28 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { http } from 'msw';
+import { Text } from 'react-native';
 
 import CarRoute from '@/app/(private)/vehicles/new/car';
+import IdentityRoute from '@/app/(private)/vehicles/new/identity';
 import PriceRoute from '@/app/(private)/vehicles/new/price';
 import { BRAND_MODELS, BRAND_SHORTCUTS } from '@/features/vehicles/brands';
 import { useNewVehicleStore } from '@/features/vehicles/new-vehicle-store';
+import { api, ok } from '@/test/envelope';
+import { makeVehicleMutation } from '@/test/factories/vehicle';
+import { makeUser } from '@/test/factories/user';
 import { renderRoutes, setSignedIn } from '@/test/routes';
+import { server } from '@/test/server';
 
 const ROUTES = {
   'vehicles/new/car': CarRoute,
   'vehicles/new/price': PriceRoute,
+  'vehicles/new/identity': IdentityRoute,
+  'vehicles/new/photos': () => <Text>Les photos</Text>,
 };
+
+// The types of the API, in this order (decision of 30/11).
+const VEHICLE_TYPES = ['Berline', 'SUV', '4x4', 'Monospace', 'Van', 'Pick-up', 'Camion'];
 
 // A choice may be a button or a radio button.
 const CHOICE = /^(button|radio)$/;
@@ -28,12 +40,13 @@ function choice(name: string | RegExp) {
   return screen.getByRole(CHOICE, { name });
 }
 
-/** Brand and model through the search, gearbox, seats and plate. */
+/** Brand and model through the search, type, gearbox, seats and plate. */
 async function fillCar(user: User) {
   await user.type(screen.getByPlaceholderText('Cherchez la marque'), 'Toyo');
   await user.press(await screen.findByRole(CHOICE, { name: 'Toyota' }));
   await user.type(await screen.findByPlaceholderText('Cherchez le modèle'), 'Coro');
   await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
+  await user.press(choice('SUV'));
   await user.press(choice('Automatique'));
   await user.press(choice('5'));
   await user.type(screen.getByLabelText(/plaque/i), '1234 AB 01');
@@ -74,8 +87,21 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
       await user.press(await screen.findByRole(CHOICE, { name: 'Toyota' }));
       await user.type(await screen.findByPlaceholderText('Cherchez le modèle'), 'Coro');
       await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
+      await user.press(choice('SUV'));
       await user.press(choice('Automatique'));
       await user.press(choice('5'));
+
+      expect(continueButton()).toBeDisabled();
+    });
+
+    it('keeps "Continuer" grey while the type of car is not chosen', async () => {
+      const { user } = await openCar();
+
+      await user.press(choice('Toyota'));
+      await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
+      await user.press(choice('Automatique'));
+      await user.press(choice('5'));
+      await user.type(screen.getByLabelText(/plaque/i), '1234 AB 01');
 
       expect(continueButton()).toBeDisabled();
     });
@@ -167,9 +193,55 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
           model: 'Corolla',
           transmission: 'automatic',
           seats: 5,
+          vehicleType: 'suv',
           licensePlate: '1234 AB 01',
         }),
       );
+    });
+  });
+
+  describe('asks for the type of car, with the types of the API in pills (decision of 30/11)', () => {
+    it('offers the 7 types of the API', async () => {
+      await openCar();
+
+      for (const type of VEHICLE_TYPES) {
+        expect(choice(type)).toBeOnTheScreen();
+      }
+    });
+
+    it('sends the chosen type as vehicle_type with POST /vehicles', async () => {
+      const createdVehicles: unknown[] = [];
+      server.use(
+        http.get(api('/users/me'), () => ok(makeUser({ identity_status: 'verified' }))),
+        http.post(api('/vehicles'), async ({ request }) => {
+          createdVehicles.push(await request.json());
+          return ok(makeVehicleMutation({ id: 'vehicle-new' }), 201);
+        }),
+      );
+      const { user, app } = await openCar();
+      await fillCar(user);
+      await act(() =>
+        useNewVehicleStore.getState().update({
+          prices: {
+            dailyPrice: 30000,
+            dailyPriceOutside: null,
+            dailyPriceDriver: null,
+            dailyPriceDriverOutside: null,
+          },
+          location: {
+            address: 'Rue des Jardins, Cocody, Abidjan',
+            area: 'Cocody',
+            latitude: 5.3599,
+            longitude: -3.9877,
+          },
+          payoutAccountId: 'payout-wave',
+        }),
+      );
+
+      await act(() => router.push('/vehicles/new/identity'));
+
+      await waitFor(() => expect(app.getPathname()).toBe('/vehicles/new/photos'));
+      expect(createdVehicles).toEqual([expect.objectContaining({ vehicle_type: 'suv' })]);
     });
   });
 });

@@ -1,4 +1,5 @@
 import type {
+  CreatePayoutAccountDtoOperator,
   VehiclesFindAvailableTransmission,
   VehiclesFindAvailableTypesItem,
   VehiclePhotoItemDtoSlot,
@@ -33,4 +34,11 @@ export const LISTING_STATE_LABELS: Record<VehicleMyListItemResponseDtoListingSta
   in_review: 'En vérification',
   paused: 'En pause',
   photos_missing: 'Photos à ajouter',
+};
+
+export const PAYOUT_OPERATOR_LABELS: Record<CreatePayoutAccountDtoOperator, string> = {
+  wave: 'Wave',
+  orange: 'Orange Money',
+  mtn: 'MTN MoMo',
+  moov: 'Moov Money',
 };

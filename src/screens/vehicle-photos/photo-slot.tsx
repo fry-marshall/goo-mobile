@@ -1,13 +1,66 @@
-import { Text } from 'react-native';
+import { Image } from 'expo-image';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
+import { PHOTO_SLOT_LABELS } from '@/features/vehicles/labels';
+import type { PhotoUploadStatus } from '@/features/vehicles/use-upload-vehicle-photo';
+import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 export type PhotoSlotProps = {
   slot: VehiclePhotoItemDtoSlot;
   url: string | undefined;
-  uploading: boolean;
+  status: PhotoUploadStatus;
   onPick: (slot: VehiclePhotoItemDtoSlot) => void;
 };
 
-export function PhotoSlot(_props: PhotoSlotProps) {
-  return <Text>PhotoSlot</Text>;
+const STATUS_TEXT: Record<PhotoUploadStatus, string> = {
+  empty: 'Ajouter',
+  waiting: 'En attente',
+  sending: 'Envoi…',
+  sent: 'Envoyée',
+  failed: 'Pas envoyée, on réessaie dès que le réseau revient',
+};
+
+export function PhotoSlot({ slot, url, status, onPick }: PhotoSlotProps) {
+  const label = PHOTO_SLOT_LABELS[slot];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${STATUS_TEXT[status]}`}
+      accessibilityState={{ busy: status === 'sending' }}
+      onPress={() => onPick(slot)}
+      style={[styles.slot, status === 'failed' ? styles.failed : null]}
+    >
+      {url ? (
+        <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" />
+      ) : null}
+      <View style={styles.caption}>
+        <Text style={styles.label}>{label}</Text>
+        <View style={styles.state}>
+          {status === 'sending' ? <ActivityIndicator color={colors.ink} /> : null}
+          <Text style={styles.status}>{STATUS_TEXT[status]}</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
 }
+
+const styles = StyleSheet.create({
+  slot: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    minHeight: sizes.skeletonCard * 0.75,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    backgroundColor: colors.neutralSoft,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  failed: { borderColor: colors.danger, borderStyle: 'solid' },
+  caption: { padding: spacing.sm, gap: spacing.xxs, backgroundColor: colors.surface },
+  label: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
+  state: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  status: { fontSize: fontSize.caption, lineHeight: lineHeight.caption, color: colors.textMuted },
+});
