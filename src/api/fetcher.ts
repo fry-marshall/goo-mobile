@@ -23,7 +23,7 @@ export type ErrorType<_Error> = ApiError;
 export type BodyType<Body> = Body;
 
 type TokenProvider = () => Promise<string | null> | string | null;
-type UnauthorizedHandler = () => void;
+type UnauthorizedHandler = (error: ApiError) => void;
 
 let getToken: TokenProvider = () => null;
 let onUnauthorized: UnauthorizedHandler = () => {};
@@ -104,8 +104,9 @@ export async function customFetch<T>(url: string, options: RequestInit = {}): Pr
 
     const body = await readBody(response);
     if (!response.ok || (isRecord(body) && body.is_error === true)) {
-      if (response.status === 401) onUnauthorized();
-      throw toApiError(response.status, body);
+      const error = toApiError(response.status, body);
+      if (response.status === 401) onUnauthorized(error);
+      throw error;
     }
     return unwrap(body) as T;
   } finally {

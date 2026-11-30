@@ -2,12 +2,20 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { queryClient } from '@/api/query-client';
+import { OfflineBanner } from '@/components/offline-banner';
+import { Toast } from '@/components/toast';
+import { setupOnlineManager } from '@/features/network/online-manager';
+import { connectSessionToApi } from '@/features/session/session-api';
 import { useSessionStore } from '@/features/session/session-store';
 
 // The splash stays until the session is read, so no wrong screen flashes and deep links wait.
 void SplashScreen.preventAutoHideAsync();
+connectSessionToApi();
+setupOnlineManager();
 
 export default function RootLayout() {
   const status = useSessionStore((state) => state.status);
@@ -25,21 +33,32 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={status !== 'locked'}>
-          <Stack.Screen name="(public)" />
-          <Stack.Protected guard={status === 'signedOut'}>
-            <Stack.Screen name="(auth)" />
+      <View style={styles.root}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={status !== 'locked'}>
+            <Stack.Screen name="(public)" />
+            <Stack.Protected guard={status === 'signedOut'}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+            <Stack.Protected guard={status === 'signedIn'}>
+              <Stack.Screen name="(private)" />
+            </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={status === 'signedIn'}>
-            <Stack.Screen name="(private)" />
+          <Stack.Protected guard={status === 'locked'}>
+            <Stack.Screen name="unlock" />
           </Stack.Protected>
-        </Stack.Protected>
-        <Stack.Protected guard={status === 'locked'}>
-          <Stack.Screen name="unlock" />
-        </Stack.Protected>
-        <Stack.Screen name="+not-found" />
-      </Stack>
+          <Stack.Screen name="+not-found" />
+        </Stack>
+        <SafeAreaView edges={['top']} pointerEvents="none" style={styles.banner}>
+          <OfflineBanner />
+        </SafeAreaView>
+        <Toast />
+      </View>
     </QueryClientProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  banner: { position: 'absolute', top: 0, left: 0, right: 0 },
+});

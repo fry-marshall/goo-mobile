@@ -1,7 +1,13 @@
 import { create } from 'zustand';
 
 import type { AuthTokensResponseDto } from '@/api/generated/model';
-import { SECURE_KEYS, clearSecureItems, getSecureItem, setSecureItem } from '@/lib/secure-storage';
+import {
+  SECURE_KEYS,
+  clearSecureItems,
+  deleteSecureItem,
+  getSecureItem,
+  setSecureItem,
+} from '@/lib/secure-storage';
 
 // signedOut: no account on the phone. locked: a refresh token is kept, the PIN or biometrics
 // unlock it ("Bonjour Awa"). signedIn: tokens in memory.
@@ -16,6 +22,7 @@ type SessionState = {
   profile: SessionProfile | null;
   hydrate: () => Promise<void>;
   signIn: (tokens: AuthTokensResponseDto, profile: SessionProfile) => Promise<void>;
+  lock: () => void;
   clear: () => Promise<void>;
 };
 
@@ -50,6 +57,16 @@ export const useSessionStore = create<SessionState>((set) => ({
       refreshToken: tokens.refresh_token,
       profile,
     });
+  },
+
+  // The access token is dropped; the saved account stays, so the PIN screen can unlock it.
+  lock: () => {
+    set((state) =>
+      state.refreshToken && state.profile
+        ? { status: 'locked', accessToken: null }
+        : { status: 'signedOut', accessToken: null, refreshToken: null, profile: null },
+    );
+    void deleteSecureItem(SECURE_KEYS.accessToken).catch(() => undefined);
   },
 
   clear: async () => {
