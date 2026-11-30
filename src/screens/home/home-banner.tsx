@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import type { HomeBannerContent } from '@/features/home/home-banner';
+import { useReturnCar } from '@/features/rentals/use-update-rental-status';
 import { formatAmount, formatDateTime, formatShortDate } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
@@ -15,6 +16,8 @@ type BannerView = {
   big?: string;
   lines: string[];
   action?: { label: string; href: Href };
+  /** "J'ai rendu la voiture" completes the rental before the rating (MOB-7). */
+  returnCarId?: string;
 };
 
 function carName(vehicle: { brand: string; model: string }): string {
@@ -72,7 +75,7 @@ function describe(banner: RentalBanner): BannerView {
           formatDateTime(rental.end_date),
           `${carName(rental.vehicle)} · chez ${rental.owner.display_name}`,
         ],
-        action: { label: "J'ai rendu la voiture", href: `/rentals/${rental.id}/rate` as Href },
+        returnCarId: rental.id,
       };
     }
     case 'requestSent':
@@ -85,6 +88,13 @@ function describe(banner: RentalBanner): BannerView {
         ],
       };
   }
+}
+
+function ReturnCarButton({ rentalId }: { rentalId: string }) {
+  const { returnCar, isPending } = useReturnCar(rentalId);
+  return (
+    <Button label="J'ai rendu la voiture" needsNetwork loading={isPending} onPress={returnCar} />
+  );
 }
 
 /** The most urgent thing of the signed-in user, then "+ N autres locations · Voir". */
@@ -108,6 +118,7 @@ export function HomeBanner({ banner, otherRentalsCount }: HomeBannerProps) {
         ))}
       </View>
       {action ? <Button label={action.label} onPress={() => router.push(action.href)} /> : null}
+      {view.returnCarId ? <ReturnCarButton rentalId={view.returnCarId} /> : null}
       {otherRentalsCount > 0 ? (
         <Pressable
           accessibilityRole="button"

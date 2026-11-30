@@ -1,5 +1,16 @@
-import { useRentalsAddRentalNote } from '@/api/generated/rentals/rentals';
+import { useQueryClient } from '@tanstack/react-query';
+
+import {
+  getRentalsFindUserRentalsQueryKey,
+  useRentalsAddRentalNote,
+} from '@/api/generated/rentals/rentals';
 
 export function useRateRental() {
-  return useRentalsAddRentalNote();
+  const queryClient = useQueryClient();
+  return useRentalsAddRentalNote({
+    mutation: {
+      onSettled: () =>
+        queryClient.invalidateQueries({ queryKey: getRentalsFindUserRentalsQueryKey() }),
+    },
+  });
 }
