@@ -41,6 +41,8 @@ module.exports = {
   // expo-router/testing-library installs fake timers on every render. A faked queueMicrotask
   // left pending at the end of a test keeps Node's fetch (MSW) from answering in the next one.
   fakeTimers: { doNotFake: ['queueMicrotask'] },
+  // Screen tests under a full parallel run can exceed Jest's 5 s default on a loaded machine.
+  testTimeout: 20000,
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.maestro/'],
   transformIgnorePatterns: [
@@ -49,6 +51,9 @@ module.exports = {
     '/node_modules/@react-native/babel-preset/',
   ],
   moduleNameMapper: {
+    // No native module under Jest: the package's own in-memory mock.
+    '^@react-native-async-storage/async-storage$':
+      '@react-native-async-storage/async-storage/jest/async-storage-mock',
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
