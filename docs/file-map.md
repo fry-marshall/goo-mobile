@@ -438,6 +438,7 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 | `src/test/handlers/users.ts`                | other |
 | `src/test/handlers/vehicles.ts`             | other |
 | `src/test/render.tsx`                       | other |
+| `src/test/routes.tsx`                       | other |
 | `src/test/server.ts`                        | other |
 | `src/test/setup.ts`                         | other |
 | `tsconfig.json`                             | other |
