@@ -23,6 +23,8 @@ const ESM_PACKAGES = [
   'tldts-core',
   'cookie',
   '@open-draft/until',
+  // expo-router/testing-library loads it through its tab navigator.
+  'standard-navigation',
 ];
 
 const preset = require('jest-expo/jest-preset');

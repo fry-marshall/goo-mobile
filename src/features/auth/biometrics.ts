@@ -15,3 +15,7 @@ export function unlockWithBiometrics(): Promise<string | null> {
 export function setBiometricsEnabled(_enabled: boolean): Promise<void> {
   return notImplemented('setBiometricsEnabled');
 }
+
+export function isBiometricsEnabled(): Promise<boolean> {
+  return notImplemented('isBiometricsEnabled');
+}
