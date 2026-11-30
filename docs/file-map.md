@@ -210,10 +210,14 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/app/(private)/payments/index.tsx`               | route   |
 | `src/app/(private)/rentals/[id]/index.tsx`           | route   |
 | `src/app/(private)/rentals/index.tsx`                | route   |
+| `src/features/network/app-focus.ts`                  | feature |
+| `src/features/payments/messages.ts`                  | feature |
+| `src/features/payments/payment-labels.ts`            | feature |
 | `src/features/payments/use-download-receipt.ts`      | feature |
 | `src/features/payments/use-my-payments.ts`           | feature |
 | `src/features/rentals/rental-filters.test.ts`        | test    |
 | `src/features/rentals/rental-filters.ts`             | feature |
+| `src/features/rentals/rental-labels.ts`              | feature |
 | `src/features/rentals/use-my-rentals.ts`             | feature |
 | `src/lib/share-file.ts`                              | other   |
 | `src/screens/my-payments/index.tsx`                  | screen  |
