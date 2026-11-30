@@ -1,22 +1,562 @@
+import { screen, userEvent, within } from '@testing-library/react-native';
+import { http } from 'msw';
+import { Linking, Text } from 'react-native';
+
+import HomeRoute from '@/app/(public)/index';
+import type { UserRentalsResponseDto } from '@/api/generated/model';
+import { formatAmount, formatSignedAmount } from '@/lib/format';
+import { api, ok } from '@/test/envelope';
+import {
+  makeOwnerRental,
+  makePaidRenterRental,
+  makeRenterRental,
+  makeRentals,
+} from '@/test/factories/rental';
+import { makeSearch } from '@/test/factories/vehicle';
+import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
+import { server } from '@/test/server';
+
+type Permission = 'granted' | 'denied' | 'undetermined';
+
+type LocationMock = {
+  getForegroundPermissionsAsync: jest.Mock;
+  requestForegroundPermissionsAsync: jest.Mock;
+  getCurrentPositionAsync: jest.Mock;
+};
+
+const mockLocationState: { permission: Permission; answer: Permission } = {
+  permission: 'undetermined',
+  answer: 'denied',
+};
+
+// The phone's location permission and position (expo-location, expo-react-native skill §4).
+jest.mock(
+  'expo-location',
+  () => {
+    const response = () => ({
+      status: mockLocationState.permission,
+      granted: mockLocationState.permission === 'granted',
+      canAskAgain: true,
+      expires: 'never',
+    });
+    const position = async () => ({
+      coords: { latitude: 5.3599, longitude: -3.9877, accuracy: 20 },
+      timestamp: 0,
+    });
+    return {
+      getForegroundPermissionsAsync: jest.fn(async () => response()),
+      requestForegroundPermissionsAsync: jest.fn(async () => {
+        mockLocationState.permission = mockLocationState.answer;
+        return response();
+      }),
+      getCurrentPositionAsync: jest.fn(position),
+      getLastKnownPositionAsync: jest.fn(position),
+      Accuracy: { Lowest: 1, Low: 2, Balanced: 3, High: 4, Highest: 5, BestForNavigation: 6 },
+      PermissionStatus: { GRANTED: 'granted', DENIED: 'denied', UNDETERMINED: 'undetermined' },
+    };
+  },
+  { virtual: true },
+);
+
+const Location = jest.requireMock<LocationMock>('expo-location');
+
+const requests = trackRequests();
+
+const HOME_ROUTES = {
+  index: HomeRoute,
+  phone: () => <Text>Votre numéro</Text>,
+  'quiz/index': () => <Text>Code de la route</Text>,
+  'search/when': () => <Text>Quel jour</Text>,
+  'rentals/index': () => <Text>Mes locations</Text>,
+  'location-intro': () => <Text>Position</Text>,
+};
+
+const SWIFT = {
+  id: 'vehicle-swift',
+  brand: 'Suzuki',
+  model: 'Swift',
+  year: 2020,
+  main_photo: 'https://cdn.goo.test/swift-front.jpg',
+  area: 'Marcory',
+};
+
+const PRADO = {
+  id: 'vehicle-prado',
+  brand: 'Toyota',
+  model: 'Prado',
+  year: 2019,
+  main_photo: 'https://cdn.goo.test/prado-front.jpg',
+  area: 'Plateau',
+};
+
+function freeCars(total: number, area: string) {
+  server.use(
+    http.get(api('/vehicles/available'), () => ok(makeSearch({ items: [], total, area }))),
+  );
+}
+
+function rentalsOfApi(rentals: UserRentalsResponseDto) {
+  server.use(http.get(api('/rentals/me'), () => ok(rentals)));
+}
+
+function countRequests() {
+  return requestsTo(requests, 'GET', '/vehicles/available');
+}
+
+beforeEach(() => {
+  mockLocationState.permission = 'undetermined';
+  mockLocationState.answer = 'denied';
+  jest.clearAllMocks();
+});
+
+afterEach(() => {
+  setSignedOut();
+  jest.restoreAllMocks();
+});
+
 describe('1. Opening and visitor home — HomeScreen', () => {
-  it.todo(
-    'when the location is refused, says "Voitures libres à Abidjan" without an error message, with "Voir les plus proches de moi" asking again',
-  );
-  it.todo('with a location, shows the number of free cars from the API (50 km) and the area');
-  it.todo('shows a free cars count that matches the list (50 km radius)');
-  it.todo(
-    'for a visitor, shows the rounds Se connecter, Code de la route and Aide, without "Mettre ma voiture"',
-  );
-  it.todo(
-    'never shows a visitor a button that needs an account, except "Se connecter" and "Demander" on a car page',
-  );
-  it.todo('"Aide" opens WhatsApp, or the browser when WhatsApp is not installed');
-  it.todo(
-    'signed in, the banner shows the most urgent thing: keys today > requests to answer > to pay > paid > in progress > request sent > free cars',
-  );
-  it.todo('shows "+ 2 autres locations · Voir" when there are other rentals');
-  it.todo('the Locations round shows to pay + to answer, from the API (F5, D-021)');
-  it.todo(
-    'groups the rentals into "À faire", "À venir" and "Terminées", with photo, sentence, state and amount from the API',
-  );
+  describe('without the location', () => {
+    it('says "Voitures libres à Abidjan" with the count of the API, without an error message', async () => {
+      mockLocationState.permission = 'denied';
+      freeCars(480, 'Plateau');
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Voitures libres à Abidjan')).toBeOnTheScreen();
+      expect(await screen.findByText('480')).toBeOnTheScreen();
+      expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
+      expect(
+        screen.getByRole('button', { name: 'Voir les plus proches de moi' }),
+      ).toBeOnTheScreen();
+    });
+
+    it('counts the free cars around the Abidjan centre: no point is sent to the API', async () => {
+      mockLocationState.permission = 'denied';
+      freeCars(480, 'Plateau');
+
+      await renderRoutes(HOME_ROUTES);
+      await screen.findByText('480');
+
+      const [count] = countRequests();
+      expect(count?.url.searchParams.get('limit')).toBe('0');
+      expect(count?.url.searchParams.has('lat')).toBe(false);
+      expect(count?.url.searchParams.has('lng')).toBe(false);
+    });
+
+    it('"Voir les plus proches de moi" asks for the location again, then shows the cars near the user', async () => {
+      mockLocationState.permission = 'denied';
+      mockLocationState.answer = 'granted';
+      server.use(
+        http.get(api('/vehicles/available'), ({ request }) => {
+          const near = new URL(request.url).searchParams.has('lat');
+          return ok(
+            makeSearch({ items: [], total: near ? 124 : 480, area: near ? 'Cocody' : 'Plateau' }),
+          );
+        }),
+      );
+      const user = userEvent.setup();
+      await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Voir les plus proches de moi' }));
+
+      expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalled();
+      expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
+      expect(await screen.findByText('124')).toBeOnTheScreen();
+      expect(screen.getByText('Cocody')).toBeOnTheScreen();
+    });
+  });
+
+  describe('with the location', () => {
+    it('shows the number of free cars from the API (50 km) and the area', async () => {
+      mockLocationState.permission = 'granted';
+      freeCars(124, 'Cocody');
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
+      expect(await screen.findByText('124')).toBeOnTheScreen();
+      expect(screen.getByText('Cocody')).toBeOnTheScreen();
+      expect(
+        screen.queryByRole('button', { name: 'Voir les plus proches de moi' }),
+      ).not.toBeOnTheScreen();
+    });
+
+    it('asks the API for the count around the phone, the same point as the list (50 km radius)', async () => {
+      mockLocationState.permission = 'granted';
+      freeCars(124, 'Cocody');
+
+      await renderRoutes(HOME_ROUTES);
+      await screen.findByText('124');
+
+      const count = countRequests().find((request) => request.url.searchParams.has('lat'));
+      expect(count?.url.searchParams.get('lat')).toBe('5.3599');
+      expect(count?.url.searchParams.get('lng')).toBe('-3.9877');
+      expect(count?.url.searchParams.get('limit')).toBe('0');
+    });
+
+    it('"Trouver une voiture" opens the choice of the day', async () => {
+      mockLocationState.permission = 'granted';
+      const user = userEvent.setup();
+      const router = await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Trouver une voiture' }));
+
+      expect(await screen.findByText('Quel jour')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/search/when');
+    });
+  });
+
+  describe('for a visitor, shows the rounds Se connecter, Code de la route and Aide', () => {
+    it('shows Se connecter, Code de la route and Aide', async () => {
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Code de la route' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Aide' })).toBeOnTheScreen();
+    });
+
+    it('never shows a visitor a button that needs an account', async () => {
+      await renderRoutes(HOME_ROUTES);
+      await screen.findByRole('button', { name: 'Se connecter' });
+
+      for (const name of [/Mettre ma voiture/, /^Locations/, /Mes voitures/, /Mes gains/]) {
+        expect(screen.queryByRole('button', { name })).not.toBeOnTheScreen();
+      }
+    });
+
+    it('never asks the API for the rentals of a visitor', async () => {
+      await renderRoutes(HOME_ROUTES);
+      await screen.findByRole('button', { name: 'Se connecter' });
+
+      expect(requestsTo(requests, 'GET', '/rentals/me')).toEqual([]);
+    });
+
+    it('"Se connecter" opens "Votre numéro"', async () => {
+      const user = userEvent.setup();
+      const router = await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Se connecter' }));
+
+      expect(await screen.findByText('Votre numéro')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/phone');
+    });
+
+    it('"Code de la route" opens the game', async () => {
+      const user = userEvent.setup();
+      const router = await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Code de la route' }));
+
+      expect(router.getPathname()).toBe('/quiz');
+    });
+  });
+
+  describe('"Aide" opens WhatsApp, or the browser when WhatsApp is not installed', () => {
+    it('opens WhatsApp when it is installed', async () => {
+      jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Aide' }));
+
+      expect(openURL).toHaveBeenCalledTimes(1);
+      expect(openURL.mock.calls[0]?.[0]).toMatch(/^whatsapp:\/\//);
+    });
+
+    it('opens the browser on wa.me when WhatsApp is not installed', async () => {
+      jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(false);
+      const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Aide' }));
+
+      expect(openURL).toHaveBeenCalledTimes(1);
+      expect(openURL.mock.calls[0]?.[0]).toMatch(/^https:\/\/wa\.me\//);
+    });
+  });
+
+  describe('signed in, the banner shows the most urgent thing', () => {
+    beforeEach(() => {
+      setSignedIn();
+      mockLocationState.permission = 'granted';
+    });
+
+    it('shows the keys to hand over today before everything else', async () => {
+      const keys = makeOwnerRental({ id: 'owner-keys', status: 'paid' });
+      rentalsOfApi(
+        makeRentals({
+          as_owner: [keys, makeOwnerRental({ id: 'owner-request', status: 'pending' })],
+          as_renter: [makeRenterRental({ id: 'renter-to-pay', status: 'approved' })],
+          summary: {
+            to_pay: { count: 1, total: 25000 },
+            to_answer: { count: 1, owner_amount_total: 63750 },
+            keys_today: [{ id: keys.id, start_date: keys.start_date, vehicle: keys.vehicle }],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText("Remise des clés aujourd'hui")).toBeOnTheScreen();
+      expect(screen.getByText('Koffi')).toBeOnTheScreen();
+      expect(screen.queryByText(/a dit oui · à payer/)).not.toBeOnTheScreen();
+      expect(screen.queryByText('Voitures libres près de vous')).not.toBeOnTheScreen();
+    });
+
+    it('shows the requests to answer with the most the owner gets, from the API', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_owner: [makeOwnerRental({ status: 'pending' })],
+          summary: {
+            to_pay: { count: 0, total: 0 },
+            to_answer: { count: 1, owner_amount_total: 63750 },
+            keys_today: [],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Demande de location')).toBeOnTheScreen();
+      expect(screen.getByText(`Jusqu'à ${formatAmount(63750)} pour vous`)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Répondre' })).toBeOnTheScreen();
+    });
+
+    it('shows the rental to pay with its amount from the API', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [makeRenterRental({ status: 'approved', total_price: 25000 })],
+          summary: {
+            to_pay: { count: 1, total: 25000 },
+            to_answer: { count: 0, owner_amount_total: 0 },
+            keys_today: [],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Kouassi a dit oui · à payer')).toBeOnTheScreen();
+      expect(screen.getAllByText(formatAmount(25000)).length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: 'Payer' })).toBeOnTheScreen();
+    });
+
+    it('shows the paid rental with "Montrer mon code"', async () => {
+      rentalsOfApi(makeRentals({ as_renter: [makePaidRenterRental()] }));
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Prochaine location')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Montrer mon code' })).toBeOnTheScreen();
+    });
+
+    it('shows the rental in progress with "J\'ai rendu la voiture"', async () => {
+      rentalsOfApi(makeRentals({ as_renter: [makePaidRenterRental({ status: 'in_progress' })] }));
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Bonne route · à rendre')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: "J'ai rendu la voiture" })).toBeOnTheScreen();
+    });
+
+    it('shows the request sent, waiting for the owner', async () => {
+      rentalsOfApi(makeRentals({ as_renter: [makeRenterRental({ status: 'pending' })] }));
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Demande envoyée')).toBeOnTheScreen();
+      expect(screen.getByText('En attente de réponse du propriétaire')).toBeOnTheScreen();
+    });
+
+    it('shows the free cars when there is nothing to do', async () => {
+      freeCars(124, 'Cocody');
+      rentalsOfApi(makeRentals());
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
+      expect(await screen.findByText('124')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Trouver une voiture' })).toBeOnTheScreen();
+    });
+  });
+
+  describe('shows "+ 2 autres locations · Voir" when there are other rentals', () => {
+    beforeEach(() => {
+      setSignedIn();
+      mockLocationState.permission = 'granted';
+    });
+
+    it('counts the other rentals and opens them with "Voir"', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [
+            makeRenterRental({ id: 'renter-to-pay', status: 'approved' }),
+            makePaidRenterRental({ id: 'renter-paid', vehicle: SWIFT }),
+            makeRenterRental({ id: 'renter-request', status: 'pending', vehicle: PRADO }),
+          ],
+          summary: {
+            to_pay: { count: 1, total: 25000 },
+            to_answer: { count: 0, owner_amount_total: 0 },
+            keys_today: [],
+          },
+        }),
+      );
+      const user = userEvent.setup();
+      const router = await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('+ 2 autres locations')).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: /\+ 2 autres locations/ }));
+
+      expect(await screen.findByText('Mes locations')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/rentals');
+    });
+
+    it('says "+ 1 autre location" for one other rental', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [
+            makePaidRenterRental({ id: 'renter-paid' }),
+            makeRenterRental({ id: 'renter-request', status: 'pending', vehicle: SWIFT }),
+          ],
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('+ 1 autre location')).toBeOnTheScreen();
+    });
+
+    it('shows no "autres locations" line with a single rental', async () => {
+      rentalsOfApi(makeRentals({ as_renter: [makePaidRenterRental()] }));
+
+      await renderRoutes(HOME_ROUTES);
+
+      await screen.findByText('Prochaine location');
+      expect(screen.queryByText(/autres? locations?$/)).not.toBeOnTheScreen();
+    });
+  });
+
+  describe('the Locations round shows to pay + to answer, from the API (F5, D-021)', () => {
+    it('shows the count of the API summary on the Locations round', async () => {
+      setSignedIn();
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [makeRenterRental({ status: 'approved' })],
+          as_owner: [
+            makeOwnerRental({ id: 'owner-request-1', status: 'pending' }),
+            makeOwnerRental({ id: 'owner-request-2', status: 'pending' }),
+          ],
+          summary: {
+            to_pay: { count: 1, total: 25000 },
+            to_answer: { count: 2, owner_amount_total: 127500 },
+            keys_today: [],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      const round = await screen.findByRole('button', { name: /^Locations/ });
+      expect(round).toHaveTextContent(/3/);
+    });
+  });
+
+  describe('groups the rentals into "À faire", "À venir" and "Terminées"', () => {
+    beforeEach(() => {
+      setSignedIn();
+      mockLocationState.permission = 'granted';
+    });
+
+    it('shows the three groups in this order', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [
+            makeRenterRental({ id: 'renter-to-pay', status: 'approved' }),
+            makePaidRenterRental({ id: 'renter-paid', vehicle: SWIFT }),
+            makeRenterRental({ id: 'renter-done', status: 'completed', vehicle: PRADO }),
+          ],
+          summary: {
+            to_pay: { count: 1, total: 25000 },
+            to_answer: { count: 0, owner_amount_total: 0 },
+            keys_today: [],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      const toDo = await screen.findByRole('header', { name: 'À faire' });
+      const upcoming = screen.getByRole('header', { name: 'À venir' });
+      const done = screen.getByRole('header', { name: 'Terminées' });
+      const headers = screen.getAllByRole('header');
+      expect(headers.indexOf(toDo)).toBeLessThan(headers.indexOf(upcoming));
+      expect(headers.indexOf(upcoming)).toBeLessThan(headers.indexOf(done));
+    });
+
+    it('shows each rental with its sentence, its state and the amount of the API', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [
+            makeRenterRental({ id: 'renter-to-pay', status: 'approved', total_price: 25000 }),
+            makePaidRenterRental({ id: 'renter-paid', vehicle: SWIFT, total_price: 36000 }),
+          ],
+          as_owner: [
+            makeOwnerRental({
+              id: 'owner-paid',
+              status: 'paid',
+              vehicle: PRADO,
+              owner_amount: 63750,
+            }),
+          ],
+          summary: {
+            to_pay: { count: 1, total: 25000 },
+            to_answer: { count: 0, owner_amount_total: 0 },
+            keys_today: [],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      const toPay = await screen.findByRole('button', { name: /Vous louez la Toyota Corolla/ });
+      expect(within(toPay).getByText('À payer')).toBeOnTheScreen();
+      expect(within(toPay).getByText(formatSignedAmount(-25000))).toBeOnTheScreen();
+
+      const paid = screen.getByRole('button', { name: /Vous louez la Suzuki Swift/ });
+      expect(within(paid).getByText(/^Payée/)).toBeOnTheScreen();
+      expect(within(paid).getByText(formatSignedAmount(-36000))).toBeOnTheScreen();
+
+      const rented = screen.getByRole('button', { name: /Koffi loue votre Prado/ });
+      expect(within(rented).getByText(formatSignedAmount(63750))).toBeOnTheScreen();
+    });
+
+    it('shows the requests to answer in "À faire"', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_owner: [makeOwnerRental({ id: 'owner-request', status: 'pending' })],
+          summary: {
+            to_pay: { count: 0, total: 0 },
+            to_answer: { count: 1, owner_amount_total: 63750 },
+            keys_today: [],
+          },
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      const request = await screen.findByRole('button', { name: /1 demande pour votre Corolla/ });
+      expect(within(request).getByText('À répondre')).toBeOnTheScreen();
+    });
+
+    it('says "Vos locations s\'afficheront ici." without any rental', async () => {
+      rentalsOfApi(makeRentals());
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText("Vos locations s'afficheront ici.")).toBeOnTheScreen();
+      expect(screen.queryByRole('header', { name: 'À faire' })).not.toBeOnTheScreen();
+    });
+  });
 });
