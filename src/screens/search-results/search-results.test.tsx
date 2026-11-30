@@ -143,7 +143,6 @@ describe('2. Find a car — SearchResultsScreen', () => {
 
   describe('shows the same price on the list, the car page and the request (days × daily price, D-009)', () => {
     it('opens the car page, which shows the total of the API for the same days', async () => {
-      carsOfApi();
       server.use(
         http.get(api('/vehicles/:id'), ({ request }) => {
           const days = Number(new URL(request.url).searchParams.get('days') ?? '0');
@@ -161,6 +160,8 @@ describe('2. Find a car — SearchResultsScreen', () => {
           );
         }),
       );
+      // Registered after /vehicles/:id so the list route is not caught by it.
+      carsOfApi();
       const { user, router } = await openList();
 
       await user.press(await screen.findByRole('button', { name: /Toyota Corolla/ }));

@@ -75,10 +75,10 @@ describe('2. Find a car — CarScreen', () => {
 
       expect(screen.getByText('Qui conduit ?')).toBeOnTheScreen();
       expect(screen.getByRole(CHOICE, { name: /Je conduis/ })).toHaveTextContent(
-        new RegExp(formatAmount(25000)),
+        new RegExp(formatAmount(25000).replace(/\s/g, ' ')),
       );
       expect(screen.getByRole(CHOICE, { name: /Avec chauffeur/ })).toHaveTextContent(
-        new RegExp(formatAmount(35000)),
+        new RegExp(formatAmount(35000).replace(/\s/g, ' ')),
       );
     });
 
