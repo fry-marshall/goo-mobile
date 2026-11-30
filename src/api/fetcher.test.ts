@@ -30,18 +30,7 @@ describe('customFetch', () => {
     expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer token-1');
   });
 
-  it('turns an error envelope into an ApiError without a code', async () => {
-    fetchMock.mockResolvedValue(
-      jsonResponse(409, { is_error: true, statusCode: 409, message: 'These days are rented' }),
-    );
-
-    const error = await customFetch('/rentals', { method: 'POST' }).catch((e: unknown) => e);
-
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 409, message: 'These days are rented', code: undefined });
-  });
-
-  it('keeps the code when the API sends one', async () => {
+  it('turns an error envelope into an ApiError carrying the API code', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(409, {
         is_error: true,
@@ -51,15 +40,31 @@ describe('customFetch', () => {
       }),
     );
 
-    await expect(customFetch('/days', { method: 'PUT' })).rejects.toMatchObject({
-      status: 409,
-      code: 'DAY_RENTED',
+    const error = await customFetch('/days', { method: 'PUT' }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 409, code: 'DAY_RENTED', message: 'rented' });
+  });
+
+  it('uses UNKNOWN_ERROR when an error body has no code', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(500, { is_error: true, statusCode: 500, message: 'Internal server error' }),
+    );
+
+    await expect(customFetch('/rentals', { method: 'POST' })).rejects.toMatchObject({
+      status: 500,
+      code: 'UNKNOWN_ERROR',
     });
   });
 
   it('joins validation messages', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(400, { is_error: true, statusCode: 400, message: ['phone is invalid', 'x'] }),
+      jsonResponse(400, {
+        is_error: true,
+        statusCode: 400,
+        code: 'VALIDATION_ERROR',
+        message: ['phone is invalid', 'x'],
+      }),
     );
 
     await expect(customFetch('/auth/otp', { method: 'POST' })).rejects.toMatchObject({

@@ -1,10 +1,11 @@
-// `code` is set by the app for network failures; the API may add it to its errors later
-// (open question with Shallmar), so it stays optional.
+// The app matches on `code`, never on `message`: the API sends its ErrorMessages key
+// (WRONG_PIN, DAY_RENTED…); the app sets NETWORK_ERROR, TIMEOUT, or UNKNOWN_ERROR when
+// an error body carries no code.
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
-    readonly code?: string,
+    readonly code: string,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -13,6 +14,7 @@ export class ApiError extends Error {
 
 export const NETWORK_ERROR = 'NETWORK_ERROR';
 export const TIMEOUT = 'TIMEOUT';
+export const UNKNOWN_ERROR = 'UNKNOWN_ERROR';
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -56,16 +58,16 @@ async function readBody(response: Response): Promise<unknown> {
   }
 }
 
-// Errors are {is_error, statusCode, message}; message is a list for validation errors.
+// Errors are {is_error, statusCode, message, code}; message is a list for validation errors.
 function toApiError(status: number, body: unknown): ApiError {
-  if (!isRecord(body)) return new ApiError(status, '');
+  if (!isRecord(body)) return new ApiError(status, '', UNKNOWN_ERROR);
   const { message, code } = body;
   const text = Array.isArray(message)
     ? message.filter((part) => typeof part === 'string').join('\n')
     : typeof message === 'string'
       ? message
       : '';
-  return new ApiError(status, text, typeof code === 'string' ? code : undefined);
+  return new ApiError(status, text, typeof code === 'string' && code ? code : UNKNOWN_ERROR);
 }
 
 // Successes are {is_error, data, statusCode}: the generated client only sees `data`.

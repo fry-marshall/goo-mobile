@@ -1,0 +1,6 @@
+appId: rentals.goo.app.dev
+name: Highway code
+---
+- launchApp:
+    clearState: true
+- assertVisible: GoO

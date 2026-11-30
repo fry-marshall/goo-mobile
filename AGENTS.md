@@ -50,3 +50,14 @@ Nothing secret in the repo: no `.env`, keys, IPs or Firebase files.
 `src/api/generated/` is produced by Orval and never edited by hand. Default input:
 `../goo-api/openapi.json`; override with `OPENAPI_INPUT=<file or URL>`.
 All calls go through `src/api/fetcher.ts`.
+Errors become `ApiError { status, code, message }`; match on `code` (the API's
+ErrorMessages key, or `NETWORK_ERROR`, `TIMEOUT`, `UNKNOWN_ERROR`), never on `message`.
+
+## Layout and tests
+
+- `docs/file-map.md` maps each spec section to the files it owns. A step fills only its
+  section's files; a new file is added to the map in the same change.
+- Tests mock the API with MSW (`src/test/server.ts`, handlers in `src/test/handlers/`, data in
+  `src/test/factories/`). Unhandled requests fail the test. Handlers return the contract's
+  envelope through `ok()` and `fail()` from `src/test/envelope.ts`.
+- Jest uses `jest/environment.js` so MSW sees Node's `fetch` instead of Expo's.

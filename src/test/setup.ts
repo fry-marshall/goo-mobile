@@ -7,3 +7,13 @@ for (const [name, value] of Object.entries(nodeGlobals ?? {})) {
     Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   }
 }
+
+/* eslint-disable import/first -- MSW must load after Node's fetch is put back. */
+import { server } from '@/test/server';
+import { TEST_API_URL } from '@/test/envelope';
+
+process.env.EXPO_PUBLIC_API_URL = TEST_API_URL;
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());

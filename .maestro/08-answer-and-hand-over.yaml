@@ -1,0 +1,6 @@
+appId: rentals.goo.app.dev
+name: Answer requests and hand over the keys
+---
+- launchApp:
+    clearState: true
+- assertVisible: GoO

@@ -1,0 +1,6 @@
+appId: rentals.goo.app.dev
+name: Manage your cars
+---
+- launchApp:
+    clearState: true
+- assertVisible: GoO
