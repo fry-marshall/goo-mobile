@@ -1,4 +1,6 @@
-import { notImplemented } from '@/lib/not-implemented';
+import { io, type Socket } from 'socket.io-client';
+
+import { apiBaseUrl } from '@/api/fetcher';
 
 /** Payload of the socket event rental_notification (goo-api NotificationData). */
 export type RealtimeEvent = {
@@ -9,14 +11,46 @@ export type RealtimeEvent = {
   badge?: number;
 };
 
-export function connectSocket(_accessToken: string): void {
-  notImplemented('connectSocket');
+// The gateway (goo-api notifications.gateway.ts) sends it to the private room of the user.
+const RENTAL_EVENT = 'rental_notification';
+
+let socket: Socket | null = null;
+const handlers = new Set<(event: RealtimeEvent) => void>();
+
+function isRealtimeEvent(payload: unknown): payload is RealtimeEvent {
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    typeof (payload as { type?: unknown }).type === 'string'
+  );
+}
+
+function dispatch(payload: unknown): void {
+  if (!isRealtimeEvent(payload)) return;
+  handlers.forEach((handler) => handler(payload));
+}
+
+/** Joins the private room of the user: the gateway reads the token in handshake.auth.token. */
+export function connectSocket(accessToken: string): void {
+  disconnectSocket();
+  // The gateway listens on the root namespace of the API host, not under its path prefix.
+  socket = io(new URL(apiBaseUrl()).origin, {
+    auth: { token: accessToken },
+    transports: ['websocket'],
+  });
+  socket.on(RENTAL_EVENT, dispatch);
 }
 
 export function disconnectSocket(): void {
-  notImplemented('disconnectSocket');
+  if (!socket) return;
+  socket.off(RENTAL_EVENT, dispatch);
+  socket.disconnect();
+  socket = null;
 }
 
-export function onRealtimeEvent(_handler: (event: RealtimeEvent) => void): () => void {
-  return notImplemented('onRealtimeEvent');
+export function onRealtimeEvent(handler: (event: RealtimeEvent) => void): () => void {
+  handlers.add(handler);
+  return () => {
+    handlers.delete(handler);
+  };
 }
