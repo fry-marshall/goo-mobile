@@ -361,6 +361,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/quiz-intro/index.tsx`                 | screen  |
 | `src/screens/quiz-intro/quiz-intro.test.tsx`       | test    |
 | `src/screens/quiz-question/index.tsx`              | screen  |
+| `src/screens/quiz-question/quiz-illustration.tsx`  | screen  |
 | `src/screens/quiz-question/quiz-question.test.tsx` | test    |
 | `src/screens/quiz-result/index.tsx`                | screen  |
 | `src/screens/quiz-result/quiz-result.test.tsx`     | test    |
@@ -438,6 +439,7 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 | `src/test/handlers/users.ts`                | other |
 | `src/test/handlers/vehicles.ts`             | other |
 | `src/test/render.tsx`                       | other |
+| `src/test/routes.tsx`                       | other |
 | `src/test/server.ts`                        | other |
 | `src/test/setup.ts`                         | other |
 | `tsconfig.json`                             | other |
