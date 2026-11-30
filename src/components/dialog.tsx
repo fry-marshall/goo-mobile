@@ -28,7 +28,8 @@ export function Dialog({
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
-        <View accessibilityRole="alert" style={styles.card}>
+        {/* accessible: without it the alert role is not exposed and the dialog is not announced. */}
+        <View accessible accessibilityRole="alert" accessibilityViewIsModal style={styles.card}>
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
