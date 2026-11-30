@@ -38,11 +38,14 @@ module.exports = {
   preset: 'jest-expo',
   transform: { ...preset.transform, '\\.mjs$': babelJest },
   testEnvironment: '<rootDir>/jest/environment.js',
-  // expo-router/testing-library installs fake timers on every render. A faked queueMicrotask
-  // left pending at the end of a test keeps Node's fetch (MSW) from answering in the next one.
-  fakeTimers: { doNotFake: ['queueMicrotask'] },
-  // Screen tests under a full parallel run can exceed Jest's 5 s default on a loaded machine.
+  // expo-router/testing-library installs fake timers on every render. A faked queueMicrotask,
+  // nextTick or setImmediate left pending keeps Node's fetch (MSW) from answering: the
+  // response then waits for a timer advance, and a findBy* or the 15 s fetch timeout runs out.
+  fakeTimers: { doNotFake: ['queueMicrotask', 'nextTick', 'setImmediate', 'clearImmediate'] },
+  // Screen tests under a full parallel run can exceed Jest's 5 s default on a loaded machine,
+  // and RNTL's 1 s findBy* wait: fewer workers keep each test's timings close to a lone run.
   testTimeout: 20000,
+  maxWorkers: '50%',
   // jest-expo mocks Linking with jest.fn(): jest.spyOn returns that same mock, whose calls
   // restoreAllMocks no longer clears in Jest 30. Each test starts with no recorded calls.
   clearMocks: true,
