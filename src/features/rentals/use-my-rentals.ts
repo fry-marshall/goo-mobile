@@ -5,7 +5,11 @@ import {
   useRentalsFindUserRentals,
   useRentalsUpdateStatus,
 } from '@/api/generated/rentals/rentals';
-import type { RentalAsRenterItemDto, UserRentalsResponseDto } from '@/api/generated/model';
+import type {
+  RentalAsOwnerItemDto,
+  RentalAsRenterItemDto,
+  UserRentalsResponseDto,
+} from '@/api/generated/model';
 import { showToast } from '@/components/toast';
 import { getErrorMessage } from '@/features/errors/messages';
 import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
@@ -18,6 +22,13 @@ export function useMyRentals() {
 export function useRenterRental(id: string) {
   return useRentalsFindUserRentals<RentalAsRenterItemDto | null>({
     query: { select: (rentals) => rentals.as_renter.find((rental) => rental.id === id) ?? null },
+  });
+}
+
+/** One rental where the signed-in user is the owner; null when they are not its owner. */
+export function useOwnerRental(id: string) {
+  return useRentalsFindUserRentals<RentalAsOwnerItemDto | null>({
+    query: { select: (rentals) => rentals.as_owner.find((rental) => rental.id === id) ?? null },
   });
 }
 

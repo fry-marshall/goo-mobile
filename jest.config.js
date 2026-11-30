@@ -43,6 +43,9 @@ module.exports = {
   fakeTimers: { doNotFake: ['queueMicrotask'] },
   // Screen tests under a full parallel run can exceed Jest's 5 s default on a loaded machine.
   testTimeout: 20000,
+  // jest-expo mocks Linking with jest.fn(): jest.spyOn returns that same mock, whose calls
+  // restoreAllMocks no longer clears in Jest 30. Each test starts with no recorded calls.
+  clearMocks: true,
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.maestro/'],
   transformIgnorePatterns: [
