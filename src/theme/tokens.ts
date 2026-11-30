@@ -78,6 +78,10 @@ export const sizes = {
   touchTarget: 44,
   button: 52,
   round: 56,
+  skeletonCard: 180,
+  skeletonRow: 56,
+  skeletonHeader: 120,
+  toastOffset: 96,
 } as const;
 
 export const durations = {

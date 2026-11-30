@@ -1,5 +1,9 @@
-import { notImplemented } from '@/lib/not-implemented';
+import { onlineManager } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
+
+const subscribe = (listener: (online: boolean) => void) => onlineManager.subscribe(listener);
+const isOnline = () => onlineManager.isOnline();
 
 export function useIsOnline(): boolean {
-  return notImplemented('useIsOnline');
+  return useSyncExternalStore(subscribe, isOnline, isOnline);
 }
