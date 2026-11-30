@@ -1,0 +1,6 @@
+appId: rentals.goo.app.dev
+name: My account
+---
+- launchApp:
+    clearState: true
+- assertVisible: GoO

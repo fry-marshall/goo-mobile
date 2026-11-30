@@ -1,0 +1,67 @@
+import { create } from 'zustand';
+
+import type { AuthTokensResponseDto } from '@/api/generated/model';
+import { SECURE_KEYS, clearSecureItems, getSecureItem, setSecureItem } from '@/lib/secure-storage';
+
+// signedOut: no account on the phone. locked: a refresh token is kept, the PIN or biometrics
+// unlock it ("Bonjour Awa"). signedIn: tokens in memory.
+export type SessionStatus = 'hydrating' | 'signedOut' | 'locked' | 'signedIn';
+
+export type SessionProfile = { phone: string; displayName: string | null };
+
+type SessionState = {
+  status: SessionStatus;
+  accessToken: string | null;
+  refreshToken: string | null;
+  profile: SessionProfile | null;
+  hydrate: () => Promise<void>;
+  signIn: (tokens: AuthTokensResponseDto, profile: SessionProfile) => Promise<void>;
+  clear: () => Promise<void>;
+};
+
+export const useSessionStore = create<SessionState>((set) => ({
+  status: 'hydrating',
+  accessToken: null,
+  refreshToken: null,
+  profile: null,
+
+  hydrate: async () => {
+    const [refreshToken, phone, displayName] = await Promise.all([
+      getSecureItem(SECURE_KEYS.refreshToken),
+      getSecureItem(SECURE_KEYS.phone),
+      getSecureItem(SECURE_KEYS.displayName),
+    ]);
+    set(
+      refreshToken && phone
+        ? { status: 'locked', refreshToken, profile: { phone, displayName } }
+        : { status: 'signedOut', refreshToken: null, profile: null },
+    );
+  },
+
+  signIn: async (tokens, profile) => {
+    await Promise.all([
+      setSecureItem(SECURE_KEYS.refreshToken, tokens.refresh_token),
+      setSecureItem(SECURE_KEYS.phone, profile.phone),
+      profile.displayName ? setSecureItem(SECURE_KEYS.displayName, profile.displayName) : null,
+    ]);
+    set({
+      status: 'signedIn',
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      profile,
+    });
+  },
+
+  clear: async () => {
+    await clearSecureItems();
+    set({ status: 'signedOut', accessToken: null, refreshToken: null, profile: null });
+  },
+}));
+
+export function getAccessToken(): string | null {
+  return useSessionStore.getState().accessToken;
+}
+
+export function signInHref(returnTo: string): string {
+  return `/phone?returnTo=${encodeURIComponent(returnTo)}`;
+}

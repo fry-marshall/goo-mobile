@@ -1,0 +1,6 @@
+appId: rentals.goo.app.dev
+name: Notifications and badge
+---
+- launchApp:
+    clearState: true
+- assertVisible: GoO

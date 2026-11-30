@@ -1,7 +1,48 @@
+const ESM_PACKAGES = [
+  '.pnpm',
+  'react-native',
+  '@react-native',
+  '@react-native-community',
+  'expo',
+  '@expo',
+  '@expo-google-fonts',
+  'react-navigation',
+  '@react-navigation',
+  // MSW 3 and its dependencies ship ES modules only.
+  'msw',
+  '@msw',
+  '@mswjs',
+  'until-async',
+  'rettime',
+  'outvariant',
+  'headers-polyfill',
+  'is-node-process',
+  'strict-event-emitter',
+  'tough-cookie',
+  'tldts',
+  'tldts-core',
+  'cookie',
+  '@open-draft/until',
+];
+
+const preset = require('jest-expo/jest-preset');
+
+const [, babelJest] = Object.entries(preset.transform).find(
+  ([pattern]) => pattern === '\\.[jt]sx?$',
+);
+
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  transform: { ...preset.transform, '\\.mjs$': babelJest },
+  testEnvironment: '<rootDir>/jest/environment.js',
+  setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.maestro/'],
+  transformIgnorePatterns: [
+    `/node_modules/(?!(${ESM_PACKAGES.join('|')}))`,
+    '/node_modules/react-native-reanimated/plugin/',
+    '/node_modules/@react-native/babel-preset/',
+  ],
   moduleNameMapper: {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',

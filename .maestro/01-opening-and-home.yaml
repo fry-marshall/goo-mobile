@@ -1,0 +1,6 @@
+appId: rentals.goo.app.dev
+name: Opening and visitor home
+---
+- launchApp:
+    clearState: true
+- assertVisible: GoO
