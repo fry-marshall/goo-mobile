@@ -41,6 +41,9 @@ module.exports = {
   // expo-router/testing-library installs fake timers on every render. A faked queueMicrotask
   // left pending at the end of a test keeps Node's fetch (MSW) from answering in the next one.
   fakeTimers: { doNotFake: ['queueMicrotask'] },
+  // jest-expo mocks Linking with jest.fn(): jest.spyOn returns that same mock, whose calls
+  // restoreAllMocks no longer clears in Jest 30. Each test starts with no recorded calls.
+  clearMocks: true,
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.maestro/'],
   transformIgnorePatterns: [
