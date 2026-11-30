@@ -362,6 +362,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/quiz-intro/index.tsx`                 | screen  |
 | `src/screens/quiz-intro/quiz-intro.test.tsx`       | test    |
 | `src/screens/quiz-question/index.tsx`              | screen  |
+| `src/screens/quiz-question/quiz-illustration.tsx`  | screen  |
 | `src/screens/quiz-question/quiz-question.test.tsx` | test    |
 | `src/screens/quiz-result/index.tsx`                | screen  |
 | `src/screens/quiz-result/quiz-result.test.tsx`     | test    |
