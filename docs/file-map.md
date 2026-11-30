@@ -294,6 +294,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/my-vehicles/index.tsx`                    | screen  |
 | `src/screens/my-vehicles/my-vehicles.test.tsx`         | test    |
 | `src/screens/my-vehicles/vehicle-row.tsx`              | screen  |
+| `src/screens/owner-vehicle/edit-screen.tsx`            | screen  |
 | `src/screens/owner-vehicle/index.tsx`                  | screen  |
 | `src/screens/owner-vehicle/owner-vehicle.test.tsx`     | test    |
 

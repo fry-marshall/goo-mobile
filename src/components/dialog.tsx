@@ -1,4 +1,7 @@
-import { Text } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/button';
+import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 
 export type DialogProps = {
   visible: boolean;
@@ -11,6 +14,55 @@ export type DialogProps = {
   onCancel: () => void;
 };
 
-export function Dialog(_props: DialogProps) {
-  return <Text>Dialog</Text>;
+export function Dialog({
+  visible,
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  destructive = false,
+  onConfirm,
+  onCancel,
+}: DialogProps) {
+  if (!visible) return null;
+  return (
+    <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={styles.backdrop}>
+        <View accessibilityRole="alert" style={styles.card}>
+          <Text accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+          {message ? <Text style={styles.message}>{message}</Text> : null}
+          <Button
+            label={confirmLabel}
+            variant={destructive ? 'danger' : 'primary'}
+            onPress={onConfirm}
+          />
+          <Button label={cancelLabel} variant="ghost" onPress={onCancel} />
+        </View>
+      </View>
+    </Modal>
+  );
 }
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.xl,
+    backgroundColor: colors.overlay,
+  },
+  card: {
+    gap: spacing.md,
+    padding: spacing.xl,
+    borderRadius: radii.xl,
+    backgroundColor: colors.surface,
+  },
+  title: {
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  message: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
+});

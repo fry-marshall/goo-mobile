@@ -6,10 +6,12 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type {
   CreatePayoutAccountDtoOperator,
   PayoutAccountListItemDto,
+  UpdateOwnerVehicleDto,
 } from '@/api/generated/model';
 import { getUsersFindPayoutAccountsQueryKey } from '@/api/generated/users/users';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
+import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { Skeleton } from '@/components/skeleton';
 import { StepHeader } from '@/components/step-header';
@@ -18,8 +20,10 @@ import { useMe } from '@/features/account/use-me';
 import { useAddPayoutAccount, usePayoutAccounts } from '@/features/account/use-payout-accounts';
 import { getErrorMessage } from '@/features/errors/messages';
 import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
-import { PAYOUT_ERROR_MESSAGES } from '@/features/vehicles/messages';
+import { PAYOUT_ERROR_MESSAGES, VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import { NEW_VEHICLE_STEPS, useNewVehicleStore } from '@/features/vehicles/new-vehicle-store';
+import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
+import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { COUNTRIES, formatPhone, isCompleteNumber, toE164 } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
@@ -104,15 +108,14 @@ function AccountChoice({
   );
 }
 
-export function VehiclePayoutScreen(_props: VehiclePayoutScreenProps) {
+/** The number chosen in the list, or a new number added to the account before it is used. */
+function usePayoutChoice(initialPicked: string | null) {
   const queryClient = useQueryClient();
   const me = useMe();
   const accounts = usePayoutAccounts();
   const addAccount = useAddPayoutAccount();
-  const payoutAccountId = useNewVehicleStore((state) => state.payoutAccountId);
-  const update = useNewVehicleStore((state) => state.update);
   const [adding, setAdding] = useState(false);
-  const [picked, setPicked] = useState<string | null>(payoutAccountId);
+  const [picked, setPicked] = useState<string | null>(initialPicked);
   const [operator, setOperator] = useState<CreatePayoutAccountDtoOperator | null>(null);
   const [digits, setDigits] = useState<string | null>(null);
 
@@ -123,26 +126,14 @@ export function VehiclePayoutScreen(_props: VehiclePayoutScreenProps) {
     ? operator !== null && isCompleteNumber('CI', phoneDigits)
     : list.some((account) => account.id === picked);
 
-  function next(accountId: string) {
-    update({ payoutAccountId: accountId });
-    router.push('/vehicles/new/identity');
-  }
-
-  function submit() {
-    if (!isNew) {
-      if (picked) next(picked);
-      return;
-    }
-    if (!operator || addAccount.isPending) return;
-    addAccount.mutate(
-      { data: { operator, phone: toE164('CI', phoneDigits) } },
-      {
-        onSuccess: (account) => {
-          void queryClient.invalidateQueries({ queryKey: getUsersFindPayoutAccountsQueryKey() });
-          next(account.id);
-        },
-      },
-    );
+  async function accountId(): Promise<string | null> {
+    if (!isNew) return picked;
+    if (!operator || addAccount.isPending) return null;
+    const account = await addAccount.mutateAsync({
+      data: { operator, phone: toE164('CI', phoneDigits) },
+    });
+    void queryClient.invalidateQueries({ queryKey: getUsersFindPayoutAccountsQueryKey() });
+    return account.id;
   }
 
   function body() {
@@ -182,22 +173,51 @@ export function VehiclePayoutScreen(_props: VehiclePayoutScreenProps) {
     );
   }
 
+  const addError = addAccount.isError ? (
+    <Text accessibilityRole="alert" style={styles.error}>
+      {getErrorMessage(addAccount.error, PAYOUT_ERROR_MESSAGES)}
+    </Text>
+  ) : null;
+
+  return {
+    body,
+    addError,
+    isNew,
+    canContinue,
+    picked,
+    adding: addAccount.isPending,
+    accountId,
+  };
+}
+
+function NewVehiclePayout() {
+  const payoutAccountId = useNewVehicleStore((state) => state.payoutAccountId);
+  const update = useNewVehicleStore((state) => state.update);
+  const choice = usePayoutChoice(payoutAccountId);
+
+  async function submit() {
+    try {
+      const accountId = await choice.accountId();
+      if (!accountId) return;
+      update({ payoutAccountId: accountId });
+      router.push('/vehicles/new/identity');
+    } catch {
+      // The error of the new number is shown above the button.
+    }
+  }
+
   return (
     <Screen
       keyboardAware
       footer={
         <>
-          {addAccount.isError ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {getErrorMessage(addAccount.error, PAYOUT_ERROR_MESSAGES)}
-            </Text>
-          ) : null}
+          {choice.addError}
           <Button
             label="Continuer"
-            disabled={!canContinue}
-            loading={addAccount.isPending}
-            needsNetwork={isNew}
-            onPress={submit}
+            disabled={!choice.canContinue}
+            loading={choice.adding}
+            needsNetwork={choice.isNew}
+            onPress={() => void submit()}
           />
         </>
       }
@@ -208,9 +228,45 @@ export function VehiclePayoutScreen(_props: VehiclePayoutScreenProps) {
         title="Où recevoir vos gains ?"
         detail="GoO envoie votre argent sur ce numéro après chaque location."
       />
-      {body()}
+      {choice.body()}
     </Screen>
   );
+}
+
+function EditVehiclePayout({ vehicleId, saved }: { vehicleId: string; saved: string | null }) {
+  const choice = usePayoutChoice(saved);
+
+  async function change(): Promise<UpdateOwnerVehicleDto | null> {
+    const accountId = await choice.accountId();
+    return accountId ? { payout_account_id: accountId } : null;
+  }
+
+  return (
+    <VehicleEditScreen
+      vehicleId={vehicleId}
+      title="Gains envoyés sur"
+      detail="GoO envoie l'argent de cette voiture sur ce numéro après chaque location."
+      change={choice.canContinue ? change : null}
+      footerError={choice.addError}
+    >
+      {choice.body()}
+    </VehicleEditScreen>
+  );
+}
+
+function EditVehiclePayoutLoader({ vehicleId }: { vehicleId: string }) {
+  const vehicle = useOwnerVehicle(vehicleId);
+  return (
+    <QueryState query={vehicle} skeleton="row" errorMessages={VEHICLE_ERROR_MESSAGES}>
+      {(data) => (
+        <EditVehiclePayout vehicleId={vehicleId} saved={data.payout_account?.id ?? null} />
+      )}
+    </QueryState>
+  );
+}
+
+export function VehiclePayoutScreen({ vehicleId }: VehiclePayoutScreenProps) {
+  return vehicleId ? <EditVehiclePayoutLoader vehicleId={vehicleId} /> : <NewVehiclePayout />;
 }
 
 const styles = StyleSheet.create({

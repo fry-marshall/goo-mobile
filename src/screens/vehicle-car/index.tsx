@@ -1,21 +1,28 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type {
   CreateVehicleDtoTransmission,
   CreateVehicleDtoVehicleType,
+  UpdateOwnerVehicleDto,
+  VehicleDetailResponseDto,
 } from '@/api/generated/model';
 import { Button } from '@/components/button';
 import { Chip } from '@/components/chip';
+import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { StepHeader } from '@/components/step-header';
 import { Stepper } from '@/components/stepper';
 import { VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
+import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import {
   NEW_VEHICLE_STEPS,
   useNewVehicleStore,
   type NewVehicleDraft,
 } from '@/features/vehicles/new-vehicle-store';
+import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
+import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 import { BrandModelPicker } from './brand-model-picker';
@@ -39,7 +46,12 @@ const VEHICLE_TYPES = Object.entries(VEHICLE_TYPE_LABELS) as [
   string,
 ][];
 
-function isComplete(draft: NewVehicleDraft): boolean {
+type CarDraft = Pick<
+  NewVehicleDraft,
+  'brand' | 'model' | 'year' | 'transmission' | 'seats' | 'vehicleType' | 'licensePlate'
+>;
+
+function isComplete(draft: CarDraft): boolean {
   return Boolean(
     draft.brand &&
     draft.model &&
@@ -59,23 +71,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function VehicleCarScreen(_props: VehicleCarScreenProps) {
-  const draft = useNewVehicleStore();
-  const { update } = draft;
+function CarFields({
+  draft,
+  update,
+}: {
+  draft: CarDraft;
+  update: (patch: Partial<CarDraft>) => void;
+}) {
   const lastYear = new Date().getFullYear() + 1;
 
   return (
-    <Screen
-      keyboardAware
-      footer={
-        <Button
-          label="Continuer"
-          disabled={!isComplete(draft)}
-          onPress={() => router.push('/vehicles/new/price')}
-        />
-      }
-    >
-      <StepHeader step={1} total={NEW_VEHICLE_STEPS.length} title="La voiture" />
+    <>
       <Section title="Marque et modèle">
         <BrandModelPicker
           brand={draft.brand}
@@ -142,8 +148,80 @@ export function VehicleCarScreen(_props: VehicleCarScreenProps) {
           style={styles.input}
         />
       </Section>
+    </>
+  );
+}
+
+function NewVehicleCar() {
+  const draft = useNewVehicleStore();
+
+  return (
+    <Screen
+      keyboardAware
+      footer={
+        <Button
+          label="Continuer"
+          disabled={!isComplete(draft)}
+          onPress={() => router.push('/vehicles/new/price')}
+        />
+      }
+    >
+      <StepHeader step={1} total={NEW_VEHICLE_STEPS.length} title="La voiture" />
+      <CarFields draft={draft} update={draft.update} />
     </Screen>
   );
+}
+
+function savedCar(vehicle: VehicleDetailResponseDto): CarDraft {
+  return {
+    brand: vehicle.brand,
+    model: vehicle.model,
+    year: vehicle.year,
+    transmission: vehicle.transmission,
+    seats: vehicle.nb_seats,
+    vehicleType: vehicle.vehicle_type,
+    licensePlate: vehicle.license_plate ?? '',
+  };
+}
+
+function toChange(draft: CarDraft): UpdateOwnerVehicleDto | null {
+  const { transmission, seats, vehicleType } = draft;
+  if (!isComplete(draft) || !transmission || !seats || !vehicleType) return null;
+  return {
+    brand: draft.brand,
+    model: draft.model,
+    year: draft.year,
+    transmission,
+    nb_seats: seats,
+    vehicle_type: vehicleType,
+    license_plate: draft.licensePlate.trim(),
+  };
+}
+
+function EditVehicleCar({ vehicleId, saved }: { vehicleId: string; saved: CarDraft }) {
+  const [draft, setDraft] = useState(saved);
+
+  return (
+    <VehicleEditScreen vehicleId={vehicleId} title="La voiture" change={toChange(draft)}>
+      <CarFields
+        draft={draft}
+        update={(patch) => setDraft((current) => ({ ...current, ...patch }))}
+      />
+    </VehicleEditScreen>
+  );
+}
+
+function EditVehicleCarLoader({ vehicleId }: { vehicleId: string }) {
+  const vehicle = useOwnerVehicle(vehicleId);
+  return (
+    <QueryState query={vehicle} skeleton="card" errorMessages={VEHICLE_ERROR_MESSAGES}>
+      {(data) => <EditVehicleCar vehicleId={vehicleId} saved={savedCar(data)} />}
+    </QueryState>
+  );
+}
+
+export function VehicleCarScreen({ vehicleId }: VehicleCarScreenProps) {
+  return vehicleId ? <EditVehicleCarLoader vehicleId={vehicleId} /> : <NewVehicleCar />;
 }
 
 const styles = StyleSheet.create({
