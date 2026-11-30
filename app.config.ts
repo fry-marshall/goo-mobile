@@ -70,6 +70,10 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       'expo-router',
       'expo-secure-store',
       [
+        'expo-local-authentication',
+        { faceIDPermission: "GoO utilise Face ID pour ouvrir l'app sans taper votre code secret." },
+      ],
+      [
         'expo-splash-screen',
         {
           backgroundColor: '#208AEF',

@@ -38,6 +38,9 @@ module.exports = {
   preset: 'jest-expo',
   transform: { ...preset.transform, '\\.mjs$': babelJest },
   testEnvironment: '<rootDir>/jest/environment.js',
+  // expo-router/testing-library installs fake timers on every render. A faked queueMicrotask
+  // left pending at the end of a test keeps Node's fetch (MSW) from answering in the next one.
+  fakeTimers: { doNotFake: ['queueMicrotask'] },
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.maestro/'],
   transformIgnorePatterns: [
