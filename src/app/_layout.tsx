@@ -35,17 +35,18 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <View style={styles.root}>
         <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={status === 'locked'}>
+            <Stack.Screen name="unlock" />
+          </Stack.Protected>
           <Stack.Protected guard={status !== 'locked'}>
             <Stack.Screen name="(public)" />
-            <Stack.Protected guard={status === 'signedOut'}>
-              <Stack.Screen name="(auth)" />
-            </Stack.Protected>
             <Stack.Protected guard={status === 'signedIn'}>
               <Stack.Screen name="(private)" />
             </Stack.Protected>
           </Stack.Protected>
-          <Stack.Protected guard={status === 'locked'}>
-            <Stack.Screen name="unlock" />
+          {/* Locked, "Code oublié ?" goes through the SMS code and the new PIN screens. */}
+          <Stack.Protected guard={status === 'signedOut' || status === 'locked'}>
+            <Stack.Screen name="(auth)" />
           </Stack.Protected>
           <Stack.Screen name="+not-found" />
         </Stack>
