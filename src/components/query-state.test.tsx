@@ -1,13 +1,14 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, userEvent } from '@testing-library/react-native';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { Text } from 'react-native';
 
 import { ApiError } from '@/api/fetcher';
 import { useUsersGetMe } from '@/api/generated/users/users';
 import { QueryState, type QueryStateProps } from '@/components/query-state';
 import { COMMON_ERROR_MESSAGES } from '@/features/errors/messages';
-import { api } from '@/test/envelope';
+import { api, ok } from '@/test/envelope';
+import { makeUser } from '@/test/factories/user';
 import { usersErrors } from '@/test/handlers/users';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
@@ -62,6 +63,12 @@ describe('Common rules — QueryState', () => {
     });
 
     it('replaces the shapes with the content once loaded from the API', async () => {
+      server.use(
+        http.get(api('/users/me'), async () => {
+          await delay(100);
+          return ok(makeUser());
+        }),
+      );
       await renderWithProviders(<Me />);
 
       expect(screen.getByLabelText('Chargement')).toBeOnTheScreen();
