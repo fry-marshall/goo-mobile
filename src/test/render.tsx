@@ -8,7 +8,8 @@ export function createTestQueryClient(): QueryClient {
   });
 }
 
-export function renderWithProviders(
+// RNTL 14 renders asynchronously: await the render before spreading its result.
+export async function renderWithProviders(
   ui: ReactElement,
   {
     queryClient = createTestQueryClient(),
@@ -18,5 +19,6 @@ export function renderWithProviders(
   function Wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
   }
-  return { queryClient, ...render(ui, { wrapper: Wrapper, ...options }) };
+  const result = await render(ui, { wrapper: Wrapper, ...options });
+  return { queryClient, ...result };
 }
