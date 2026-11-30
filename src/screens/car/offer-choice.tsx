@@ -96,7 +96,7 @@ export function OfferChoice({ offers, withDriver, outsideCity, onChange }: Offer
       ) : null}
       {outside ? (
         <View style={styles.question}>
-          <Text style={styles.title}>Vous sortez d'Abidjan ?</Text>
+          <Text style={styles.title}>{"Vous sortez d'Abidjan ?"}</Text>
           <View accessibilityRole="radiogroup" style={styles.options}>
             <Option
               label="Non"

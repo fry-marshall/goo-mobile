@@ -104,11 +104,11 @@ export function WhereSheetScreen() {
       </Pressable>
       {current.status === 'denied' ? (
         <Text style={styles.message}>
-          La position n'est pas autorisée. Cherchez plutôt une adresse.
+          {"La position n'est pas autorisée. Cherchez plutôt une adresse."}
         </Text>
       ) : null}
       {current.status === 'failed' || failed || suggestions.isError ? (
-        <Text style={styles.message}>Ce lieu n'a pas pu être trouvé. Réessayez.</Text>
+        <Text style={styles.message}>{"Ce lieu n'a pas pu être trouvé. Réessayez."}</Text>
       ) : null}
       {showSuggestions
         ? (suggestions.data ?? []).map((suggestion) => (

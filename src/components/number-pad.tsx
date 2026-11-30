@@ -1,4 +1,6 @@
-import { Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 
 export type NumberPadProps = {
   onDigit: (digit: string) => void;
@@ -6,6 +8,55 @@ export type NumberPadProps = {
   disabled?: boolean;
 };
 
-export function NumberPad(_props: NumberPadProps) {
-  return <Text>NumberPad</Text>;
+const ROWS = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+  ['', '0', 'delete'],
+] as const;
+
+/** The keypad of the app, for phone numbers and codes. */
+export function NumberPad({ onDigit, onDelete, disabled = false }: NumberPadProps) {
+  return (
+    <View style={styles.pad}>
+      {ROWS.map((row) => (
+        <View key={row.join('-')} style={styles.row}>
+          {row.map((key) => {
+            if (key === '') return <View key="empty" style={styles.key} />;
+            const isDelete = key === 'delete';
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={isDelete ? 'Effacer' : key}
+                accessibilityState={{ disabled }}
+                disabled={disabled}
+                onPress={() => (isDelete ? onDelete() : onDigit(key))}
+                style={({ pressed }) => [styles.key, pressed && !disabled ? styles.pressed : null]}
+              >
+                <Text style={[styles.label, disabled && styles.labelDisabled]}>
+                  {isDelete ? '⌫' : key}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  pad: { gap: spacing.sm },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  key: {
+    flex: 1,
+    minHeight: sizes.button,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { backgroundColor: colors.neutralSoft },
+  label: { fontSize: fontSize.title, fontWeight: '600', color: colors.text },
+  labelDisabled: { color: colors.textFaint },
+});

@@ -1,5 +1,3 @@
-import { notImplemented } from '@/lib/not-implemented';
-
 export const PIN_LENGTH = 4;
 
 // The API refuses them too (PIN_TOO_SIMPLE); checking here gives the message at once.
@@ -13,6 +11,6 @@ export const EASY_PINS: readonly string[] = [
   '2580',
 ];
 
-export function isEasyPin(_pin: string): boolean {
-  return notImplemented('isEasyPin');
+export function isEasyPin(pin: string): boolean {
+  return EASY_PINS.includes(pin);
 }

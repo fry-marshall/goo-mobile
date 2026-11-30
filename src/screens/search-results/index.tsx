@@ -50,7 +50,7 @@ export function SearchResultsScreen() {
           sort={effectiveSort}
           hasLocation={place !== null}
           activeFilters={filtersCount}
-          loading={search.isFetching}
+          loading={search.isFetching && (search.data !== undefined || sort !== null)}
           onSortChange={(next) => apply({ sort: next })}
           onOpenFilters={() => router.push('/search/filters')}
         />

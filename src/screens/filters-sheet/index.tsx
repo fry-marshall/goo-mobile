@@ -64,7 +64,6 @@ export function FiltersSheetScreen() {
   const count = useVehicleSearchCount({ ...criteria, filters: draft });
   const facets = count.data?.facets;
   const total = count.data?.total;
-  console.log('DBG', count.status);
 
   function update(patch: Partial<SearchFilters>) {
     setDraft((current) => ({ ...current, ...patch }));

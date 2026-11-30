@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import { create } from 'zustand';
 
 import type { OtpResponseDtoPurpose, SignupDtoRole } from '@/api/generated/model';
@@ -37,3 +38,15 @@ export const useAuthFlowStore = create<AuthFlowState>((set) => ({
   update: (patch) => set(patch),
   reset: () => set(initial),
 }));
+
+// Only a path inside the app: "//host" or "https://…" would leave it.
+function isAppPath(path: string | null): path is string {
+  return !!path && path.startsWith('/') && !path.startsWith('//');
+}
+
+/** Where to go once signed in (the returnTo of "Votre numéro", or home); ends the flow. */
+export function takeReturnTo(): Href {
+  const { returnTo, reset } = useAuthFlowStore.getState();
+  reset();
+  return (isAppPath(returnTo) ? returnTo : '/') as Href;
+}
