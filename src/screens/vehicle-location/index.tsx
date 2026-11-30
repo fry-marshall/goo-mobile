@@ -3,12 +3,24 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { geoGetPlace } from '@/api/generated/geo/geo';
-import type { PlaceDetailsResponseDto, PlaceSuggestionResponseDto } from '@/api/generated/model';
+import type {
+  PlaceDetailsResponseDto,
+  PlaceSuggestionResponseDto,
+  VehicleDetailResponseDto,
+} from '@/api/generated/model';
 import { Button } from '@/components/button';
+import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { StepHeader } from '@/components/step-header';
 import { PLACE_QUERY_MIN_LENGTH, usePlaceSuggestions } from '@/features/search/use-place-search';
-import { NEW_VEHICLE_STEPS, useNewVehicleStore } from '@/features/vehicles/new-vehicle-store';
+import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
+import {
+  NEW_VEHICLE_STEPS,
+  useNewVehicleStore,
+  type NewVehicleDraft,
+} from '@/features/vehicles/new-vehicle-store';
+import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
+import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { useCurrentPlace } from '@/screens/where-sheet/use-current-place';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
@@ -25,9 +37,15 @@ function useDebounced(text: string): string {
   return value;
 }
 
-export function VehicleLocationScreen(_props: VehicleLocationScreenProps) {
-  const location = useNewVehicleStore((state) => state.location);
-  const update = useNewVehicleStore((state) => state.update);
+type VehicleLocation = NonNullable<NewVehicleDraft['location']>;
+
+function LocationPicker({
+  location,
+  onChoose,
+}: {
+  location: VehicleLocation | null;
+  onChoose: (location: VehicleLocation) => void;
+}) {
   const [text, setText] = useState('');
   const query = useDebounced(text.trim());
   const suggestions = usePlaceSuggestions(query);
@@ -36,13 +54,11 @@ export function VehicleLocationScreen(_props: VehicleLocationScreenProps) {
   const [failed, setFailed] = useState(false);
 
   function choose(place: PlaceDetailsResponseDto, address = place.address) {
-    update({
-      location: {
-        address,
-        area: place.area ?? place.address.split(',')[0]?.trim() ?? place.address,
-        latitude: place.latitude,
-        longitude: place.longitude,
-      },
+    onChoose({
+      address,
+      area: place.area ?? place.address.split(',')[0]?.trim() ?? place.address,
+      latitude: place.latitude,
+      longitude: place.longitude,
     });
     setText('');
   }
@@ -67,22 +83,7 @@ export function VehicleLocationScreen(_props: VehicleLocationScreenProps) {
   const showSuggestions = query.length >= PLACE_QUERY_MIN_LENGTH;
 
   return (
-    <Screen
-      keyboardAware
-      footer={
-        <Button
-          label="Continuer"
-          disabled={location === null}
-          onPress={() => router.push('/vehicles/new/payout')}
-        />
-      }
-    >
-      <StepHeader
-        step={3}
-        total={NEW_VEHICLE_STEPS.length}
-        title="Où est la voiture ?"
-        detail="L'adresse exacte ne lui est donnée qu'après paiement."
-      />
+    <>
       {location ? (
         <View accessibilityLabel={`Adresse choisie : ${location.address}`} style={styles.chosen}>
           <Text style={styles.chosenText}>{location.address}</Text>
@@ -134,8 +135,85 @@ export function VehicleLocationScreen(_props: VehicleLocationScreenProps) {
             </Pressable>
           ))
         : null}
+    </>
+  );
+}
+
+const ADDRESS_DETAIL = "L'adresse exacte ne lui est donnée qu'après paiement.";
+
+function NewVehicleLocation() {
+  const location = useNewVehicleStore((state) => state.location);
+  const update = useNewVehicleStore((state) => state.update);
+
+  return (
+    <Screen
+      keyboardAware
+      footer={
+        <Button
+          label="Continuer"
+          disabled={location === null}
+          onPress={() => router.push('/vehicles/new/payout')}
+        />
+      }
+    >
+      <StepHeader
+        step={3}
+        total={NEW_VEHICLE_STEPS.length}
+        title="Où est la voiture ?"
+        detail={ADDRESS_DETAIL}
+      />
+      <LocationPicker location={location} onChoose={(chosen) => update({ location: chosen })} />
     </Screen>
   );
+}
+
+function savedLocation(vehicle: VehicleDetailResponseDto): VehicleLocation | null {
+  const { location, location_latitude: latitude, location_longitude: longitude } = vehicle;
+  if (!location || latitude === undefined || longitude === undefined) return null;
+  return { address: location, area: vehicle.area, latitude, longitude };
+}
+
+function EditVehicleLocation({
+  vehicleId,
+  saved,
+}: {
+  vehicleId: string;
+  saved: VehicleLocation | null;
+}) {
+  const [location, setLocation] = useState(saved);
+  const change =
+    location && location !== saved
+      ? {
+          location: location.address,
+          location_latitude: location.latitude,
+          location_longitude: location.longitude,
+          area: location.area,
+        }
+      : null;
+
+  return (
+    <VehicleEditScreen
+      vehicleId={vehicleId}
+      title="Où est la voiture ?"
+      detail={ADDRESS_DETAIL}
+      change={change}
+    >
+      <LocationPicker location={location} onChoose={setLocation} />
+    </VehicleEditScreen>
+  );
+}
+
+function EditVehicleLocationLoader({ vehicleId }: { vehicleId: string }) {
+  const vehicle = useOwnerVehicle(vehicleId);
+  return (
+    <QueryState query={vehicle} skeleton="row" errorMessages={VEHICLE_ERROR_MESSAGES}>
+      {(data) => <EditVehicleLocation vehicleId={vehicleId} saved={savedLocation(data)} />}
+    </QueryState>
+  );
+}
+
+export function VehicleLocationScreen({ vehicleId }: VehicleLocationScreenProps) {
+  return vehicleId ? <EditVehicleLocationLoader vehicleId={vehicleId} /> : <NewVehicleLocation />;
 }
 
 const styles = StyleSheet.create({
