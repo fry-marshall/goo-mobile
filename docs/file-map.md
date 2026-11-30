@@ -379,25 +379,27 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 
 ## 12. Notifications and badge
 
-| File                                                     | Kind      |
-| -------------------------------------------------------- | --------- |
-| `.maestro/12-notifications.yaml`                         | e2e       |
-| `src/api/socket.ts`                                      | other     |
-| `src/app/(private)/reminder.tsx`                         | route     |
-| `src/components/in-app-banner.test.tsx`                  | test      |
-| `src/components/in-app-banner.tsx`                       | component |
-| `src/features/notifications/badge.test.ts`               | test      |
-| `src/features/notifications/badge.ts`                    | feature   |
-| `src/features/notifications/notification-routes.test.ts` | test      |
-| `src/features/notifications/notification-routes.ts`      | feature   |
-| `src/features/notifications/push.test.ts`                | test      |
-| `src/features/notifications/push.ts`                     | feature   |
-| `src/features/notifications/use-notification-routing.ts` | feature   |
-| `src/features/notifications/use-pending-reminder.ts`     | feature   |
-| `src/features/notifications/use-push-token.ts`           | feature   |
-| `src/features/realtime/use-realtime.ts`                  | feature   |
-| `src/screens/pending-reminder/index.tsx`                 | screen    |
-| `src/screens/pending-reminder/pending-reminder.test.tsx` | test      |
+| File                                                      | Kind      |
+| --------------------------------------------------------- | --------- |
+| `.maestro/12-notifications.yaml`                          | e2e       |
+| `src/api/socket.test.ts`                                  | test      |
+| `src/api/socket.ts`                                       | other     |
+| `src/app/(private)/reminder.tsx`                          | route     |
+| `src/components/in-app-banner.test.tsx`                   | test      |
+| `src/components/in-app-banner.tsx`                        | component |
+| `src/features/notifications/badge.test.tsx`               | test      |
+| `src/features/notifications/badge.ts`                     | feature   |
+| `src/features/notifications/notification-routes.test.tsx` | test      |
+| `src/features/notifications/notification-routes.ts`       | feature   |
+| `src/features/notifications/push.test.tsx`                | test      |
+| `src/features/notifications/push.ts`                      | feature   |
+| `src/features/notifications/use-notification-routing.ts`  | feature   |
+| `src/features/notifications/use-pending-reminder.ts`      | feature   |
+| `src/features/notifications/use-push-token.ts`            | feature   |
+| `src/features/realtime/use-realtime.test.tsx`             | test      |
+| `src/features/realtime/use-realtime.ts`                   | feature   |
+| `src/screens/pending-reminder/index.tsx`                  | screen    |
+| `src/screens/pending-reminder/pending-reminder.test.tsx`  | test      |
 
 ## Tooling and test infrastructure
 
@@ -459,4 +461,4 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 
 - Endpoints left out of the client (`orval.config.ts`): `/v1/*` duplicates, `/admin/*` (goo-admin), `/payments/webhooks/jeko` and `/payments/return` (called by Jeko), `/rentals/sendmessage` and `/rentals/conversation/report` (messaging removed, D-032).
 - Errors carry `code` (the API ErrorMessages key); the app matches on `code` only. `openapi.json` does not declare it yet: `src/test/envelope.ts` adds it until the client is regenerated.
-- Realtime events (socket) are not described in the contract: `src/api/socket.ts` and `src/features/realtime/` stay unimplemented until they are.
+- Realtime: the contract keeps the existing socket event `rental_notification`, sent to the private room of the user (« Écart » line 4, F5). The gateway reads the access token in `handshake.auth.token` (goo-api `notifications.gateway.ts`). An event invalidates the queries, never edits the cache.

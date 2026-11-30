@@ -1,3 +1,157 @@
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { Slot } from 'expo-router';
+import { http } from 'msw';
+import { Text } from 'react-native';
+
+import ReminderRoute from '@/app/(private)/reminder';
+import { getRentalsFindUserRentalsQueryKey } from '@/api/generated/rentals/rentals';
+import type { UserRentalsResponseDto } from '@/api/generated/model';
+import { usePendingReminder } from '@/features/notifications/use-pending-reminder';
+import { api, ok } from '@/test/envelope';
+import { makeApprovedRenterRental, makeOwnerRental, makeRentals } from '@/test/factories/rental';
+import { renderRoutes, setSignedIn, setSignedOut } from '@/test/routes';
+import { server } from '@/test/server';
+
+function ReminderLayout() {
+  usePendingReminder();
+  return <Slot />;
+}
+
+const ROUTES = {
+  _layout: ReminderLayout,
+  index: () => <Text>Accueil</Text>,
+  reminder: ReminderRoute,
+  'rentals/[id]/index': () => <Text>Location à payer</Text>,
+  'rentals/[id]/pay': () => <Text>Location à payer</Text>,
+  'requests/index': () => <Text>Demandes</Text>,
+};
+
+const TO_PAY: Partial<UserRentalsResponseDto> = {
+  as_renter: [makeApprovedRenterRental({ id: 'rental-1' })],
+  summary: {
+    to_pay: { count: 1, total: 25000 },
+    to_answer: { count: 0, owner_amount_total: 0 },
+    keys_today: [],
+  },
+};
+
+const TO_ANSWER: Partial<UserRentalsResponseDto> = {
+  as_owner: [makeOwnerRental({ id: 'rental-2', status: 'pending' })],
+  summary: {
+    to_pay: { count: 0, total: 0 },
+    to_answer: { count: 1, owner_amount_total: 63750 },
+    keys_today: [],
+  },
+};
+
+function rentalsOfApi(rentals: Partial<UserRentalsResponseDto>) {
+  server.use(http.get(api('/rentals/me'), () => ok(makeRentals(rentals))));
+}
+
+async function openApp() {
+  const user = userEvent.setup();
+  const app = await renderRoutes(ROUTES, { initialUrl: '/' });
+  return { user, app, queryClient: app.queryClient };
+}
+
+/** The buttons of the reminder other than "Plus tard": the waiting action. */
+async function otherButtons() {
+  const laterButton = await later();
+  return screen.getAllByRole('button').filter((button) => button !== laterButton);
+}
+
+function later() {
+  return screen.findByRole('button', { name: 'Plus tard' });
+}
+
 describe('12. Notifications and badge — PendingReminderScreen', () => {
-  it.todo('recalls a waiting action (to pay, to answer) once at opening, with "Plus tard"');
+  describe('recalls a waiting action (to pay, to answer) once at opening, with "Plus tard"', () => {
+    it('opens the reminder at opening when a rental is to pay', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_PAY);
+      const { app } = await openApp();
+
+      expect(await later()).toBeOnTheScreen();
+      expect(app).toHavePathname('/reminder');
+    });
+
+    it('opens the reminder at opening when a request is to answer', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_ANSWER);
+      const { app } = await openApp();
+
+      expect(await later()).toBeOnTheScreen();
+      expect(app).toHavePathname('/reminder');
+    });
+
+    it('opens nothing when no action waits', async () => {
+      setSignedIn();
+      rentalsOfApi({});
+      const { app } = await openApp();
+
+      expect(await screen.findByText('Accueil')).toBeOnTheScreen();
+      await waitFor(() => expect(app).toHavePathname('/'));
+      expect(screen.queryByRole('button', { name: 'Plus tard' })).not.toBeOnTheScreen();
+    });
+
+    it('opens nothing without an account', async () => {
+      setSignedOut();
+      const { app } = await openApp();
+
+      expect(await screen.findByText('Accueil')).toBeOnTheScreen();
+      expect(app).toHavePathname('/');
+    });
+
+    it('"Plus tard" closes it and goes back to where the user was', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_PAY);
+      const { user, app } = await openApp();
+
+      await user.press(await later());
+
+      expect(await screen.findByText('Accueil')).toBeOnTheScreen();
+      expect(app).toHavePathname('/');
+    });
+
+    it('recalls it only once, even when the rentals reload', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_PAY);
+      const { user, app, queryClient } = await openApp();
+      await user.press(await later());
+      await screen.findByText('Accueil');
+
+      await act(() =>
+        queryClient.invalidateQueries({ queryKey: getRentalsFindUserRentalsQueryKey() }),
+      );
+      await act(async () => undefined);
+
+      expect(app).toHavePathname('/');
+      expect(screen.queryByRole('button', { name: 'Plus tard' })).not.toBeOnTheScreen();
+    });
+
+    it('a rental to pay: the other button opens that rental', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_PAY);
+      const { user } = await openApp();
+
+      const [action] = await otherButtons();
+      expect(action).toBeDefined();
+      if (action) await user.press(action);
+
+      expect(await screen.findByText('Location à payer')).toBeOnTheScreen();
+    });
+
+    it('a request to answer: the other button opens the requests', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_ANSWER);
+      const { user, app } = await openApp();
+
+      const [action] = await otherButtons();
+      expect(action).toBeDefined();
+      if (action) await user.press(action);
+
+      expect(await screen.findByText('Demandes')).toBeOnTheScreen();
+      expect(app).toHavePathname('/requests');
+    });
+  });
 });

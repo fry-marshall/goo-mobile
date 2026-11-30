@@ -1,6 +1,9 @@
 import { notImplemented } from '@/lib/not-implemented';
 
-/** The icon badge is the number sent by the API (BADGE_UPDATE), never counted here (D-020). */
-export function applyBadge(_count: number): Promise<void> {
-  return notImplemented('applyBadge');
+/**
+ * Puts the number of the API on the app icon: the summary of GET /rentals/me, and data.badge of
+ * a push (BADGE_UPDATE from another phone). Never a +1 or −1 made here (F5, D-020, D-021).
+ */
+export function useAppBadge(): void {
+  notImplemented('useAppBadge');
 }
