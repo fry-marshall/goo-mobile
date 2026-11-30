@@ -47,6 +47,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       bundleIdentifier: identifier,
       icon: './assets/expo.icon',
       supportsTablet: false,
+      // "Aide" checks that WhatsApp is installed before opening it.
+      infoPlist: { LSApplicationQueriesSchemes: ['whatsapp'] },
       // Firebase config files are EAS file environment variables, never committed.
       ...(env.GOOGLE_SERVICE_INFO_PLIST
         ? { googleServicesFile: env.GOOGLE_SERVICE_INFO_PLIST }
@@ -69,6 +71,13 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
     plugins: [
       'expo-router',
       'expo-secure-store',
+      [
+        'expo-location',
+        {
+          locationWhenInUsePermission:
+            'GoO utilise votre position pour vous montrer les voitures près de chez vous.',
+        },
+      ],
       [
         'expo-local-authentication',
         { faceIDPermission: "GoO utilise Face ID pour ouvrir l'app sans taper votre code secret." },

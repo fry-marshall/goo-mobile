@@ -76,6 +76,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/features/home/rental-groups.ts`                 | feature |
 | `src/features/home/rentals-round-count.ts`           | feature |
 | `src/features/home/use-free-vehicles-count.ts`       | feature |
+| `src/features/home/use-home-rentals.ts`              | feature |
 | `src/features/location/use-device-location.ts`       | feature |
 | `src/features/startup/use-startup.ts`                | feature |
 | `src/screens/home/action-rounds.tsx`                 | screen  |

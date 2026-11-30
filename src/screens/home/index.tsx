@@ -1,27 +1,91 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { EmptyState } from '@/components/empty-state';
+import { ErrorState } from '@/components/error-state';
+import { Skeleton } from '@/components/skeleton';
+import { useMe } from '@/features/account/use-me';
+import { getErrorMessage } from '@/features/errors/messages';
+import { pickHomeBanner } from '@/features/home/home-banner';
+import { groupRentals } from '@/features/home/rental-groups';
+import { rentalsRoundCount } from '@/features/home/rentals-round-count';
+import { useFreeVehiclesCount } from '@/features/home/use-free-vehicles-count';
+import { useHomeRentals } from '@/features/home/use-home-rentals';
+import { useDeviceLocation } from '@/features/location/use-device-location';
+import { useSessionStore } from '@/features/session/session-store';
+import { ActionRounds } from '@/screens/home/action-rounds';
+import { HomeBanner } from '@/screens/home/home-banner';
+import { HomeHeader } from '@/screens/home/home-header';
+import { RentalSections } from '@/screens/home/rental-sections';
+import { colors, spacing } from '@/theme';
 
 export function HomeScreen() {
+  const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
+  const { location, permission, request } = useDeviceLocation();
+  // The count waits for the permission answer, so it is asked once, around the right point.
+  const freeCars = useFreeVehiclesCount(location, permission !== 'unknown');
+  const rentals = useHomeRentals(isSignedIn);
+  const me = useMe(isSignedIn);
+
+  const { banner, otherRentalsCount } = pickHomeBanner(rentals.data, {
+    count: freeCars.data?.total,
+    area: freeCars.data?.area ?? null,
+  });
+  const groups = rentals.data ? groupRentals(rentals.data) : null;
+  const hasRentals =
+    !!groups && groups.toDo.length + groups.upcoming.length + groups.done.length > 0;
+  const rentalsLoading = isSignedIn && rentals.isPending;
+
+  function renderTop() {
+    if (rentalsLoading || permission === 'unknown') return <Skeleton variant="header" />;
+    if (banner.kind !== 'freeCars') {
+      return <HomeBanner banner={banner} otherRentalsCount={otherRentalsCount} />;
+    }
+    return (
+      <HomeHeader
+        freeCount={banner.count}
+        area={banner.area}
+        hasLocation={location !== null}
+        onAskLocation={() => void request()}
+      />
+    );
+  }
+
+  function renderRentals() {
+    if (!isSignedIn || rentals.isPending) return null;
+    if (rentals.isError) {
+      return (
+        <ErrorState
+          message={getErrorMessage(rentals.error)}
+          onRetry={() => void rentals.refetch()}
+        />
+      );
+    }
+    if (!groups || !hasRentals) {
+      return <EmptyState title="Mes locations" message="Vos locations s'afficheront ici." />;
+    }
+    return <RentalSections groups={groups} />;
+  }
+
   return (
-    <PlaceholderScreen
-      title="GoO"
-      links={[
-        { label: 'Trouver une voiture', href: '/search/when' },
-        { label: 'Voitures libres', href: '/search' },
-        { label: 'Première ouverture', href: '/location-intro' },
-        { label: 'Se connecter', href: '/phone' },
-        { label: 'Code de la route', href: '/quiz' },
-        { label: 'Confidentialité', href: '/privacy' },
-      ]}
-      signedInLinks={[
-        { label: 'Locations', href: '/rentals' },
-        { label: 'Demandes', href: '/requests' },
-        { label: 'Mes voitures', href: '/vehicles' },
-        { label: 'Mes gains', href: '/earnings' },
-        { label: 'Mes paiements', href: '/payments' },
-        { label: 'Mon compte', href: '/account' },
-        { label: 'Rappel', href: '/reminder' },
-        { label: 'Empreinte', href: '/biometrics' },
-      ]}
-    />
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content}>
+        {renderTop()}
+        {rentalsLoading ? null : (
+          <ActionRounds
+            isSignedIn={isSignedIn}
+            rentalsCount={rentalsRoundCount(rentals.data?.summary)}
+            showRent={banner.kind !== 'freeCars'}
+            hasVehicles={me.data?.has_vehicles ?? false}
+          />
+        )}
+        <View>{renderRentals()}</View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.xl, gap: spacing.xl },
+});

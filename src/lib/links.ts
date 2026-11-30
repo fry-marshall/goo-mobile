@@ -1,14 +1,34 @@
-import { notImplemented } from '@/lib/not-implemented';
+import { Linking } from 'react-native';
+
+// GoO's WhatsApp number, E.164 without "+" (public, set per EAS environment).
+function gooWhatsAppNumber(): string {
+  return (process.env.EXPO_PUBLIC_GOO_WHATSAPP ?? '').replace(/\D/g, '');
+}
+
+function digits(e164: string): string {
+  return e164.replace(/\D/g, '');
+}
+
+async function openWhatsAppTo(number: string, message?: string): Promise<void> {
+  const text = message ? `&text=${encodeURIComponent(message)}` : '';
+  const app = `whatsapp://send?phone=${number}${text}`;
+  if (await Linking.canOpenURL(app).catch(() => false)) {
+    await Linking.openURL(app);
+    return;
+  }
+  const query = message ? `?text=${encodeURIComponent(message)}` : '';
+  await Linking.openURL(`https://wa.me/${number}${query}`);
+}
 
 /** Opens WhatsApp to GoO, or the browser (wa.me) when WhatsApp is not installed. */
-export function openGooWhatsApp(_message?: string): Promise<void> {
-  return notImplemented('openGooWhatsApp');
+export function openGooWhatsApp(message?: string): Promise<void> {
+  return openWhatsAppTo(gooWhatsAppNumber(), message);
 }
 
-export function openWhatsApp(_e164: string): Promise<void> {
-  return notImplemented('openWhatsApp');
+export function openWhatsApp(e164: string): Promise<void> {
+  return openWhatsAppTo(digits(e164));
 }
 
-export function callPhone(_e164: string): Promise<void> {
-  return notImplemented('callPhone');
+export function callPhone(e164: string): Promise<void> {
+  return Linking.openURL(`tel:${e164}`);
 }
