@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { queryClient } from '@/api/query-client';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Toast } from '@/components/toast';
+import { setupAppFocus } from '@/features/network/app-focus';
 import { setupOnlineManager } from '@/features/network/online-manager';
 import { connectSessionToApi } from '@/features/session/session-api';
 import { useSessionStore } from '@/features/session/session-store';
@@ -17,6 +18,7 @@ import { useStartup } from '@/features/startup/use-startup';
 void SplashScreen.preventAutoHideAsync();
 connectSessionToApi();
 setupOnlineManager();
+setupAppFocus();
 
 export default function RootLayout() {
   const status = useSessionStore((state) => state.status);
