@@ -1,4 +1,137 @@
+import { screen, userEvent } from '@testing-library/react-native';
+import { Text } from 'react-native';
+
+import QuizIntroRoute from '@/app/(public)/quiz/index';
+import QuizQuestionsRoute from '@/app/(public)/quiz/questions';
+import QuizResultRoute from '@/app/(public)/quiz/result';
+import { QUIZ_QUESTIONS, type QuizQuestion } from '@/features/quiz/questions';
+import { renderRoutes } from '@/test/routes';
+
+const QUIZ_ROUTES = {
+  index: () => <Text>Accueil</Text>,
+  'quiz/index': QuizIntroRoute,
+  'quiz/questions': QuizQuestionsRoute,
+  'quiz/result': QuizResultRoute,
+};
+
+function shownQuestion(): QuizQuestion {
+  const question = QUIZ_QUESTIONS.find((item) => screen.queryByText(item.question) !== null);
+  if (!question) throw new Error('No question of QUIZ_QUESTIONS is on the screen');
+  return question;
+}
+
+function rightAnswer(question: QuizQuestion) {
+  const answer = question.answers.find((item) => item.correct);
+  if (!answer) throw new Error(`Question ${question.id} has no right answer`);
+  return answer;
+}
+
+function wrongAnswer(question: QuizQuestion) {
+  const answer = question.answers.find((item) => !item.correct);
+  if (!answer) throw new Error(`Question ${question.id} has no wrong answer`);
+  return answer;
+}
+
+async function startQuiz() {
+  const user = userEvent.setup();
+  const router = await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
+  await user.press(screen.getByRole('button', { name: 'Commencer' }));
+  await screen.findByText('Question 1 sur 5');
+  return { user, router };
+}
+
 describe('11. Highway code — QuizQuestionScreen', () => {
-  it.todo('shows the right answer in green and the wrong one in red, with the explanation');
-  it.todo('does not let the user change the answer once chosen');
+  it('shows the progress, the question and its answers', async () => {
+    await startQuiz();
+
+    const question = shownQuestion();
+    expect(screen.getByText('Question 1 sur 5')).toBeOnTheScreen();
+    for (const answer of question.answers) {
+      expect(screen.getByRole('button', { name: answer.label })).toBeOnTheScreen();
+    }
+    expect(screen.queryByText(question.explanation, { exact: false })).not.toBeOnTheScreen();
+  });
+
+  describe('shows the right answer in green and the wrong one in red, with the explanation', () => {
+    it('after a wrong answer, marks the chosen one wrong and the right one right, with the explanation', async () => {
+      const { user } = await startQuiz();
+      const question = shownQuestion();
+      const wrong = wrongAnswer(question);
+      const right = rightAnswer(question);
+
+      await user.press(screen.getByRole('button', { name: wrong.label }));
+
+      expect(screen.getByText(/Pas tout à fait\./)).toBeOnTheScreen();
+      expect(screen.getByText(question.explanation, { exact: false })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: wrong.label })).toHaveAccessibilityValue({
+        text: 'Mauvaise réponse',
+      });
+      expect(screen.getByRole('button', { name: right.label })).toHaveAccessibilityValue({
+        text: 'Bonne réponse',
+      });
+    });
+
+    it('after the right answer, says "Bravo !" with the explanation', async () => {
+      const { user } = await startQuiz();
+      const question = shownQuestion();
+      const right = rightAnswer(question);
+
+      await user.press(screen.getByRole('button', { name: right.label }));
+
+      expect(screen.getByText(/Bravo !/)).toBeOnTheScreen();
+      expect(screen.getByText(question.explanation, { exact: false })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: right.label })).toHaveAccessibilityValue({
+        text: 'Bonne réponse',
+      });
+    });
+  });
+
+  describe('does not let the user change the answer once chosen', () => {
+    it('disables every answer once one is chosen', async () => {
+      const { user } = await startQuiz();
+      const question = shownQuestion();
+
+      await user.press(screen.getByRole('button', { name: wrongAnswer(question).label }));
+
+      for (const answer of question.answers) {
+        expect(screen.getByRole('button', { name: answer.label })).toBeDisabled();
+      }
+    });
+
+    it('keeps the first answer when another one is pressed', async () => {
+      const { user } = await startQuiz();
+      const question = shownQuestion();
+      const wrong = wrongAnswer(question);
+
+      await user.press(screen.getByRole('button', { name: wrong.label }));
+      await user.press(screen.getByRole('button', { name: rightAnswer(question).label }));
+
+      expect(screen.getByText(/Pas tout à fait\./)).toBeOnTheScreen();
+      expect(screen.queryByText(/Bravo !/)).not.toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: wrong.label })).toHaveAccessibilityValue({
+        text: 'Mauvaise réponse',
+      });
+    });
+  });
+
+  it('offers "Question suivante", then "Voir mon résultat" after the 5th question', async () => {
+    const { user, router } = await startQuiz();
+    const seen = new Set<string>();
+
+    for (let index = 1; index <= 5; index += 1) {
+      expect(await screen.findByText(`Question ${index} sur 5`)).toBeOnTheScreen();
+      const question = shownQuestion();
+      seen.add(question.id);
+      expect(
+        screen.queryByRole('button', { name: /Question suivante|Voir mon résultat/ }),
+      ).toBeNull();
+      await user.press(screen.getByRole('button', { name: rightAnswer(question).label }));
+      const next = index < 5 ? 'Question suivante' : 'Voir mon résultat';
+      await user.press(screen.getByRole('button', { name: next }));
+    }
+
+    expect(seen.size).toBe(5);
+    expect(await screen.findByText(/5 \/ 5/)).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/quiz/result');
+  });
 });
