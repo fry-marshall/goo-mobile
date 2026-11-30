@@ -1,13 +1,60 @@
-import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { router } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { QUIZ_QUESTIONS } from '@/features/quiz/questions';
+import { useQuizStore } from '@/features/quiz/quiz-store';
+import { QuizIllustrationView } from '@/screens/quiz-question/quiz-illustration';
+import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
 export function QuizIntroScreen() {
+  const start = useQuizStore((state) => state.start);
+
   return (
-    <PlaceholderScreen
-      title="Connaissez-vous bien le code de la route ?"
-      links={[
-        { label: 'Commencer', href: '/quiz/questions' },
-        { label: 'Plus tard', href: '/' },
-      ]}
-    />
+    <SafeAreaView style={styles.container}>
+      <View style={styles.body}>
+        <QuizIllustrationView illustration="stop" />
+        <Text accessibilityRole="header" style={styles.title}>
+          {'Connaissez-vous bien\nle code de la route ?'}
+        </Text>
+        <Text style={styles.detail}>{`${QUIZ_QUESTIONS.length} questions, environ 2 minutes`}</Text>
+      </View>
+      <View style={styles.footer}>
+        <Button
+          label="Commencer"
+          onPress={() => {
+            start();
+            router.push('/quiz/questions');
+          }}
+        />
+        <Button label="Plus tard" variant="link" onPress={() => router.dismissTo('/')} />
+      </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  body: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.lg,
+    padding: spacing.xl,
+  },
+  title: {
+    fontSize: fontSize.heading,
+    lineHeight: lineHeight.heading,
+    fontWeight: '700',
+    color: colors.text,
+    textAlign: 'center',
+  },
+  detail: {
+    fontSize: fontSize.bodyLarge,
+    lineHeight: lineHeight.bodyLarge,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  footer: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxxl, gap: spacing.sm },
+});
