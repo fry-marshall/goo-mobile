@@ -4,7 +4,7 @@ import {
   getRentalsFindUserRentalsQueryKey,
   useRentalsCreate,
 } from '@/api/generated/rentals/rentals';
-import { askPushPermission } from '@/features/notifications/use-push-token';
+import { offerNotifications } from '@/features/notifications/use-push-token';
 
 /** POST /rentals: a request, never a payment (D-007). */
 export function useRequestRental() {
@@ -12,7 +12,7 @@ export function useRequestRental() {
   return useRentalsCreate({
     mutation: {
       onSuccess: () => {
-        void askPushPermission();
+        void offerNotifications('rental');
         return queryClient.invalidateQueries({ queryKey: getRentalsFindUserRentalsQueryKey() });
       },
     },

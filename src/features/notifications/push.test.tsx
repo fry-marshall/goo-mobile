@@ -5,17 +5,20 @@ import type { ReactNode } from 'react';
 
 import type { CreateRentalDto, CreateVehicleDto } from '@/api/generated/model';
 import { useAppBadge } from '@/features/notifications/badge';
+import { useNotificationsOfferStore } from '@/features/notifications/notifications-offer-store';
 import {
+  getPushPermissionState,
   getPushToken,
   onPushTokenRefresh,
   requestPushPermission,
 } from '@/features/notifications/push';
 import { useNotificationRouting } from '@/features/notifications/use-notification-routing';
 import { usePendingReminder } from '@/features/notifications/use-pending-reminder';
-import { usePushToken } from '@/features/notifications/use-push-token';
+import { allowNotifications, usePushToken } from '@/features/notifications/use-push-token';
 import { useRealtime } from '@/features/realtime/use-realtime';
 import { useRequestRental } from '@/features/rentals/use-request-rental';
 import { useSignOut } from '@/features/session/use-sign-out';
+import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { useSessionStore } from '@/features/session/session-store';
 import { useCreateVehicle } from '@/features/vehicles/use-create-vehicle';
 import { api, fail, ok } from '@/test/envelope';
@@ -31,6 +34,7 @@ jest.mock('@/features/notifications/push', () => ({
   onPushTokenRefresh: jest.fn(() => () => undefined),
   getPushToken: jest.fn(async () => 'fcm-token-awa'),
   requestPushPermission: jest.fn(async () => true),
+  getPushPermissionState: jest.fn(async () => 'ask'),
   setIconBadge: jest.fn(async () => undefined),
 }));
 
@@ -50,6 +54,7 @@ jest.mock('expo-router', () => ({
 
 const mockRequestPushPermission = jest.mocked(requestPushPermission);
 const mockGetPushToken = jest.mocked(getPushToken);
+const mockGetPushPermissionState = jest.mocked(getPushPermissionState);
 const mockOnPushTokenRefresh = jest.mocked(onPushTokenRefresh);
 
 const requests = trackRequests();
@@ -107,6 +112,11 @@ function useNotificationsAtLaunch() {
   usePendingReminder();
 }
 
+beforeEach(() => {
+  useNotificationsOfferStore.getState().clear();
+  usePreferencesStore.getState().reset();
+});
+
 describe('12. Notifications and badge — push', () => {
   describe('asks the notification permission after the first rental request or the first car, never at launch', () => {
     it('does not ask at launch', async () => {
@@ -129,16 +139,17 @@ describe('12. Notifications and badge — push', () => {
       expect(mockRequestPushPermission).not.toHaveBeenCalled();
     });
 
-    it('asks once the rental request is sent', async () => {
+    it('offers the notifications screen once the rental request is sent, without the phone prompt', async () => {
       setSignedIn();
       const { result } = await renderHook(() => useRequestRental(), { wrapper: wrapper() });
 
       await act(() => result.current.mutateAsync({ data: RENTAL_REQUEST }));
 
-      await waitFor(() => expect(mockRequestPushPermission).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(useNotificationsOfferStore.getState().pending).toBe('rental'));
+      expect(mockRequestPushPermission).not.toHaveBeenCalled();
     });
 
-    it('does not ask when the rental request fails', async () => {
+    it('does not offer it when the rental request fails', async () => {
       setSignedIn();
       server.use(
         http.post(api('/rentals'), () =>
@@ -149,25 +160,62 @@ describe('12. Notifications and badge — push', () => {
 
       await act(() => result.current.mutateAsync({ data: RENTAL_REQUEST }).catch(() => undefined));
 
+      expect(useNotificationsOfferStore.getState().pending).toBeNull();
       expect(mockRequestPushPermission).not.toHaveBeenCalled();
     });
 
-    it('asks once the car is put on GoO', async () => {
+    it('offers it once the car is put on GoO', async () => {
       setSignedIn();
       const { result } = await renderHook(() => useCreateVehicle(), { wrapper: wrapper() });
 
       await act(() => result.current.mutateAsync({ data: NEW_CAR }));
 
-      await waitFor(() => expect(mockRequestPushPermission).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(useNotificationsOfferStore.getState().pending).toBe('vehicle'));
     });
 
-    it('sends the FCM token to the API once the permission is given', async () => {
+    it('does not offer it again once it was seen', async () => {
       setSignedIn();
+      usePreferencesStore.getState().setNotificationsIntroSeen();
+      const { result } = await renderHook(() => useRequestRental(), { wrapper: wrapper() });
+
+      await act(() => result.current.mutateAsync({ data: RENTAL_REQUEST }));
+
+      await waitFor(() => expect(mockGetPushPermissionState).toHaveBeenCalled());
+      expect(useNotificationsOfferStore.getState().pending).toBeNull();
+    });
+
+    it('does not offer it when the phone can no longer ask (refused in the settings)', async () => {
+      setSignedIn();
+      mockGetPushPermissionState.mockResolvedValueOnce('blocked');
+      const { result } = await renderHook(() => useRequestRental(), { wrapper: wrapper() });
+
+      await act(() => result.current.mutateAsync({ data: RENTAL_REQUEST }));
+
+      await waitFor(() => expect(mockGetPushPermissionState).toHaveBeenCalled());
+      expect(useNotificationsOfferStore.getState().pending).toBeNull();
+    });
+
+    it('sends the token without offering the screen when notifications are already allowed', async () => {
+      setSignedIn();
+      mockGetPushPermissionState.mockResolvedValueOnce('allowed');
       const bodies = deviceTokenBodies();
       const { result } = await renderHook(() => useRequestRental(), { wrapper: wrapper() });
 
       await act(() => result.current.mutateAsync({ data: RENTAL_REQUEST }));
 
+      await waitFor(() =>
+        expect(bodies).toContainEqual(expect.objectContaining({ token: 'fcm-token-awa' })),
+      );
+      expect(useNotificationsOfferStore.getState().pending).toBeNull();
+    });
+
+    it('sends the FCM token to the API once the permission is given', async () => {
+      setSignedIn();
+      const bodies = deviceTokenBodies();
+
+      await act(() => allowNotifications());
+
+      expect(mockRequestPushPermission).toHaveBeenCalledTimes(1);
       await waitFor(() =>
         expect(bodies).toContainEqual(expect.objectContaining({ token: 'fcm-token-awa' })),
       );

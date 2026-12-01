@@ -12,6 +12,7 @@ import { Toast } from '@/components/toast';
 import { setupAppFocus } from '@/features/network/app-focus';
 import { setupOnlineManager } from '@/features/network/online-manager';
 import { useAppBadge } from '@/features/notifications/badge';
+import { useNotificationsOffer } from '@/features/notifications/use-notifications-offer';
 import { useNotificationRouting } from '@/features/notifications/use-notification-routing';
 import { usePendingReminder } from '@/features/notifications/use-pending-reminder';
 import { usePushToken } from '@/features/notifications/use-push-token';
@@ -33,6 +34,7 @@ function Notifications() {
   useAppBadge();
   useRealtime();
   usePendingReminder();
+  useNotificationsOffer();
   return <InAppBanner {...banner} />;
 }
 

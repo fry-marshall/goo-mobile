@@ -53,7 +53,24 @@ function isAllowed(status: number): boolean {
   return status === AuthorizationStatus.AUTHORIZED || status === AuthorizationStatus.PROVISIONAL;
 }
 
-/** Asked after the first rental request or the first car, never at launch. */
+export type PushPermissionState = 'allowed' | 'ask' | 'blocked';
+
+/** Where the permission stands, without a prompt: 'ask' when the phone can still show it. */
+export async function getPushPermissionState(): Promise<PushPermissionState> {
+  if (Platform.OS === 'android') {
+    if (Number(Platform.Version) < 33) return 'allowed';
+    const granted = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+    );
+    // Android shows its prompt again after one refusal; after that it answers at once.
+    return granted ? 'allowed' : 'ask';
+  }
+  const status = await hasPermission(getMessaging());
+  if (isAllowed(status)) return 'allowed';
+  return status === AuthorizationStatus.NOT_DETERMINED ? 'ask' : 'blocked';
+}
+
+/** The phone's prompt, opened from the notifications screen only. */
 export async function requestPushPermission(): Promise<boolean> {
   // Android 13+ asks through POST_NOTIFICATIONS; Firebase does not show that prompt itself.
   if (Platform.OS === 'android' && Number(Platform.Version) >= 33) {
