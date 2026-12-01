@@ -6,10 +6,16 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { queryClient } from '@/api/query-client';
+import { InAppBanner } from '@/components/in-app-banner';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Toast } from '@/components/toast';
 import { setupAppFocus } from '@/features/network/app-focus';
 import { setupOnlineManager } from '@/features/network/online-manager';
+import { useAppBadge } from '@/features/notifications/badge';
+import { useNotificationRouting } from '@/features/notifications/use-notification-routing';
+import { usePendingReminder } from '@/features/notifications/use-pending-reminder';
+import { usePushToken } from '@/features/notifications/use-push-token';
+import { useRealtime } from '@/features/realtime/use-realtime';
 import { connectSessionToApi } from '@/features/session/session-api';
 import { useSessionStore } from '@/features/session/session-store';
 import { useStartup } from '@/features/startup/use-startup';
@@ -19,6 +25,16 @@ void SplashScreen.preventAutoHideAsync();
 connectSessionToApi();
 setupOnlineManager();
 setupAppFocus();
+
+/** Push, icon badge, realtime and the reminder: mounted under the query client. */
+function Notifications() {
+  const banner = useNotificationRouting();
+  usePushToken();
+  useAppBadge();
+  useRealtime();
+  usePendingReminder();
+  return <InAppBanner {...banner} />;
+}
 
 export default function RootLayout() {
   const status = useSessionStore((state) => state.status);
@@ -70,6 +86,7 @@ export default function RootLayout() {
         <SafeAreaView edges={['top']} pointerEvents="none" style={styles.banner}>
           <OfflineBanner />
         </SafeAreaView>
+        <Notifications />
         <Toast />
       </View>
     </QueryClientProvider>

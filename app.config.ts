@@ -48,7 +48,11 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       icon: './assets/expo.icon',
       supportsTablet: false,
       // "Aide" checks that WhatsApp is installed before opening it.
-      infoPlist: { LSApplicationQueriesSchemes: ['whatsapp'] },
+      infoPlist: {
+        LSApplicationQueriesSchemes: ['whatsapp'],
+        // FCM wakes the app for data pushes (BADGE_UPDATE).
+        UIBackgroundModes: ['remote-notification'],
+      },
       // Firebase config files are EAS file environment variables, never committed.
       ...(env.GOOGLE_SERVICE_INFO_PLIST
         ? { googleServicesFile: env.GOOGLE_SERVICE_INFO_PLIST }
@@ -63,6 +67,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
       predictiveBackGestureEnabled: false,
+      // Android 13+: asked after the first rental request or the first car (spec 12).
+      permissions: ['android.permission.POST_NOTIFICATIONS'],
       ...(env.GOOGLE_SERVICES_JSON ? { googleServicesFile: env.GOOGLE_SERVICES_JSON } : {}),
     },
     web: {
@@ -71,6 +77,12 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
     plugins: [
       'expo-router',
       'expo-secure-store',
+      '@react-native-firebase/app',
+      '@react-native-firebase/messaging',
+      // Only the icon badge (setBadgeCountAsync): pushes go through React Native Firebase.
+      'expo-notifications',
+      // React Native Firebase needs static frameworks on iOS.
+      ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
       [
         'expo-location',
         {
