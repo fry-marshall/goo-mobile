@@ -380,28 +380,33 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 
 ## 12. Notifications and badge
 
-| File                                                      | Kind      |
-| --------------------------------------------------------- | --------- |
-| `.maestro/12-notifications.yaml`                          | e2e       |
-| `src/api/socket.test.ts`                                  | test      |
-| `src/api/socket.ts`                                       | other     |
-| `src/app/(private)/reminder.tsx`                          | route     |
-| `src/components/in-app-banner.test.tsx`                   | test      |
-| `src/components/in-app-banner.tsx`                        | component |
-| `src/features/notifications/badge.test.tsx`               | test      |
-| `src/features/notifications/badge.ts`                     | feature   |
-| `src/features/notifications/notification-routes.test.tsx` | test      |
-| `src/features/notifications/notification-routes.ts`       | feature   |
-| `src/features/notifications/push.test.tsx`                | test      |
-| `src/features/notifications/push.ts`                      | feature   |
-| `src/features/notifications/use-navigation-ready.ts`      | feature   |
-| `src/features/notifications/use-notification-routing.ts`  | feature   |
-| `src/features/notifications/use-pending-reminder.ts`      | feature   |
-| `src/features/notifications/use-push-token.ts`            | feature   |
-| `src/features/realtime/use-realtime.test.tsx`             | test      |
-| `src/features/realtime/use-realtime.ts`                   | feature   |
-| `src/screens/pending-reminder/index.tsx`                  | screen    |
-| `src/screens/pending-reminder/pending-reminder.test.tsx`  | test      |
+| File                                                           | Kind      |
+| -------------------------------------------------------------- | --------- |
+| `.maestro/12-notifications.yaml`                               | e2e       |
+| `src/api/socket.test.ts`                                       | test      |
+| `src/api/socket.ts`                                            | other     |
+| `src/app/(private)/reminder.tsx`                               | route     |
+| `src/components/in-app-banner.test.tsx`                        | test      |
+| `src/components/in-app-banner.tsx`                             | component |
+| `src/features/notifications/badge.test.tsx`                    | test      |
+| `src/features/notifications/badge.ts`                          | feature   |
+| `src/features/notifications/notification-routes.test.tsx`      | test      |
+| `src/features/notifications/notification-routes.ts`            | feature   |
+| `src/features/notifications/push.test.tsx`                     | test      |
+| `src/features/notifications/push.ts`                           | feature   |
+| `src/features/notifications/use-navigation-ready.ts`           | feature   |
+| `src/features/notifications/use-notification-routing.ts`       | feature   |
+| `src/features/notifications/use-pending-reminder.ts`           | feature   |
+| `src/features/notifications/use-push-token.ts`                 | feature   |
+| `src/features/realtime/use-realtime.test.tsx`                  | test      |
+| `src/features/realtime/use-realtime.ts`                        | feature   |
+| `src/screens/pending-reminder/index.tsx`                       | screen    |
+| `src/screens/pending-reminder/pending-reminder.test.tsx`       | test      |
+| `src/app/(private)/notifications-intro.tsx`                    | route     |
+| `src/features/notifications/notifications-offer-store.ts`      | feature   |
+| `src/features/notifications/use-notifications-offer.ts`        | feature   |
+| `src/screens/notifications-intro/index.tsx`                    | screen    |
+| `src/screens/notifications-intro/notifications-intro.test.tsx` | test      |
 
 ## Tooling and test infrastructure
 
