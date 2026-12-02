@@ -572,7 +572,9 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(within(paid).getByText(formatSignedAmount(-36000))).toBeOnTheScreen();
 
       const rented = screen.getByRole('button', { name: /Koffi loue votre Prado/ });
-      expect(within(rented).getByText(formatSignedAmount(63750))).toBeOnTheScreen();
+      // Prototype: what comes in is green, what goes out stays black.
+      expect(within(rented).getByText(formatSignedAmount(63750))).toHaveStyle({ color: '#0A6B26' });
+      expect(within(toPay).getByText(formatSignedAmount(-25000))).toHaveStyle({ color: '#14110D' });
     });
 
     it('shows the requests to answer in "À faire"', async () => {

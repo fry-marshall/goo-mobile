@@ -2,13 +2,18 @@ import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Money } from '@/components/money';
 import type { HomeRental, RentalGroups } from '@/features/home/rental-groups';
-import { formatDateTime } from '@/lib/format';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { formatDateTime, formatSignedAmount } from '@/lib/format';
+import { colors, fontSize, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 export type RentalSectionsProps = { groups: RentalGroups };
+
+// Prototype: a black arrow going out when the user pays, a green one coming in when he earns.
+const ARROW_OUT = require('@/assets/icons/arrow-out.svg');
+const ARROW_IN = require('@/assets/icons/arrow-in.svg');
+const ARROW_IN_BACKGROUND = '#0A7A2A';
+const PHOTO = 40;
 
 const SECTIONS: { key: keyof RentalGroups; title: string }[] = [
   { key: 'toDo', title: 'À faire' },
@@ -88,6 +93,7 @@ function describe(item: HomeRental): RowView {
 
 function RentalRow({ item }: { item: HomeRental }) {
   const view = describe(item);
+  const incoming = view.amount > 0;
   return (
     <Pressable
       accessibilityRole="button"
@@ -95,19 +101,31 @@ function RentalRow({ item }: { item: HomeRental }) {
       onPress={() => router.push(view.href)}
       style={styles.row}
     >
-      <Image
-        source={item.rental.vehicle.main_photo ?? undefined}
-        style={styles.photo}
-        contentFit="cover"
-        accessible={false}
-      />
+      <View style={styles.photoBox}>
+        <Image
+          source={item.rental.vehicle.main_photo ?? undefined}
+          style={styles.photo}
+          contentFit="cover"
+          accessible={false}
+        />
+        <View style={[styles.arrow, incoming ? styles.arrowIn : styles.arrowOut]}>
+          <Image
+            source={incoming ? ARROW_IN : ARROW_OUT}
+            style={styles.arrowIcon}
+            contentFit="contain"
+            accessible={false}
+          />
+        </View>
+      </View>
       <View style={styles.texts}>
         <Text style={styles.sentence} numberOfLines={1}>
           {view.sentence}
         </Text>
         <Text style={[styles.state, { color: view.tone }]}>{view.state}</Text>
       </View>
-      <Money amount={view.amount} signed tone={view.amount > 0 ? 'received' : 'default'} />
+      <Text style={[styles.amount, incoming && styles.amountIn]}>
+        {formatSignedAmount(view.amount)}
+      </Text>
     </Pressable>
   );
 }
@@ -131,27 +149,55 @@ export function RentalSections({ groups }: RentalSectionsProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.xl },
-  section: { gap: spacing.sm },
+  container: { gap: spacing.sm },
+  section: {},
+  // Prototype: section title 18 bold, 14 px above.
   title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: '700',
     color: colors.text,
+    marginTop: 14,
+    marginBottom: 2,
   },
+  // Prototype: rows 14 px high padding, 14 px gap, a line under each.
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    minHeight: sizes.skeletonRow,
-    paddingVertical: spacing.sm,
+    gap: 14,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSoft,
   },
+  photoBox: { width: PHOTO, height: PHOTO },
   photo: {
-    width: sizes.round,
-    height: sizes.touchTarget,
-    borderRadius: radii.sm,
+    width: PHOTO,
+    height: PHOTO,
+    borderRadius: PHOTO / 2,
     backgroundColor: colors.neutralSoft,
   },
+  arrow: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arrowOut: { backgroundColor: colors.ink },
+  arrowIn: { backgroundColor: ARROW_IN_BACKGROUND },
+  arrowIcon: { width: 11, height: 11 },
+  amount: {
+    fontSize: fontSize.sub,
+    fontWeight: '700',
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  amountIn: { color: colors.received },
   texts: { flex: 1, gap: spacing.xxs },
   // Prototype: title 15 bold, state 14 semi-bold.
   sentence: { fontSize: fontSize.sub, fontWeight: '700', color: colors.text },
