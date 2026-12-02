@@ -5,27 +5,24 @@ import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
-import { Money } from '@/components/money';
+import { AmountHeader, DetailLines, type TagTone } from '@/components/money-list';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { getErrorMessage } from '@/features/errors/messages';
 import { RECEIPT_ERROR_MESSAGES } from '@/features/payments/messages';
 import { useDownloadReceipt } from '@/features/payments/use-download-receipt';
 import { EARNING_STATUS_LABELS, useEarning, type Earning } from '@/features/payments/use-earnings';
-import { formatAmount, formatDateTime } from '@/lib/format';
-import { colors, fontSize, spacing } from '@/theme';
-import { Text } from '@/components/text';
+import { formatAmount, formatDateTime, formatSignedAmount } from '@/lib/format';
+import { colors, spacing } from '@/theme';
 
 export type EarningDetailScreenProps = { id: string };
 
-function Line({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.line}>
-      <Text style={styles.lineLabel}>{label}</Text>
-      <Text style={styles.lineValue}>{value}</Text>
-    </View>
-  );
-}
+const TONES: Record<Earning['status'], TagTone> = {
+  pending: 'wait',
+  failed: 'wait',
+  success: 'done',
+  cancelled: 'off',
+};
 
 function ReceiptButton({ id, reference }: { id: string; reference: string }) {
   const receipt = useDownloadReceipt('owner');
@@ -55,36 +52,45 @@ function EarningDetail({ earning }: { earning: Earning }) {
 
   return (
     <View style={styles.content}>
-      <Money amount={earning.amount} size="amount" signed tone="received" />
-      <Text style={styles.state}>{EARNING_STATUS_LABELS[earning.status]}</Text>
-      <View style={styles.lines}>
-        <Line label="Client" value={earning.renter_first_name ?? 'Client'} />
-        {rental.vehicle ? (
-          <Line label="Voiture" value={`${rental.vehicle.brand} ${rental.vehicle.model}`} />
-        ) : null}
-        <Line label="Départ" value={formatDateTime(rental.start_date)} />
-        <Line label="Retour" value={formatDateTime(rental.end_date)} />
-        {earning.sent_at ? (
-          <Line label="Envoyé le" value={formatDateTime(earning.sent_at)} />
-        ) : null}
-      </View>
+      <AmountHeader
+        label={isSent ? 'Vous avez reçu' : 'Vous allez recevoir'}
+        amount={formatSignedAmount(earning.amount)}
+        color={colors.received}
+        tag={EARNING_STATUS_LABELS[earning.status]}
+        tone={TONES[earning.status]}
+      />
+      <DetailLines
+        lines={[
+          { label: 'Client', value: earning.renter_first_name ?? 'Client' },
+          ...(rental.vehicle
+            ? [{ label: 'Voiture', value: `${rental.vehicle.brand} ${rental.vehicle.model}` }]
+            : []),
+          { label: 'Départ', value: formatDateTime(rental.start_date) },
+          { label: 'Retour', value: formatDateTime(rental.end_date) },
+          ...(earning.sent_at
+            ? [{ label: 'Envoyé le', value: formatDateTime(earning.sent_at) }]
+            : []),
+        ]}
+      />
       {/* Amounts of the API (Q4, D-039): with a driver the fee is not 15 % of the total. */}
-      <View style={styles.lines}>
-        <Line label="Le client a payé" value={formatAmount(earning.rental_total_price)} />
-        <Line
-          label="Frais GoO (15 % du prix sans chauffeur)"
-          value={formatAmount(earning.platform_fee)}
-        />
-        <Line label="Vous recevez" value={formatAmount(earning.amount)} />
-      </View>
+      <DetailLines
+        lines={[
+          { label: 'Le client a payé', value: formatAmount(earning.rental_total_price) },
+          {
+            label: 'Frais GoO (15 % du prix sans chauffeur)',
+            value: formatAmount(earning.platform_fee),
+          },
+          { label: 'Vous recevez', value: formatAmount(earning.amount) },
+          ...(isSent && earning.reference
+            ? [{ label: 'N° de reçu', value: earning.reference }]
+            : []),
+        ]}
+      />
       {/* The receipt number is the payment reference (D-017); the API serves it once sent. */}
       {isSent && earning.reference ? (
-        <>
-          <Line label="N° de reçu" value={earning.reference} />
-          <BottomActions>
-            <ReceiptButton id={earning.id} reference={earning.reference} />
-          </BottomActions>
-        </>
+        <BottomActions>
+          <ReceiptButton id={earning.id} reference={earning.reference} />
+        </BottomActions>
       ) : null}
     </View>
   );
@@ -114,11 +120,6 @@ export function EarningDetailScreen({ id }: EarningDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, gap: spacing.lg },
-  state: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
-  lines: { gap: spacing.md },
-  line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.lg },
-  lineLabel: { flex: 1, fontSize: fontSize.body, color: colors.textMuted },
-  lineValue: { textAlign: 'right', fontSize: fontSize.body, color: colors.text },
+  content: { flexGrow: 1, gap: 14 },
   receipt: { gap: spacing.md },
 });

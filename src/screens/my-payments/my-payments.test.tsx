@@ -65,16 +65,16 @@ describe('5. My rentals and my payments — MyPaymentsScreen', () => {
       paymentsOfApi({ payments: [makeRenterPayment({ amount: 25000 })], monthly_total: 158000 });
       await openPayments('2026-11-30T10:00:00.000Z');
 
-      expect(await screen.findByText(literal('Payé en novembre · 158 000 F'))).toBeOnTheScreen();
+      expect(await screen.findByText('Payé en novembre')).toBeOnTheScreen();
+      expect(screen.getByText(literal('158 000 F'))).toBeOnTheScreen();
     });
 
     it('names the current month and its total from the API', async () => {
       paymentsOfApi({ monthly_total: 42000 });
       await openPayments('2026-12-02T10:00:00.000Z');
 
-      expect(
-        await screen.findByText(literal(`Payé en décembre · ${formatAmount(42000)}`)),
-      ).toBeOnTheScreen();
+      expect(await screen.findByText('Payé en décembre')).toBeOnTheScreen();
+      expect(screen.getByText(literal(`${formatAmount(42000)}`))).toBeOnTheScreen();
     });
   });
 

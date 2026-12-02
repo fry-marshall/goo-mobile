@@ -1,10 +1,15 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
-import { Money } from '@/components/money';
+import {
+  FilterPills,
+  MoneyCard,
+  MoneyRow,
+  MonthTotal,
+  type TagTone,
+} from '@/components/money-list';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import {
@@ -14,7 +19,7 @@ import {
   type Earnings,
 } from '@/features/payments/use-earnings';
 import { formatMonth, formatShortDate, formatSignedAmount } from '@/lib/format';
-import { colors, fontSize, sizes, spacing } from '@/theme';
+import { colors } from '@/theme';
 import { Text } from '@/components/text';
 
 type EarningPill = 'all' | 'pending' | 'paid';
@@ -31,7 +36,14 @@ function inPill(earning: Earning, pill: EarningPill): boolean {
   return true;
 }
 
-function EarningRow({ earning }: { earning: Earning }) {
+const TONES: Record<Earning['status'], TagTone> = {
+  pending: 'wait',
+  failed: 'wait',
+  success: 'done',
+  cancelled: 'off',
+};
+
+function EarningRow({ earning, last }: { earning: Earning; last: boolean }) {
   const { vehicle } = earning.rental;
   const car = vehicle ? `${vehicle.brand} ${vehicle.model}` : 'Voiture';
   const client = earning.renter_first_name ?? 'Client';
@@ -39,53 +51,36 @@ function EarningRow({ earning }: { earning: Earning }) {
   const amount = formatSignedAmount(earning.amount);
   const state = EARNING_STATUS_LABELS[earning.status];
   return (
-    <Pressable
-      accessibilityRole="button"
+    <MoneyRow
+      title={client}
+      detail={`${date} · ${car}`}
+      amount={amount}
+      amountColor={colors.received}
+      tag={state}
+      tone={TONES[earning.status]}
+      last={last}
       accessibilityLabel={`${client}, ${date}, ${car}, ${amount}, ${state}`}
       onPress={() => router.push(`/earnings/${earning.id}` as Href)}
-      style={styles.row}
-    >
-      <View style={styles.texts}>
-        <Text style={styles.client} numberOfLines={1}>
-          {client}
-        </Text>
-        <Text style={styles.detail} numberOfLines={1}>
-          {`${date} · ${car}`}
-        </Text>
-      </View>
-      <View style={styles.amount}>
-        <Money amount={earning.amount} signed tone="received" />
-        <Text style={styles.detail}>{state}</Text>
-      </View>
-    </Pressable>
+    />
   );
 }
 
 function EarningsList({ data }: { data: Earnings }) {
   const [pill, setPill] = useState<EarningPill>('all');
-  const counts = Object.fromEntries(
-    PILLS.map(({ value }) => [value, data.payments.filter((e) => inPill(e, value)).length]),
-  ) as Record<EarningPill, number>;
-
+  const shown = data.payments.filter((earning) => inPill(earning, pill));
   return (
-    <View style={styles.list}>
-      <View style={styles.pills}>
-        {PILLS.map(({ value, label }) => (
-          <Chip
-            key={value}
-            label={label}
-            count={counts[value]}
-            selected={value === pill}
-            onPress={() => setPill(value)}
-          />
-        ))}
-      </View>
-      {data.payments
-        .filter((earning) => inPill(earning, pill))
-        .map((earning) => (
-          <EarningRow key={earning.id} earning={earning} />
-        ))}
-    </View>
+    <>
+      <FilterPills pills={PILLS} value={pill} onChange={setPill} />
+      <MoneyCard>
+        {shown.length === 0 ? (
+          <Text style={styles.nothing}>Rien ici.</Text>
+        ) : (
+          shown.map((earning, index) => (
+            <EarningRow key={earning.id} earning={earning} last={index === shown.length - 1} />
+          ))
+        )}
+      </MoneyCard>
+    </>
   );
 }
 
@@ -98,9 +93,11 @@ export function EarningsScreen() {
       <QueryState query={earnings} skeleton="row">
         {(data) => (
           <View style={styles.list}>
-            <Text style={styles.total}>
-              {`Reçu en ${month} · ${formatSignedAmount(data.monthly_total)}`}
-            </Text>
+            <MonthTotal
+              label={`Reçu en ${month}`}
+              amount={formatSignedAmount(data.monthly_total)}
+              color={colors.received}
+            />
             {data.payments.length === 0 ? (
               <EmptyState title="Aucun gain pour l'instant" />
             ) : (
@@ -114,20 +111,6 @@ export function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
-  total: { fontSize: fontSize.bodyLarge, fontWeight: '600', color: colors.success },
-  list: { gap: spacing.md },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: sizes.skeletonRow,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSoft,
-  },
-  texts: { flex: 1, gap: spacing.xxs },
-  amount: { alignItems: 'flex-end', gap: spacing.xxs },
-  client: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  detail: { fontSize: fontSize.small, color: colors.textMuted },
+  list: { gap: 14 },
+  nothing: { paddingVertical: 18, textAlign: 'center', fontSize: 15, color: colors.textMuted },
 });

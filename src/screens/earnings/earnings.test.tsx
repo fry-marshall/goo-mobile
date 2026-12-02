@@ -99,16 +99,16 @@ describe('9. My earnings — EarningsScreen', () => {
       earningsOfApi({ payments: [KOFFI], monthly_total: 191250 });
       await openEarnings('2026-11-30T10:00:00.000Z');
 
-      expect(await screen.findByText(literal('Reçu en novembre · +191 250 F'))).toBeOnTheScreen();
+      expect(await screen.findByText('Reçu en novembre')).toBeOnTheScreen();
+      expect(screen.getByText(literal('+191 250 F'))).toBeOnTheScreen();
     });
 
     it('names the current month and its total from the API', async () => {
       earningsOfApi({ payments: [KOFFI, AYA], monthly_total: 42000 });
       await openEarnings('2026-12-02T10:00:00.000Z');
 
-      expect(
-        await screen.findByText(literal(`Reçu en décembre · +${formatAmount(42000)}`)),
-      ).toBeOnTheScreen();
+      expect(await screen.findByText('Reçu en décembre')).toBeOnTheScreen();
+      expect(screen.getByText(literal(`+${formatAmount(42000)}`))).toBeOnTheScreen();
     });
   });
 

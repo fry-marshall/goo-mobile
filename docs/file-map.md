@@ -32,6 +32,7 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/icon.tsx`                            | component |
 | `src/components/list-row.tsx`                        | component |
 | `src/components/money.tsx`                           | component |
+| `src/components/money-list.tsx`                      | component |
 | `src/components/nudge.tsx`                           | component |
 | `src/components/number-pad.tsx`                      | component |
 | `src/components/offline-banner.test.tsx`             | test      |
