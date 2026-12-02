@@ -1,5 +1,5 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { http } from 'msw';
 
 import RequestIdentityRoute from '@/app/(private)/request/identity';
@@ -163,7 +163,7 @@ describe('4. Rent a car — RequestIdentityScreen', () => {
       );
       await waitFor(() => expect(app.getPathname()).toBe('/'));
 
-      await act(() => router.push(REQUEST_URL.replace('days=2', 'days=3')));
+      await act(() => router.push(REQUEST_URL.replace('days=2', 'days=3') as Href));
 
       await waitFor(() => expect(bodies).toHaveLength(2));
       expect(bodies[1]).toEqual(expect.objectContaining({ days: 3 }));
