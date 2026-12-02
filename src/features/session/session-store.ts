@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import type { AuthTokensResponseDto } from '@/api/generated/model';
@@ -33,6 +34,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   profile: null,
 
   hydrate: async () => {
+    await forgetSessionOfRemovedApp();
     const [refreshToken, phone, displayName] = await Promise.all([
       getSecureItem(SECURE_KEYS.refreshToken),
       getSecureItem(SECURE_KEYS.phone),
@@ -74,6 +76,19 @@ export const useSessionStore = create<SessionState>((set) => ({
     set({ status: 'signedOut', accessToken: null, refreshToken: null, profile: null });
   },
 }));
+
+const INSTALLED_KEY = 'goo.installed';
+
+/**
+ * The iOS keychain survives removing the app, AsyncStorage does not: on the first opening
+ * after an install, a session left in the keychain belongs to the removed app and is forgotten.
+ */
+async function forgetSessionOfRemovedApp(): Promise<void> {
+  const installed = await AsyncStorage.getItem(INSTALLED_KEY).catch(() => 'unknown');
+  if (installed) return;
+  await clearSecureItems().catch(() => undefined);
+  await AsyncStorage.setItem(INSTALLED_KEY, '1').catch(() => undefined);
+}
 
 export function getAccessToken(): string | null {
   return useSessionStore.getState().accessToken;
