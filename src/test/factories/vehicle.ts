@@ -42,7 +42,7 @@ export function makeSearch(
       brands: [{ value: 'Toyota', count: items.length }],
       transmissions: [{ value: 'automatic', count: items.length }],
       seats: [{ value: '5', count: items.length }],
-      price_ranges: [{ value: 'medium', count: items.length }],
+      price_ranges: [{ value: '20000-40000', count: items.length }],
     },
     ...overrides,
   };

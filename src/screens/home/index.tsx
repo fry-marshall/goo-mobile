@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -26,9 +27,26 @@ export function HomeScreen() {
   const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
   const { location, permission, request } = useDeviceLocation();
   // The count waits for the permission answer, so it is asked once, around the right point.
-  const freeCars = useFreeVehiclesCount(location, permission !== 'unknown');
+  const countReady = permission !== 'unknown';
+  const freeCars = useFreeVehiclesCount(location, countReady);
   const rentals = useHomeRentals(isSignedIn);
   const me = useMe(isSignedIn);
+
+  // Back on the home screen, the count and the rentals are asked again: a car may have gone
+  // online, or a request been answered, while another screen was open.
+  const firstFocus = useRef(true);
+  const { refetch: refetchFreeCars } = freeCars;
+  const { refetch: refetchRentals } = rentals;
+  useFocusEffect(
+    useCallback(() => {
+      if (firstFocus.current) {
+        firstFocus.current = false;
+        return;
+      }
+      if (countReady) void refetchFreeCars();
+      if (isSignedIn) void refetchRentals();
+    }, [countReady, isSignedIn, refetchFreeCars, refetchRentals]),
+  );
 
   const { banner, otherRentalsCount } = pickHomeBanner(rentals.data, {
     count: freeCars.data?.total,
