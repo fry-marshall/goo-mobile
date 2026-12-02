@@ -11,8 +11,8 @@ Instrument Sans est déclarée dans src/theme/tokens.ts mais jamais chargée (au
 5. Pastilles lieu, date, « Filtres » sans icône dans l'app.
 
 ## Écran par écran
-- Accueil locataire : bandeau « Voitures libres près de vous », quartier, bouton orange « Trouver une voiture » avec loupe. Tes décisions priment (pas de compteur, ronds dans une carte). Reste : bannière « à payer » hors carte, icône Louer minuscule.
-- Choix de la date : tuiles jour/numéro/mois, tuile « Autre date » en pointillés, bouton désactivé « Touchez le jour du départ » ; étape durée avec lien « ‹ Départ : … », compteur sur fond gris, « Vous la rendez le… ».
+- Accueil locataire : bandeau « Voitures libres près de vous », quartier, bouton orange « Trouver une voiture » avec loupe. Tes décisions priment (pas de compteur, ronds dans une carte). ✅ Corrigé (main 82cce88, capture apres-accueil-client.png) : la bannière « à payer » est le panneau blanc du prototype (pleine largeur sous la barre d'état, coins bas arrondis, ombre, textes centrés, « + N autres locations » avec vignettes et état), icônes SVG du prototype.
+- Choix de la date : tuiles jour/numéro/mois, tuile « Autre date » en pointillés, bouton désactivé « Touchez le jour du départ » ; étape durée avec lien « ‹ Départ : … », compteur sur fond gris, « Vous la rendez le… ». ✅ Étape durée corrigée (main 82cce88, capture apres-jours.png) : « ‹ Départ : … » au-dessus de la question, plus de ✕, une seule feuille.
 - Liste : retour + pastille lieu sur une ligne, pastille date avec « Changer » orange, puce « Filtres », « 8 voitures », badge « quartier · distance » sur chaque carte. L'app : lignes séparées, texte brut, ni nombre ni distance.
 - Filtres : boîte en 2 tuiles égales, places « 5 places » / « 7 places et + » avec icône, prix en 3 tuiles avec sous-titre. L'app : puces inégales, « Automatique » passe à la ligne. (Pas de grisé : ta décision.)
 - Fiche voiture : fiche enrichie faite. Manquent la carte des dates mise en avant, les tuiles « Qui conduit ? » / « Vous sortez d'Abidjan ? » avec prix par jour, le pied de page bordé avec le bouton seul.
