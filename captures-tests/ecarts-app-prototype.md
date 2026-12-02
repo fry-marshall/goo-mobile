@@ -70,3 +70,5 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - La demande de test (RAV4, 7 → 8 déc., 100 F) a été annulée, rien n'a été payé.
 
 - ✅ Logo MTN Mobile Money ajouté (main 22ba422) : les cinq opérateurs ont leur logo sur l'écran Payer (lot4-payer-logos-mtn.png).
+
+- ✅ Fiche voiture du propriétaire (main c0c57c5) : chaque ligne a son icône à gauche, ses textes au milieu et « Changer » à droite, avec un trait entre les lignes (lot4-fiche-proprio.png).
