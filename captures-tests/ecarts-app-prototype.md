@@ -1,0 +1,36 @@
+# Écarts entre l'app (main d7d81dd) et le prototype « GoO, l'app »
+
+## Cause n°1 : la police
+Instrument Sans est déclarée dans src/theme/tokens.ts mais jamais chargée (aucun useFonts) ni utilisée : toute l'app est en police système. Couleurs et rayons sont conformes.
+
+## Écarts transverses
+1. Bandeau d'en-tête absent (accueil, « Demande envoyée », accueil propriétaire) : panneau blanc pleine largeur, coins bas arrondis, ombre, message clé centré.
+2. Retour + titre sur la même ligne avec sous-titre gris dans le prototype ; dans l'app le retour est seul au-dessus.
+3. Avatar : 44 px gris dans le prototype ; plus grand et pêche dans l'app.
+4. Icônes : liste / voiture / bulle dans le prototype ; camion et « ? » dans l'app.
+5. Pastilles lieu, date, « Filtres » sans icône dans l'app.
+
+## Écran par écran
+- Accueil locataire : bandeau « Voitures libres près de vous », quartier, bouton orange « Trouver une voiture » avec loupe. Tes décisions priment (pas de compteur, ronds dans une carte). Reste : bannière « à payer » hors carte, icône Louer minuscule.
+- Choix de la date : tuiles jour/numéro/mois, tuile « Autre date » en pointillés, bouton désactivé « Touchez le jour du départ » ; étape durée avec lien « ‹ Départ : … », compteur sur fond gris, « Vous la rendez le… ».
+- Liste : retour + pastille lieu sur une ligne, pastille date avec « Changer » orange, puce « Filtres », « 8 voitures », badge « quartier · distance » sur chaque carte. L'app : lignes séparées, texte brut, ni nombre ni distance.
+- Filtres : boîte en 2 tuiles égales, places « 5 places » / « 7 places et + » avec icône, prix en 3 tuiles avec sous-titre. L'app : puces inégales, « Automatique » passe à la ligne. (Pas de grisé : ta décision.)
+- Fiche voiture : fiche enrichie faite. Manquent la carte des dates mise en avant, les tuiles « Qui conduit ? » / « Vous sortez d'Abidjan ? » avec prix par jour, le pied de page bordé avec le bouton seul.
+- Pièce d'identité : tuiles Recto/Verso en pointillés, note avec cadenas, « Envoyer ma demande » + « Plus tard, envoyer ma demande ».
+- Demande envoyée / Mes locations : bandeau voiture en grand + dates + statut orange, lignes avec vignette et badge. L'app ne nomme pas la voiture, ordre « À venir » / « À faire » inversé.
+- Accueil propriétaire : bandeau « Demandes de location / Jusqu'à … pour vous / Répondre », 6 ronds, « À répondre » en rouge.
+- Demandes reçues : fond gris, lignes compactes, montant vert, « Nom · dates » sur une ligne, × et « Oui » NOIR. L'app : cartes hautes, « Oui » orange, « Awa accepté ».
+- Mes voitures : le plus fidèle. L'app ajoute recherche + filtres par état (utile pour un pro).
+- Téléphone, code, PIN : même structure ; écart = police + retour seul en haut.
+
+## Hors design, encore ouverts
+- BUG : depuis la fiche, 2 jours englobant un jour fermé sont réservables (la recherche l'exclut).
+- « Avec chauffeur » coche tout seul « hors de la ville ».
+- Le clavier cache le reçu.
+- VoiceOver ne lit pas les cases ni les choix.
+- « Voir 0 voiture » reste actif.
+
+## Ordre conseillé
+1. Charger Instrument Sans.
+2. Composants « bandeau d'en-tête » et « retour + titre + sous-titre », réutilisés partout.
+3. Reprendre fiche voiture, liste, demandes reçues.
