@@ -3,7 +3,8 @@ import { screen, userEvent } from '@testing-library/react-native';
 import QuizIntroRoute from '@/app/(public)/quiz/index';
 import QuizQuestionsRoute from '@/app/(public)/quiz/questions';
 import QuizResultRoute from '@/app/(public)/quiz/result';
-import { QUIZ_QUESTIONS, type QuizQuestion } from '@/features/quiz/questions';
+import { QUIZ_QUESTIONS, QUIZ_ROUND, type QuizQuestion } from '@/features/quiz/questions';
+import { useQuizStore } from '@/features/quiz/quiz-store';
 import { renderRoutes } from '@/test/routes';
 import { Text } from '@/components/text';
 
@@ -14,9 +15,13 @@ const QUIZ_ROUTES = {
   'quiz/result': QuizResultRoute,
 };
 
+/** The question on the screen: many sign questions share their text, so the game tells which. */
 function shownQuestion(): QuizQuestion {
-  const question = QUIZ_QUESTIONS.find((item) => screen.queryByText(item.question) !== null);
-  if (!question) throw new Error('No question of QUIZ_QUESTIONS is on the screen');
+  const { order, index } = useQuizStore.getState();
+  const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
+  if (!question || screen.queryAllByText(question.question).length === 0) {
+    throw new Error('No question of QUIZ_QUESTIONS is on the screen');
+  }
   return question;
 }
 
@@ -36,7 +41,7 @@ async function startQuiz() {
   const user = userEvent.setup();
   const router = await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
   await user.press(screen.getByRole('button', { name: 'Commencer' }));
-  await screen.findByText('Question 1 sur 5');
+  await screen.findByText(`Question 1 sur ${QUIZ_ROUND}`);
   return { user, router };
 }
 
@@ -45,7 +50,7 @@ describe('11. Highway code — QuizQuestionScreen', () => {
     await startQuiz();
 
     const question = shownQuestion();
-    expect(screen.getByText('Question 1 sur 5')).toBeOnTheScreen();
+    expect(screen.getByText(`Question 1 sur ${QUIZ_ROUND}`)).toBeOnTheScreen();
     for (const answer of question.answers) {
       expect(screen.getByRole('button', { name: answer.label })).toBeOnTheScreen();
     }
@@ -114,24 +119,38 @@ describe('11. Highway code — QuizQuestionScreen', () => {
     });
   });
 
-  it('offers "Question suivante", then "Voir mon résultat" after the 5th question', async () => {
+  it('offers "Question suivante", then "Voir mon résultat" after the last question', async () => {
     const { user, router } = await startQuiz();
     const seen = new Set<string>();
 
-    for (let index = 1; index <= 5; index += 1) {
-      expect(await screen.findByText(`Question ${index} sur 5`)).toBeOnTheScreen();
+    for (let index = 1; index <= QUIZ_ROUND; index += 1) {
+      expect(await screen.findByText(`Question ${index} sur ${QUIZ_ROUND}`)).toBeOnTheScreen();
       const question = shownQuestion();
       seen.add(question.id);
       expect(
         screen.queryByRole('button', { name: /Question suivante|Voir mon résultat/ }),
       ).toBeNull();
       await user.press(screen.getByRole('button', { name: rightAnswer(question).label }));
-      const next = index < 5 ? 'Question suivante' : 'Voir mon résultat';
+      const next = index < QUIZ_ROUND ? 'Question suivante' : 'Voir mon résultat';
       await user.press(screen.getByRole('button', { name: next }));
     }
 
-    expect(seen.size).toBe(5);
-    expect(await screen.findByText(/5 \/ 5/)).toBeOnTheScreen();
+    expect(seen.size).toBe(QUIZ_ROUND);
+    expect(await screen.findByText(new RegExp(`${QUIZ_ROUND} / ${QUIZ_ROUND}`))).toBeOnTheScreen();
     expect(router.getPathname()).toBe('/quiz/result');
+  });
+
+  it('shows the real sign of a sign question and counts the streak and the points', async () => {
+    const { user } = await startQuiz();
+
+    for (let index = 1; index <= 3; index += 1) {
+      const question = shownQuestion();
+      await user.press(screen.getByRole('button', { name: rightAnswer(question).label }));
+      if (index < 3) await user.press(screen.getByRole('button', { name: 'Question suivante' }));
+    }
+
+    expect(screen.getByLabelText("3 bonnes réponses d'affilée")).toBeOnTheScreen();
+    expect(screen.getByLabelText('40 points')).toBeOnTheScreen();
+    expect(screen.getByText(/3 d'affilée/)).toBeOnTheScreen();
   });
 });

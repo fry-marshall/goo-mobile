@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
-import { QUIZ_QUESTIONS } from '@/features/quiz/questions';
+import { QUIZ_QUESTIONS, QUIZ_ROUND } from '@/features/quiz/questions';
 import { useQuizStore } from '@/features/quiz/quiz-store';
 import { QuizIllustrationView } from '@/screens/quiz-question/quiz-illustration';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
@@ -23,7 +23,9 @@ export function QuizIntroScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           {'Connaissez-vous bien\nle code de la route ?'}
         </Text>
-        <Text style={styles.detail}>{`${QUIZ_QUESTIONS.length} questions, environ 2 minutes`}</Text>
+        <Text style={styles.detail}>
+          {`${QUIZ_ROUND} questions tirées parmi ${QUIZ_QUESTIONS.length}, environ 3 minutes.\nDes vrais panneaux, des points et des séries 🔥`}
+        </Text>
       </View>
       <View style={styles.footer}>
         <Button

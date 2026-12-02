@@ -3,7 +3,7 @@ import { screen, userEvent } from '@testing-library/react-native';
 import QuizIntroRoute from '@/app/(public)/quiz/index';
 import QuizQuestionsRoute from '@/app/(public)/quiz/questions';
 import QuizResultRoute from '@/app/(public)/quiz/result';
-import { QUIZ_QUESTIONS, type QuizQuestion } from '@/features/quiz/questions';
+import { QUIZ_QUESTIONS, QUIZ_ROUND, type QuizQuestion } from '@/features/quiz/questions';
 import { quizResultMessage, quizScore, useQuizStore } from '@/features/quiz/quiz-store';
 import { renderRoutes } from '@/test/routes';
 import { Text } from '@/components/text';
@@ -17,23 +17,29 @@ const QUIZ_ROUTES = {
 
 type User = ReturnType<typeof userEvent.setup>;
 
+/** The question on the screen: many sign questions share their text, so the game tells which. */
 function shownQuestion(): QuizQuestion {
-  const question = QUIZ_QUESTIONS.find((item) => screen.queryByText(item.question) !== null);
-  if (!question) throw new Error('No question of QUIZ_QUESTIONS is on the screen');
+  const { order, index } = useQuizStore.getState();
+  const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
+  if (!question || screen.queryAllByText(question.question).length === 0) {
+    throw new Error('No question of QUIZ_QUESTIONS is on the screen');
+  }
   return question;
 }
 
-/** Answers the 5 questions, the first `rightCount` right and the others wrong; returns the order. */
+/** Answers the questions of the game, the first `rightCount` right and the others wrong; returns the order. */
 async function playQuiz(user: User, rightCount: number): Promise<string[]> {
   const order: string[] = [];
-  for (let index = 1; index <= 5; index += 1) {
-    await screen.findByText(`Question ${index} sur 5`);
+  for (let index = 1; index <= QUIZ_ROUND; index += 1) {
+    await screen.findByText(`Question ${index} sur ${QUIZ_ROUND}`);
     const question = shownQuestion();
     order.push(question.id);
     const answer = question.answers.find((item) => item.correct === index <= rightCount);
     await user.press(screen.getByRole('button', { name: answer?.label }));
     await user.press(
-      screen.getByRole('button', { name: index < 5 ? 'Question suivante' : 'Voir mon résultat' }),
+      screen.getByRole('button', {
+        name: index < QUIZ_ROUND ? 'Question suivante' : 'Voir mon résultat',
+      }),
     );
   }
   return order;
@@ -48,22 +54,22 @@ async function startQuiz() {
 
 describe('11. Highway code — QuizResultScreen', () => {
   describe('says "4 / 5 · Très bien, vous connaissez la route !" depending on the score', () => {
-    it('says "4 / 5" and "Très bien, vous connaissez la route !" after 4 right answers', async () => {
+    it('says "8 / 10" and "Très bien, vous connaissez la route !" after 8 right answers', async () => {
       const { user, router } = await startQuiz();
 
-      await playQuiz(user, 4);
+      await playQuiz(user, 8);
 
-      expect(await screen.findByText('4 / 5')).toBeOnTheScreen();
+      expect(await screen.findByText('8 / 10')).toBeOnTheScreen();
       expect(screen.getByText('Très bien, vous connaissez la route !')).toBeOnTheScreen();
       expect(router.getPathname()).toBe('/quiz/result');
     });
 
-    it('says "2 / 5" and "Encore un petit effort" after 2 right answers', async () => {
+    it('says "4 / 10" and "Encore un petit effort" after 4 right answers', async () => {
       const { user } = await startQuiz();
 
-      await playQuiz(user, 2);
+      await playQuiz(user, 4);
 
-      expect(await screen.findByText('2 / 5')).toBeOnTheScreen();
+      expect(await screen.findByText('4 / 10')).toBeOnTheScreen();
       expect(screen.getByText('Encore un petit effort')).toBeOnTheScreen();
       expect(screen.queryByText('Très bien, vous connaissez la route !')).not.toBeOnTheScreen();
     });
@@ -85,7 +91,6 @@ describe('11. Highway code — QuizResultScreen', () => {
         }),
       );
 
-      expect(QUIZ_QUESTIONS).toHaveLength(5);
       expect(quizScore(answers)).toBe(3);
     });
   });
@@ -93,7 +98,7 @@ describe('11. Highway code — QuizResultScreen', () => {
   describe("offers Recommencer and Retour à l'accueil", () => {
     it('"Retour à l\'accueil" goes to the home screen', async () => {
       const { user, router } = await startQuiz();
-      await playQuiz(user, 5);
+      await playQuiz(user, QUIZ_ROUND);
 
       await user.press(await screen.findByRole('button', { name: "Retour à l'accueil" }));
 
@@ -106,33 +111,34 @@ describe('11. Highway code — QuizResultScreen', () => {
       await playQuiz(user, 1);
 
       await user.press(await screen.findByRole('button', { name: 'Recommencer' }));
-      await playQuiz(user, 5);
+      await playQuiz(user, QUIZ_ROUND);
 
-      expect(await screen.findByText('5 / 5')).toBeOnTheScreen();
+      expect(await screen.findByText(`${QUIZ_ROUND} / ${QUIZ_ROUND}`)).toBeOnTheScreen();
     });
   });
 
   describe('"Recommencer" asks the questions in another order', () => {
-    it('asks the 5 questions in another order after "Recommencer"', async () => {
+    it('asks other questions, or another order, after "Recommencer"', async () => {
       const { user } = await startQuiz();
-      const first = await playQuiz(user, 5);
+      const first = await playQuiz(user, QUIZ_ROUND);
 
       await user.press(await screen.findByRole('button', { name: 'Recommencer' }));
-      const second = await playQuiz(user, 5);
+      const second = await playQuiz(user, QUIZ_ROUND);
 
-      expect([...second].sort()).toEqual([...first].sort());
+      expect(second).toHaveLength(QUIZ_ROUND);
       expect(second).not.toEqual(first);
     });
 
-    it('draws a new order of all the questions at each start', () => {
-      const ids = QUIZ_QUESTIONS.map((question) => question.id).sort();
-      expect(ids).toHaveLength(5);
+    it('draws a new game of different questions from the whole bank at each start', () => {
+      const ids = new Set(QUIZ_QUESTIONS.map((question) => question.id));
 
       let previous: readonly string[] = [];
       for (let round = 0; round < 10; round += 1) {
         useQuizStore.getState().start();
         const { order } = useQuizStore.getState();
-        expect([...order].sort()).toEqual(ids);
+        expect(order).toHaveLength(QUIZ_ROUND);
+        expect(new Set(order).size).toBe(QUIZ_ROUND);
+        expect(order.every((id) => ids.has(id))).toBe(true);
         expect(order).not.toEqual(previous);
         previous = order;
       }
