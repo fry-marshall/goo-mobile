@@ -162,7 +162,7 @@ describe('10. My account — AccountScreen', () => {
       'Mes locations',
       'Mes paiements et reçus',
       'Mon code secret',
-      "Mes numéros pour l'argent",
+      'Où recevoir mon argent',
       'Vos données et confidentialité',
     ])('shows "%s" in the menu', async (label) => {
       meOfApi(makeUser());
@@ -316,6 +316,36 @@ describe('10. My account — AccountScreen', () => {
       await confirmSignOut(user);
 
       await waitFor(() => expect(Socket.disconnectSocket).toHaveBeenCalledTimes(1));
+    });
+  });
+
+  describe('deletes the account, discreetly, after a confirmation', () => {
+    it('confirmed: DELETE /users/me, the phone is left signed out', async () => {
+      meOfApi(makeUser());
+      fillSecureStore();
+      server.use(http.delete(api('/users/me'), () => ok({ message: 'deleted' })));
+      const { user } = await openAccount();
+
+      await user.press(screen.getByRole('button', { name: 'Supprimer mon compte' }));
+      const dialog = await screen.findByRole('alert');
+      expect(within(dialog).getByText('Supprimer votre compte ?')).toBeOnTheScreen();
+      await user.press(within(dialog).getByRole('button', { name: 'Oui, supprimer mon compte' }));
+
+      await waitFor(() => expect(useSessionStore.getState().status).toBe('signedOut'));
+      expect(requestsTo(requests, 'DELETE', '/users/me')).toHaveLength(1);
+      expect([...SecureStore.values.keys()]).toEqual([]);
+    });
+
+    it('"Non, garder mon compte" calls nothing', async () => {
+      meOfApi(makeUser());
+      const { user } = await openAccount();
+
+      await user.press(screen.getByRole('button', { name: 'Supprimer mon compte' }));
+      const dialog = await screen.findByRole('alert');
+      await user.press(within(dialog).getByRole('button', { name: 'Non, garder mon compte' }));
+
+      expect(requestsTo(requests, 'DELETE', '/users/me')).toEqual([]);
+      expect(useSessionStore.getState().status).toBe('signedIn');
     });
   });
 });
