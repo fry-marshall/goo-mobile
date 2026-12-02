@@ -157,4 +157,17 @@ describe('6. Put your car on GoO — VehiclePriceScreen', () => {
   });
 
   it.todo('offers "Autre prix si le client sort de la ville" in each offer');
+
+  it('ticking « Avec votre chauffeur » never ticks its price outside the city (recette 2/12)', async () => {
+    previewOfApi(ODD_PREVIEW);
+    const { user } = await openPrice({ dailyPrice: 30000 });
+
+    await user.press(screen.getByRole('checkbox', { name: 'Avec votre chauffeur' }));
+
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Autre prix si le client sort de la ville, avec chauffeur',
+      }),
+    ).not.toBeChecked();
+  });
 });

@@ -62,7 +62,9 @@ function Spec({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.spec}>
       <Text style={styles.specLabel}>{label}</Text>
-      <Text style={styles.specValue}>{value}</Text>
+      <Text style={styles.specValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -217,7 +219,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
   },
   counterText: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
-  specs: { flexDirection: 'row', justifyContent: 'space-between' },
+  specs: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },
   spec: { flex: 1, alignItems: 'center', gap: spacing.xxs },
   specLabel: { fontSize: fontSize.caption, color: colors.textMuted },
   specValue: {

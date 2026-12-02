@@ -44,6 +44,7 @@ function Option({
   const priceText = price === undefined ? null : `${formatAmount(price)} / jour`;
   return (
     <Pressable
+      accessible
       accessibilityRole="radio"
       accessibilityLabel={priceText ? `${label}, ${priceText}` : label}
       accessibilityState={{ checked: selected }}

@@ -30,6 +30,16 @@ export type WhenSheetScreenProps = { vehicleId?: string };
 
 const NO_BLOCKED_DAYS: readonly string[] = [];
 
+/**
+ * The car cannot be kept over a day it is not free (closed, asked or rented): the days stop the
+ * day before the next blocked one. Undefined when nothing blocks after the start.
+ */
+export function maxDaysBefore(day: string, blockedDays: readonly string[]): number | undefined {
+  const next = blockedDays.filter((blocked) => blocked > day).sort()[0];
+  if (!next) return undefined;
+  return Math.round((Date.parse(next) - Date.parse(day)) / (24 * 60 * 60 * 1000));
+}
+
 function closeSheet(fallback: '/search' | 'back') {
   if (fallback === '/search') router.dismissTo('/search');
   else if (router.canGoBack()) router.back();
@@ -64,12 +74,18 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
 
   function validate() {
     if (!day) return;
-    apply({ startDate: startDateTime(day), days: count });
+    const max = maxDaysBefore(day, blockedDays);
+    apply({
+      startDate: startDateTime(day),
+      days: max === undefined ? count : Math.min(count, max),
+    });
     closeSheet(vehicleId ? 'back' : '/search');
   }
 
   if (step === 'days' && day) {
-    const returnIso = returnDateTime(startDateTime(day), count);
+    const max = maxDaysBefore(day, blockedDays);
+    const kept = max === undefined ? count : Math.min(count, max);
+    const returnIso = returnDateTime(startDateTime(day), kept);
     return (
       <Sheet
         title="Vous la gardez combien de jours ?"
@@ -86,9 +102,10 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
           <Text style={styles.backText}>{`‹ Départ : ${weekdayShort(day)} ${shortDay(day)}`}</Text>
         </Pressable>
         <Stepper
-          value={count}
+          value={kept}
           min={1}
-          label={daysLabel(count)}
+          max={max}
+          label={daysLabel(kept)}
           detail={`Vous la rendez le ${formatDateTime(returnIso)}`}
           decrementLabel="Un jour de moins"
           incrementLabel="Un jour de plus"

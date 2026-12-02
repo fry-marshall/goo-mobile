@@ -74,7 +74,8 @@ export function WhereSheetScreen() {
 
   async function pickCurrent() {
     const place = await current.locate();
-    if (place) choose(toSearchPlace(place));
+    // « Ma position » is named by its area (Cocody), not by a bit of street (« J 93 »).
+    if (place) choose(toSearchPlace(place, place.area || undefined));
   }
 
   const showSuggestions = query.length >= PLACE_QUERY_MIN_LENGTH;
