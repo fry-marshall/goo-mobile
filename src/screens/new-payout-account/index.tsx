@@ -107,13 +107,6 @@ export function NewPayoutAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   input: {
     minHeight: sizes.button,

@@ -14,7 +14,7 @@ import {
   type Earnings,
 } from '@/features/payments/use-earnings';
 import { formatMonth, formatShortDate, formatSignedAmount } from '@/lib/format';
-import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { colors, fontSize, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 type EarningPill = 'all' | 'pending' | 'paid';
@@ -114,12 +114,6 @@ export function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   total: { fontSize: fontSize.bodyLarge, fontWeight: '600', color: colors.success },
   list: { gap: spacing.md },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

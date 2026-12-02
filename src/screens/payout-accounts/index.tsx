@@ -105,13 +105,6 @@ export function PayoutAccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   list: {
     paddingHorizontal: spacing.lg,
     borderRadius: radii.lg,

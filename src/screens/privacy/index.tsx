@@ -58,13 +58,6 @@ export function PrivacyScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   card: {
     gap: spacing.xs,
     padding: spacing.lg,

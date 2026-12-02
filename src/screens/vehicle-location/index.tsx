@@ -148,6 +148,7 @@ function NewVehicleLocation() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <Button

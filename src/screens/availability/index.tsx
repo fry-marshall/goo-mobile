@@ -115,12 +115,6 @@ export function AvailabilityScreen({ vehicleId }: AvailabilityScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   body: { gap: spacing.lg },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   weekdays: { gap: spacing.sm },

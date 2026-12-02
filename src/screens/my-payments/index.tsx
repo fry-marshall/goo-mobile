@@ -11,7 +11,7 @@ import { Screen } from '@/components/screen';
 import { PAYMENT_STATUS_LABELS } from '@/features/payments/payment-labels';
 import { useMyPayments } from '@/features/payments/use-my-payments';
 import { formatAmount, formatMonth, formatShortDate } from '@/lib/format';
-import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { colors, fontSize, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 type PaymentPill = 'all' | 'toPay' | 'paid';
@@ -107,12 +107,6 @@ export function MyPaymentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   total: { fontSize: fontSize.bodyLarge, fontWeight: '600', color: colors.textSecondary },
   list: { gap: spacing.md },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

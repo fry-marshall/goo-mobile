@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   past: { backgroundColor: 'transparent' },
   legend: { flexDirection: 'row', gap: spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dot: { width: spacing.md, height: spacing.md, borderRadius: radii.pill },
+  dot: { width: 14, height: 14, borderRadius: 4 },
   legendText: {
     fontSize: fontSize.caption,
     lineHeight: lineHeight.caption,

@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -38,6 +39,8 @@ const TITLES: Record<Document, string> = {
   register: 'Votre registre de commerce',
 };
 
+const CAMERA = { ios: 'camera', android: 'photo_camera' } as SymbolViewProps['name'];
+
 function PhotoButton({
   label,
   image,
@@ -58,6 +61,9 @@ function PhotoButton({
       }}
       style={[styles.photo, image ? styles.photoTaken : null]}
     >
+      {image ? null : (
+        <SymbolView name={CAMERA} size={24} weight="medium" tintColor={colors.text} />
+      )}
       <Text style={styles.photoLabel}>{label}</Text>
       <Text style={styles.photoState}>{image ? 'Photo prise ✓' : 'Prendre la photo'}</Text>
     </Pressable>
@@ -141,6 +147,7 @@ export function NewVehicleIdentityScreen() {
       {() =>
         document ? (
           <Screen
+            back={false}
             keyboardAware
             footer={
               <>
@@ -223,10 +230,11 @@ const styles = StyleSheet.create({
   photo: {
     minHeight: sizes.skeletonRow * 2,
     padding: spacing.lg,
-    borderRadius: radii.lg,
+    borderRadius: 18,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.border,
+    alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
     backgroundColor: colors.surface,

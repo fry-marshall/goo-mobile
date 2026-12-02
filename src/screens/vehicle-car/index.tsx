@@ -158,6 +158,7 @@ function NewVehicleCar() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <Button

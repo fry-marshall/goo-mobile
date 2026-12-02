@@ -168,10 +168,10 @@ export function CarScreen({ id }: CarScreenProps) {
                     outsideCity={current.outsideCity}
                     onChange={setChoice}
                   />
+                  <Text style={styles.nothingNow}>Rien à payer maintenant.</Text>
                 </View>
               </ScrollView>
               <View style={styles.footer}>
-                <Text style={styles.nothingNow}>Rien à payer maintenant</Text>
                 {total !== undefined ? (
                   <Button label={`Demander pour ${formatAmount(total)}`} onPress={request} />
                 ) : (
@@ -242,6 +242,13 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
   change: { alignSelf: 'flex-start', minHeight: sizes.touchTarget, justifyContent: 'center' },
   changeText: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
-  footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, gap: spacing.sm },
-  nothingNow: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
+  footer: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
+  nothingNow: { fontSize: fontSize.small, color: colors.textMuted },
 });

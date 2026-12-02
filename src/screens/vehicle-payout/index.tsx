@@ -209,6 +209,7 @@ function NewVehiclePayout() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <>

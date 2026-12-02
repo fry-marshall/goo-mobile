@@ -19,7 +19,7 @@ import {
 } from '@/features/search/search-store';
 import { useVehicleSearchCount } from '@/features/search/use-vehicle-search';
 import { TRANSMISSION_LABELS, VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
-import { colors, fontSize, spacing } from '@/theme';
+import { colors, fontSize } from '@/theme';
 import { Text } from '@/components/text';
 
 const TYPES = Object.keys(VEHICLE_TYPE_LABELS) as VehiclesFindAvailableTypesItem[];

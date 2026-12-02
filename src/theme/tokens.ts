@@ -12,6 +12,8 @@ export const colors = {
   borderSoft: '#EFECE7',
   neutralSoft: '#F6F5F2',
   avatar: '#F1EFEB',
+  keypad: '#F3F1EE',
+  keypadPressed: '#E8E4DE',
   avatarLarge: '#FFE3C2',
   roundBorder: '#ECEAE6',
   primary: '#FF8800',

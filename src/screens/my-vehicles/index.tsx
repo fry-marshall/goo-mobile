@@ -14,7 +14,7 @@ import { LISTING_STATE_LABELS } from '@/features/vehicles/labels';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import { useNewVehicleStore } from '@/features/vehicles/new-vehicle-store';
 import { useMyVehicles } from '@/features/vehicles/use-my-vehicles';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 
 import { EarnIntro } from './earn-intro';
 import { VehicleRow } from './vehicle-row';
@@ -138,13 +138,6 @@ export function MyVehiclesScreen() {
 const styles = StyleSheet.create({
   list: { gap: spacing.md, paddingBottom: spacing.lg },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  summary: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   search: {
     minHeight: sizes.button,
     borderRadius: radii.md,

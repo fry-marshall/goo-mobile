@@ -264,6 +264,7 @@ function NewVehiclePrice() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <Button

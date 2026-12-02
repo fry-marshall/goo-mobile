@@ -21,7 +21,7 @@ import {
 import { PILL_LABELS, rentalStateLabel } from '@/features/rentals/rental-labels';
 import { useMyRentals } from '@/features/rentals/use-my-rentals';
 import { RentalRow } from '@/screens/my-rentals/rental-row';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 const SIDE_LABELS: Record<RentalSide, string> = {
@@ -135,12 +135,6 @@ export function MyRentalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   list: { gap: spacing.md },
   tabs: {
     flexDirection: 'row',

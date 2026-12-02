@@ -15,7 +15,7 @@ import { PAYMENT_STATUS_LABELS } from '@/features/payments/payment-labels';
 import { useDownloadReceipt } from '@/features/payments/use-download-receipt';
 import { useMyPayment } from '@/features/payments/use-my-payments';
 import { formatDateTime } from '@/lib/format';
-import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { colors, fontSize, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 export type PaymentDetailScreenProps = { id: string };
@@ -92,12 +92,6 @@ export function PaymentDetailScreen({ id }: PaymentDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
   content: { flexGrow: 1, gap: spacing.lg },
   state: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
   lines: { gap: spacing.md },
