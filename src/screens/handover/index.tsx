@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/fetcher';
 import type { RentalAsOwnerItemDto, ValidateRentalCodeResponseDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { CodeBoxes } from '@/components/code-boxes';
 import { EmptyState } from '@/components/empty-state';
 import { NumberPad } from '@/components/number-pad';
@@ -96,7 +95,6 @@ export function HandoverScreen({ rentalId }: HandoverScreenProps) {
 
   return (
     <Screen>
-      <BackButton />
       <QueryState
         query={rental}
         skeleton="header"

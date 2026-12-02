@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { useRenterRental } from '@/features/rentals/use-my-rentals';
@@ -27,6 +28,7 @@ export function ShowCodeScreen({ rentalId }: ShowCodeScreenProps) {
         {() =>
           paid?.validation_code ? (
             <ScrollView contentContainerStyle={styles.content}>
+              <BackButton />
               <Text accessibilityRole="header" style={styles.title}>
                 {`Montrez ce code à ${paid.owner.display_name}`}
               </Text>

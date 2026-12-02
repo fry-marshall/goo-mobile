@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { EmptyState } from '@/components/empty-state';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
@@ -46,7 +45,6 @@ export function RequestsScreen() {
 
   return (
     <Screen>
-      <BackButton />
       <QueryState query={rentals} skeleton="row">
         {(data) => <RequestList requests={requestsToAnswer(data.as_owner)} />}
       </QueryState>

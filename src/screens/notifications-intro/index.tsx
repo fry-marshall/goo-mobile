@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BadgeIcon } from '@/components/badge-icon';
 import { Button } from '@/components/button';
 import type { NotificationsOfferReason } from '@/features/notifications/notifications-offer-store';
 import { allowNotifications } from '@/features/notifications/use-push-token';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 
 const TEXT: Record<NotificationsOfferReason, { lead: string; points: readonly string[] }> = {
   rental: {
@@ -52,9 +53,7 @@ export function NotificationsIntroScreen({ reason }: NotificationsIntroScreenPro
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.body}>
-        <View style={styles.badge}>
-          <Text style={styles.icon}>🔔︎</Text>
-        </View>
+        <BadgeIcon name={{ ios: 'bell.fill', android: 'notifications' }} />
         <Text accessibilityRole="header" style={styles.title}>
           Soyez prévenu tout de suite
         </Text>
@@ -85,15 +84,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badge: {
-    width: sizes.round * 2,
-    height: sizes.round * 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: { fontSize: fontSize.amount, lineHeight: lineHeight.amount, color: colors.primaryStrong },
   title: {
     fontSize: fontSize.heading,
     lineHeight: lineHeight.heading,

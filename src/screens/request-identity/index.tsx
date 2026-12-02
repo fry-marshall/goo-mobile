@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import type { UserMeResponseDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
@@ -81,6 +82,7 @@ export function RequestIdentityScreen({ request }: RequestIdentityScreenProps) {
         {() =>
           document ? (
             <ScrollView contentContainerStyle={styles.content}>
+              <BackButton />
               <Text accessibilityRole="header" style={styles.title}>
                 {DOCUMENT_TEXT[document].title}
               </Text>

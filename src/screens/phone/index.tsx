@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
-import { NumberPad } from '@/components/number-pad';
+import { Button } from '@/components/button';
 import { useAuthFlowStore } from '@/features/auth/auth-flow-store';
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/messages';
 import { usePhoneStatus } from '@/features/auth/use-phone-status';
@@ -16,13 +16,11 @@ import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 export type PhoneScreenProps = { returnTo?: string };
 
-/** "07 07 12 3· ··": the digits typed so far, in the shape of a full number. */
-function displayDigits(country: CountryCode, digits: string): string {
-  const length = COUNTRIES.find((item) => item.code === country)?.digits ?? digits.length;
-  const padded = digits.padEnd(length, '·');
-  return country === 'FR'
-    ? `${padded.slice(0, 1)} ${padded.slice(1).replace(/(.{2})(?=.)/g, '$1 ')}`
-    : padded.replace(/(.{2})(?=.)/g, '$1 ');
+/** "07 07 12 34 56" / "6 12 34 56 78": the digits grouped as people read them. */
+function groupDigits(country: CountryCode, digits: string): string {
+  return country === 'FR' && digits.length > 0
+    ? `${digits.slice(0, 1)} ${digits.slice(1).replace(/(.{2})(?=.)/g, '$1 ')}`.trim()
+    : digits.replace(/(.{2})(?=.)/g, '$1 ');
 }
 
 export function PhoneScreen({ returnTo }: PhoneScreenProps) {
@@ -56,53 +54,77 @@ export function PhoneScreen({ returnTo }: PhoneScreenProps) {
     }
   }
 
-  function onDigit(digit: string) {
-    if (isPending || digits.length >= maxDigits) return;
-    const next = `${digits}${digit}`;
-    setDigits(next);
+  const isComplete = isCompleteNumber(country, digits);
+
+  function onChangeText(text: string) {
+    // Pasted or autofilled numbers may carry spaces or the country code: only the national digits stay.
+    let next = text.replace(/\D/g, '');
+    const dial = COUNTRIES.find((item) => item.code === country)?.dialCode.replace('+', '');
+    if (dial && next.length > maxDigits && next.startsWith(dial)) next = next.slice(dial.length);
+    setDigits(next.slice(0, maxDigits));
     phoneStatus.reset();
     requestOtp.reset();
-    if (isCompleteNumber(country, next)) void submit(toE164(country, next));
+  }
+
+  function next() {
+    if (isPending || !isComplete) return;
+    void submit(toE164(country, digits));
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.body}>
-        <BackButton />
-        <Text accessibilityRole="header" style={styles.title}>
-          Votre numéro
-        </Text>
-        <Text style={styles.lead}>Pour vous connecter ou créer votre compte.</Text>
-        <View style={styles.field}>
-          <CountryPicker
-            country={country}
-            onChange={(next) => {
-              updateFlow({ country: next });
-              setDigits('');
-              phoneStatus.reset();
-              requestOtp.reset();
-            }}
-          />
-          <View style={styles.separator} />
-          <Text style={styles.number}>{displayDigits(country, digits)}</Text>
-        </View>
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {getErrorMessage(error, AUTH_ERROR_MESSAGES)}
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.body}>
+          <BackButton />
+          <Text accessibilityRole="header" style={styles.title}>
+            Votre numéro
           </Text>
-        ) : null}
-      </View>
-      <View style={styles.footer}>
-        <NumberPad
-          disabled={isPending}
-          onDigit={onDigit}
-          onDelete={() => {
-            setDigits((current) => current.slice(0, -1));
-            phoneStatus.reset();
-            requestOtp.reset();
-          }}
-        />
-      </View>
+          <Text style={styles.lead}>Pour vous connecter ou créer votre compte.</Text>
+          <View style={styles.field}>
+            <CountryPicker
+              country={country}
+              onChange={(next) => {
+                updateFlow({ country: next });
+                setDigits('');
+                phoneStatus.reset();
+                requestOtp.reset();
+              }}
+            />
+            <View style={styles.separator} />
+            <TextInput
+              accessibilityLabel="Numéro de téléphone"
+              autoFocus
+              keyboardType="phone-pad"
+              textContentType="telephoneNumber"
+              autoComplete="tel"
+              placeholder={country === 'FR' ? '6 12 34 56 78' : '07 07 12 34 56'}
+              placeholderTextColor={colors.textMuted}
+              value={groupDigits(country, digits)}
+              onChangeText={onChangeText}
+              onSubmitEditing={next}
+              editable={!isPending}
+              style={styles.number}
+            />
+          </View>
+          {error ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {getErrorMessage(error, AUTH_ERROR_MESSAGES)}
+            </Text>
+          ) : null}
+        </View>
+        <View style={styles.footer}>
+          <Button
+            label="Suivant"
+            needsNetwork
+            disabled={!isComplete}
+            loading={isPending}
+            onPress={next}
+          />
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -131,5 +153,5 @@ const styles = StyleSheet.create({
   separator: { width: 1.5, height: spacing.xxl, backgroundColor: colors.border },
   number: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text },
   error: { fontSize: fontSize.body, color: colors.danger, fontWeight: '600' },
-  footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  footer: { padding: spacing.xl },
 });

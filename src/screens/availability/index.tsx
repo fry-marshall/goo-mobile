@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { Chip } from '@/components/chip';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
@@ -81,7 +80,6 @@ export function AvailabilityScreen({ vehicleId }: AvailabilityScreenProps) {
 
   return (
     <Screen>
-      <BackButton />
       <Text accessibilityRole="header" style={styles.title}>
         Quand est-elle libre ?
       </Text>

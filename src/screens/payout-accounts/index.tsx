@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -67,7 +66,6 @@ export function PayoutAccountsScreen() {
 
   return (
     <Screen footer={<Button label="Ajouter un numéro" onPress={addNumber} />}>
-      <BackButton />
       <Text accessibilityRole="header" style={styles.title}>
         Mes numéros pour l&apos;argent
       </Text>

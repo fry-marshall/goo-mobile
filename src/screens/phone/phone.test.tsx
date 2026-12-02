@@ -67,7 +67,13 @@ const ROUTES = {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-/** Types digits on the keypad of the app. */
+/** Types the number with the phone keyboard, then « Suivant ». */
+async function typePhone(user: User, digits: string) {
+  await user.type(screen.getByLabelText('Numéro de téléphone'), digits);
+  await user.press(screen.getByRole('button', { name: 'Suivant' }));
+}
+
+/** Types digits on the keypad of the app (secret code screens). */
 async function pressDigits(user: User, digits: string) {
   for (const digit of digits) {
     await user.press(screen.getByRole('button', { name: digit }));
@@ -137,25 +143,36 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
     it('sends only the digits typed after the change of country', async () => {
       const bodies = captureBodies('post', '/auth/phone-status', () => ok(makePhoneStatus()));
       const { user } = await openPhone();
-      await pressDigits(user, '0707');
+      await user.type(screen.getByLabelText('Numéro de téléphone'), '0707');
 
       await chooseCountry(user, /France/);
-      await pressDigits(user, '612345678');
+      await typePhone(user, '612345678');
 
       expect(await screen.findByText(/Bonjour Awa/)).toBeOnTheScreen();
       expect(bodies).toEqual([{ phone: '+33612345678' }]);
     });
   });
 
-  describe("expects 10 digits in Côte d'Ivoire and 9 in France, with the app keypad", () => {
-    it('sends nothing before the 10th digit of an Ivorian number, then sends it as +225', async () => {
+  describe("expects 10 digits in Côte d'Ivoire and 9 in France, with the phone keyboard", () => {
+    it('opens the phone keyboard on the number field at once', async () => {
+      await openPhone();
+
+      const field = screen.getByLabelText('Numéro de téléphone');
+      expect(field).toHaveProp('autoFocus', true);
+      expect(field).toHaveProp('keyboardType', 'phone-pad');
+    });
+
+    it('keeps « Suivant » off before the 10th digit of an Ivorian number, then sends it as +225', async () => {
       const bodies = captureBodies('post', '/auth/phone-status', () => ok(makePhoneStatus()));
       const { user } = await openPhone();
+      const field = screen.getByLabelText('Numéro de téléphone');
 
-      await pressDigits(user, '070712345');
+      await user.type(field, '070712345');
+      expect(screen.getByRole('button', { name: 'Suivant' })).toBeDisabled();
       expect(requestsTo(requests, 'POST', '/auth/phone-status')).toEqual([]);
 
-      await pressDigits(user, '6');
+      await user.type(field, '6');
+      await user.press(screen.getByRole('button', { name: 'Suivant' }));
 
       expect(await screen.findByText(/Bonjour Awa/)).toBeOnTheScreen();
       expect(bodies).toEqual([{ phone: '+2250707123456' }]);
@@ -166,19 +183,18 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
       const { user } = await openPhone();
       await chooseCountry(user, /France/);
 
-      await pressDigits(user, '612345678');
+      await typePhone(user, '612345678');
 
       expect(await screen.findByText(/Bonjour Awa/)).toBeOnTheScreen();
       expect(bodies).toEqual([{ phone: '+33612345678' }]);
     });
 
-    it('"Effacer" removes the last digit', async () => {
+    it('keeps only the national digits of a pasted number', async () => {
       const bodies = captureBodies('post', '/auth/phone-status', () => ok(makePhoneStatus()));
       const { user } = await openPhone();
 
-      await pressDigits(user, '070712349');
-      await user.press(screen.getByRole('button', { name: 'Effacer' }));
-      await pressDigits(user, '56');
+      await user.paste(screen.getByLabelText('Numéro de téléphone'), '+225 07 07 12 34 56');
+      await user.press(screen.getByRole('button', { name: 'Suivant' }));
 
       expect(await screen.findByText(/Bonjour Awa/)).toBeOnTheScreen();
       expect(bodies).toEqual([{ phone: '+2250707123456' }]);
@@ -194,7 +210,7 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
       );
       const { user, router } = await openPhone();
 
-      await pressDigits(user, '0707123456');
+      await typePhone(user, '0707123456');
 
       expect(await screen.findByText('Bonjour Awa')).toBeOnTheScreen();
       expect(screen.getByText(/Entrez votre code secret pour ouvrir GoO/)).toBeOnTheScreen();
@@ -213,7 +229,7 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
       const bodies = captureBodies('post', '/auth/otp', () => ok(makeOtp()));
       const { user, router } = await openPhone();
 
-      await pressDigits(user, '0707123456');
+      await typePhone(user, '0707123456');
 
       expect(await screen.findByRole('header', { name: 'Code reçu par SMS' })).toBeOnTheScreen();
       expect(router.getPathname()).toBe('/sms-code');
@@ -234,7 +250,7 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
       const { user } = await openPhone();
       await chooseCountry(user, /France/);
 
-      await pressDigits(user, '612345678');
+      await typePhone(user, '612345678');
 
       expect(await screen.findByRole('header', { name: 'Code reçu par SMS' })).toBeOnTheScreen();
       expect(bodies).toEqual([{ phone: '+33612345678' }]);
@@ -244,7 +260,7 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
       const bodies = captureBodies('post', '/auth/signin', () => ok(makeTokens()));
       const { user } = await openPhone();
       await chooseCountry(user, /France/);
-      await pressDigits(user, '612345678');
+      await typePhone(user, '612345678');
       await screen.findByText('Bonjour Awa');
 
       await pressDigits(user, '4825');
@@ -258,7 +274,7 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
   describe('comes back to where the user was after sign-in (returnTo), for example the car page after "Demander"', () => {
     it('comes back to the car page after the secret code', async () => {
       const { user, router } = await openPhone('/phone?returnTo=%2Fcars%2Fvehicle-corolla');
-      await pressDigits(user, '0707123456');
+      await typePhone(user, '0707123456');
       await screen.findByText('Bonjour Awa');
 
       await pressDigits(user, '4825');
@@ -274,7 +290,7 @@ describe('3. Sign in, create an account — PhoneScreen', () => {
         ),
       );
       const { user, router } = await openPhone('/phone?returnTo=%2Fcars%2Fvehicle-corolla');
-      await pressDigits(user, '0707123456');
+      await typePhone(user, '0707123456');
       await screen.findByRole('header', { name: 'Code reçu par SMS' });
       await user.type(screen.getByLabelText('Code reçu par SMS'), '1234');
       await user.press(screen.getByRole('button', { name: 'Continuer' }));

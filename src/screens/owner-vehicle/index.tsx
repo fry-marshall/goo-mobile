@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/fetcher';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { QueryState } from '@/components/query-state';
@@ -161,7 +160,6 @@ export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
 
   return (
     <Screen>
-      <BackButton />
       <QueryState query={vehicle} skeleton="header" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(data) => (
           <View style={styles.body}>

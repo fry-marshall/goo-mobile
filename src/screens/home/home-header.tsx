@@ -29,13 +29,20 @@ export function HomeHeader({ freeCount, area, hasLocation, onAskLocation }: Home
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.sm },
-  kicker: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
+  card: { gap: spacing.sm, alignItems: 'center' },
+  kicker: {
+    fontSize: fontSize.body,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
   count: {
     fontSize: fontSize.amount,
     lineHeight: lineHeight.amount,
     fontWeight: '700',
     color: colors.text,
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
-  area: { fontSize: fontSize.body, color: colors.textMuted },
+  area: { fontSize: fontSize.body, color: colors.textMuted, textAlign: 'center' },
 });
