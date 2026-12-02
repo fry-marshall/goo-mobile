@@ -68,3 +68,5 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ Koffi accepte la demande d'Awa : le bandeau « Koffi Auto a dit oui ! Payez 100 F… » apparaît chez Awa en moins de 2 s, et son accueil passe à « À payer » (lot4-temps-reel-awa.png).
 - ✅ Awa annule : le bandeau « Demande annulée » apparaît chez Koffi en moins de 2 s (lot4-temps-reel-koffi.png).
 - La demande de test (RAV4, 7 → 8 déc., 100 F) a été annulée, rien n'a été payé.
+
+- ✅ Logo MTN Mobile Money ajouté (main 22ba422) : les cinq opérateurs ont leur logo sur l'écran Payer (lot4-payer-logos-mtn.png).
