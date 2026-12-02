@@ -413,6 +413,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/features/notifications/push.ts`                           | feature   |
 | `src/features/notifications/use-navigation-ready.ts`           | feature   |
 | `src/features/notifications/use-notification-routing.ts`       | feature   |
+| `src/features/notifications/use-notification-routing.test.tsx` | test      |
 | `src/features/notifications/use-pending-reminder.ts`           | feature   |
 | `src/features/notifications/use-push-token.ts`                 | feature   |
 | `src/features/realtime/use-realtime.test.tsx`                  | test      |

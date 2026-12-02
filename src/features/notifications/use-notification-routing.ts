@@ -1,8 +1,12 @@
 import { useRouter, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { onRealtimeEvent, type RealtimeEvent } from '@/api/socket';
 import type { InAppBannerProps, InAppNotification } from '@/components/in-app-banner';
-import { notificationHref } from '@/features/notifications/notification-routes';
+import {
+  notificationHref,
+  type NotificationScreen,
+} from '@/features/notifications/notification-routes';
 import {
   getInitialPush,
   onForegroundPush,
@@ -22,6 +26,26 @@ function bannerOf(message: PushMessage): InAppNotification | null {
     href: href === null ? null : String(href),
   };
 }
+
+/** The socket says the same as the push: shown the same way (a simulator gets no push). */
+function messageOf(event: RealtimeEvent): PushMessage {
+  const screen = event.data?.screen;
+  return {
+    title: event.title ?? null,
+    body: event.body ?? null,
+    data: {
+      type: event.type,
+      screen: SCREENS.find((item) => item === screen),
+      rental_id: event.data?.rental_id,
+      vehicle_id: event.data?.vehicle_id,
+    },
+  };
+}
+
+const SCREENS: readonly NotificationScreen[] = ['rental', 'requests', 'vehicle'];
+
+// On a phone the push and the socket bring the same news: it is shown once.
+const SAME_NEWS_MS = 10_000;
 
 /**
  * Killed (getInitialNotification), background (onNotificationOpenedApp): opens the screen of the
@@ -46,14 +70,23 @@ export function useNotificationRouting(): InAppBannerProps {
     };
     getInitialPush().then(open, () => undefined);
     const stopOpened = onPushOpened(open);
-    const stopForeground = onForegroundPush((message) => {
+    let last: { key: string; at: number } | null = null;
+    const show = (message: PushMessage) => {
       const next = bannerOf(message);
-      if (next) setBanner(next);
-    });
+      if (!next) return;
+      const key = `${next.title}|${next.body}`;
+      const now = Date.now();
+      if (last && last.key === key && now - last.at < SAME_NEWS_MS) return;
+      last = { key, at: now };
+      setBanner(next);
+    };
+    const stopForeground = onForegroundPush(show);
+    const stopSocket = onRealtimeEvent((event) => show(messageOf(event)));
     return () => {
       active = false;
       stopOpened();
       stopForeground();
+      stopSocket();
     };
   }, []);
 
