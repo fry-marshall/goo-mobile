@@ -5,11 +5,14 @@ import { formatAmount } from '@/lib/format';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
+/** What the person picked; null until they pick (nothing is chosen for them, Shallmar 2/12). */
+export type OfferPick = { withDriver: boolean | null; outsideCity: boolean | null };
+
 export type OfferChoiceProps = {
   offers: readonly VehicleOfferDto[];
-  withDriver: boolean;
-  outsideCity: boolean;
-  onChange: (choice: { withDriver: boolean; outsideCity: boolean }) => void;
+  withDriver: boolean | null;
+  outsideCity: boolean | null;
+  onChange: (choice: OfferPick) => void;
 };
 
 export function findOffer(
@@ -22,13 +25,42 @@ export function findOffer(
   );
 }
 
-/** The offer shown first: without a driver in the city, otherwise the first one of the API. */
-export function defaultChoice(offers: readonly VehicleOfferDto[]): {
-  withDriver: boolean;
-  outsideCity: boolean;
-} {
-  const offer = findOffer(offers, false, false) ?? findOffer(offers, true, false) ?? offers[0];
-  return { withDriver: offer?.with_driver ?? false, outsideCity: offer?.is_outside_city ?? false };
+/** « Qui conduit ? » is asked only when the car has both offers in the city. */
+export function asksDriver(offers: readonly VehicleOfferDto[]): boolean {
+  return (
+    findOffer(offers, false, false) !== undefined && findOffer(offers, true, false) !== undefined
+  );
+}
+
+/** « Vous sortez d'Abidjan ? » is asked only when both prices exist for this driver choice. */
+export function asksOutside(offers: readonly VehicleOfferDto[], withDriver: boolean): boolean {
+  return (
+    findOffer(offers, withDriver, false) !== undefined &&
+    findOffer(offers, withDriver, true) !== undefined
+  );
+}
+
+/**
+ * The offer once every question asked is answered; a question that is not asked takes the
+ * only answer the car has. undefined while the person still has to choose.
+ */
+export function chosenOffer(
+  offers: readonly VehicleOfferDto[],
+  pick: OfferPick,
+): VehicleOfferDto | undefined {
+  const withDriver = asksDriver(offers)
+    ? pick.withDriver
+    : !offers.some((offer) => !offer.with_driver);
+  if (withDriver === null) return undefined;
+  if (asksOutside(offers, withDriver)) {
+    return pick.outsideCity === null ? undefined : findOffer(offers, withDriver, pick.outsideCity);
+  }
+  return findOffer(offers, withDriver, false) ?? findOffer(offers, withDriver, true);
+}
+
+/** The driver answer, asked or not: null while « Qui conduit ? » waits for an answer. */
+export function driverOf(offers: readonly VehicleOfferDto[], pick: OfferPick): boolean | null {
+  return asksDriver(offers) ? pick.withDriver : !offers.some((offer) => !offer.with_driver);
 }
 
 function Option({
@@ -61,55 +93,45 @@ function Option({
 export function OfferChoice({ offers, withDriver, outsideCity, onChange }: OfferChoiceProps) {
   const selfCity = findOffer(offers, false, false);
   const driverCity = findOffer(offers, true, false);
-  const outside = findOffer(offers, withDriver, true);
-  const city = findOffer(offers, withDriver, false);
-  const asksDriver = selfCity !== undefined && driverCity !== undefined;
+  const driver = driverOf(offers, { withDriver, outsideCity });
+  const outside = driver === null ? undefined : findOffer(offers, driver, true);
+  const city = driver === null ? undefined : findOffer(offers, driver, false);
 
   return (
     <View style={styles.container}>
-      {asksDriver ? (
+      {selfCity && driverCity ? (
         <View style={styles.question}>
           <Text style={styles.title}>Qui conduit ?</Text>
           <View accessibilityRole="radiogroup" style={styles.options}>
             <Option
               label="Je conduis"
               price={selfCity.daily_price}
-              selected={!withDriver}
-              onPress={() =>
-                onChange({
-                  withDriver: false,
-                  outsideCity: outsideCity && findOffer(offers, false, true) !== undefined,
-                })
-              }
+              selected={withDriver === false}
+              onPress={() => onChange({ withDriver: false, outsideCity: null })}
             />
             <Option
               label="Avec chauffeur"
               price={driverCity.daily_price}
-              selected={withDriver}
-              onPress={() =>
-                onChange({
-                  withDriver: true,
-                  outsideCity: outsideCity && findOffer(offers, true, true) !== undefined,
-                })
-              }
+              selected={withDriver === true}
+              onPress={() => onChange({ withDriver: true, outsideCity: null })}
             />
           </View>
         </View>
       ) : null}
-      {outside ? (
+      {driver === null ? null : outside && city ? (
         <View style={styles.question}>
           <Text style={styles.title}>{"Vous sortez d'Abidjan ?"}</Text>
           <View accessibilityRole="radiogroup" style={styles.options}>
             <Option
               label="Non"
               price={city?.daily_price}
-              selected={!outsideCity}
+              selected={outsideCity === false}
               onPress={() => onChange({ withDriver, outsideCity: false })}
             />
             <Option
               label="Oui"
               price={outside.daily_price}
-              selected={outsideCity}
+              selected={outsideCity === true}
               onPress={() => onChange({ withDriver, outsideCity: true })}
             />
           </View>
@@ -118,7 +140,7 @@ export function OfferChoice({ offers, withDriver, outsideCity, onChange }: Offer
         <View style={styles.cityOnly}>
           <Text style={styles.cityOnlyTitle}>{"Pas de sortie d'Abidjan"}</Text>
           <Text style={styles.cityOnlyText}>
-            {withDriver
+            {driver
               ? 'Avec chauffeur, cette voiture reste dans Abidjan.'
               : "Le propriétaire ne laisse pas cette voiture sortir d'Abidjan."}
           </Text>

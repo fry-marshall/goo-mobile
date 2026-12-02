@@ -117,6 +117,7 @@ export function SearchResultsScreen() {
         >
           {(data) => (
             <FlatList
+              showsVerticalScrollIndicator={false}
               data={data.items}
               keyExtractor={(item) => item.id}
               ListHeaderComponent={

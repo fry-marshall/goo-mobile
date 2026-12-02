@@ -98,6 +98,7 @@ function VehicleList({ vehicles }: { vehicles: VehicleMyListItemResponseDto[] })
 
   return (
     <FlatList
+      showsVerticalScrollIndicator={false}
       data={shown}
       keyExtractor={(vehicle) => vehicle.id}
       renderItem={({ item }) => <VehicleRow vehicle={item} onPress={openVehicle} />}

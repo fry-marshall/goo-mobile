@@ -86,7 +86,7 @@ export function RequestIdentityScreen({ request }: RequestIdentityScreenProps) {
       <QueryState query={me} skeleton="header">
         {() =>
           document ? (
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
               <BackButton />
               <Text accessibilityRole="header" style={styles.title}>
                 {DOCUMENT_TEXT[document].title}

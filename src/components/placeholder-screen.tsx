@@ -29,7 +29,7 @@ export function PlaceholderScreen({
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" style={styles.title}>
           {title}
         </Text>
