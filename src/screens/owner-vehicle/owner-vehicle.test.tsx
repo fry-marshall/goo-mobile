@@ -87,7 +87,7 @@ function saveButton() {
 /** Back on the car page, still online, without "GoO vérifie votre voiture". */
 async function expectStillOnline(app: Awaited<ReturnType<typeof openCar>>['app']) {
   await waitFor(() => expect(app).toHavePathname(`/vehicles/${ID}`));
-  expect(await screen.findByText('En ligne')).toBeOnTheScreen();
+  expect(await screen.findByText('Les clients la voient')).toBeOnTheScreen();
   expect(screen.queryByText(/GoO vérifie votre voiture/)).not.toBeOnTheScreen();
 }
 
@@ -126,7 +126,7 @@ describe('7. Manage your cars — OwnerVehicleScreen', () => {
       await user.press(toggle);
 
       await waitFor(() => expect(bodies).toEqual([{ is_paused: false }]));
-      expect(await screen.findByText('En ligne')).toBeOnTheScreen();
+      expect(await screen.findByText('Les clients la voient')).toBeOnTheScreen();
     });
   });
 
