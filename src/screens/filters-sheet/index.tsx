@@ -28,10 +28,11 @@ const SEATS: readonly { value: VehiclesFindAvailableSeats; label: string }[] = [
   { value: 5, label: '5' },
   { value: 7, label: '7 et +' },
 ];
-const PRICES: readonly { value: PriceRange; label: string; detail: string }[] = [
-  { value: 'small', label: 'Petit prix', detail: "jusqu'à 20 000 F" },
-  { value: 'medium', label: 'Moyen', detail: '20 à 40 000 F' },
-  { value: 'comfort', label: 'Confort', detail: '40 000 F et +' },
+// `facet` is the name of the range in the counts of the API (price_ranges).
+const PRICES: readonly { value: PriceRange; facet: string; label: string; detail: string }[] = [
+  { value: 'small', facet: '0-20000', label: 'Petit prix', detail: "jusqu'à 20 000 F" },
+  { value: 'medium', facet: '20000-40000', label: 'Moyen', detail: '20 à 40 000 F' },
+  { value: 'comfort', facet: '40000+', label: 'Confort', detail: '40 000 F et +' },
 ];
 
 function toggle<T>(list: readonly T[], value: T): T[] {
@@ -152,7 +153,7 @@ export function FiltersSheetScreen() {
                 label={price.label}
                 detail={price.detail}
                 selected={selected}
-                disabled={isEmptyChoice(facets?.price_ranges, price.value, selected)}
+                disabled={isEmptyChoice(facets?.price_ranges, price.facet, selected)}
                 onPress={() => update({ priceRange: selected ? null : price.value })}
               />
             );

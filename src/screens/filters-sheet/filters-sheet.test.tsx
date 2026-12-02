@@ -40,9 +40,9 @@ const FACETS = {
     { value: '7', count: 3 },
   ],
   price_ranges: [
-    { value: 'small', count: 4 },
-    { value: 'medium', count: 6 },
-    { value: 'comfort', count: 3 },
+    { value: '0-20000', count: 4 },
+    { value: '20000-40000', count: 6 },
+    { value: '40000+', count: 3 },
   ],
 };
 
