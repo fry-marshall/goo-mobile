@@ -99,7 +99,24 @@ export function QuizQuestionScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.body}>
-        <BackButton />
+        <View style={styles.header}>
+          <BackButton />
+          <View style={styles.headerTexts}>
+            <Text style={styles.headerTitle}>Code de la route</Text>
+            <Text style={styles.count}>{`Question ${index + 1} sur ${total}`}</Text>
+          </View>
+          <View style={styles.score}>
+            <Text accessibilityLabel={`${points} points`} style={styles.points}>
+              {`${points} pts`}
+            </Text>
+            {streak >= 2 ? (
+              <Text
+                accessibilityLabel={`${streak} bonnes réponses d'affilée`}
+                style={styles.streak}
+              >{`Série : ${streak}`}</Text>
+            ) : null}
+          </View>
+        </View>
         <View style={styles.progress}>
           {order.map((id, position) => (
             <View
@@ -107,20 +124,6 @@ export function QuizQuestionScreen() {
               style={[styles.progressStep, position <= index ? styles.progressDone : null]}
             />
           ))}
-        </View>
-        <View style={styles.status}>
-          <Text style={styles.count}>{`Question ${index + 1} sur ${total}`}</Text>
-          <View style={styles.chips}>
-            {streak >= 2 ? (
-              <Text
-                accessibilityLabel={`${streak} bonnes réponses d'affilée`}
-                style={[styles.chip, styles.streak]}
-              >{`🔥 ${streak}`}</Text>
-            ) : null}
-            <Text accessibilityLabel={`${points} points`} style={styles.chip}>
-              {`⭐ ${points} pts`}
-            </Text>
-          </View>
         </View>
         <Animated.View key={question.id} style={reaction}>
           <QuizVisualView visual={question.visual} />
@@ -155,7 +158,7 @@ export function QuizQuestionScreen() {
             <Text style={styles.feedbackTitle}>
               {chosen?.correct
                 ? streak >= 3
-                  ? `${cheer} ${streak} d'affilée 🔥`
+                  ? `${cheer} ${streak} d'affilée.`
                   : cheer
                 : 'Pas tout à fait.'}
             </Text>
@@ -189,21 +192,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   progressDone: { backgroundColor: colors.primary },
-  status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  count: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textMuted },
-  chips: { flexDirection: 'row', gap: spacing.xs },
-  chip: {
-    overflow: 'hidden',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    borderRadius: radii.pill,
-    fontSize: fontSize.small,
-    lineHeight: lineHeight.small,
-    fontWeight: '700',
-    color: colors.text,
-    backgroundColor: colors.primarySoft,
-  },
-  streak: { backgroundColor: colors.dangerSoft, color: colors.danger },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  headerTexts: { flex: 1 },
+  headerTitle: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.text },
+  count: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  score: { alignItems: 'flex-end' },
+  points: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.text },
+  streak: { fontSize: 13, lineHeight: 18, fontWeight: '600', color: colors.primaryStrong },
   question: {
     fontSize: fontSize.title,
     lineHeight: lineHeight.title,

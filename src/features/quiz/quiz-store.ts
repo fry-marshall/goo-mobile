@@ -7,7 +7,7 @@ type QuizState = {
   answers: Readonly<Record<string, string>>;
   /** Position in `order` of the question on screen. */
   index: number;
-  /** Right answers in a row, for the 🔥 of the game. */
+  /** Right answers in a row, shown as « Série ». */
   streak: number;
   /** 10 points a right answer, plus 5 for each answer of a streak. */
   points: number;

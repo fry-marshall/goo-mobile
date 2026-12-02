@@ -29,9 +29,11 @@ export function QuizResultScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.body}>
-        <Text accessibilityLabel={`${stars} étoiles sur 3`} style={styles.stars}>
-          {'⭐'.repeat(stars) + '☆'.repeat(3 - stars)}
-        </Text>
+        <View accessibilityLabel={`${stars} étoiles sur 3`} accessible style={styles.stars}>
+          {[0, 1, 2].map((position) => (
+            <View key={position} style={[styles.star, position < stars ? styles.starOn : null]} />
+          ))}
+        </View>
         <Text style={styles.score}>{`${score} / ${total}`}</Text>
         <Text accessibilityRole="header" style={styles.title}>
           {message}
@@ -75,7 +77,9 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.xl,
   },
-  stars: { fontSize: 40, lineHeight: 48, color: colors.primary },
+  stars: { flexDirection: 'row', gap: spacing.sm },
+  star: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.border },
+  starOn: { backgroundColor: colors.primary },
   tiles: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
   tile: {
     minWidth: 120,

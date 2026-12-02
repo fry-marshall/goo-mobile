@@ -3,20 +3,16 @@ import type { RoadSign } from '@/features/quiz/road-signs';
 
 export type QuizAnswer = { id: string; label: string; correct: boolean };
 
+/** Drawings in the style of a road sign, for the rules no real sign shows. */
 export type QuizIllustration =
   | 'stop'
   | 'trafficLight'
   | 'seatBelt'
   | 'phone'
-  | 'danger'
   | 'alcohol'
-  | 'child'
-  | 'pedestrian'
-  | 'rain'
-  | 'night'
   | 'car'
   | 'moto'
-  | 'police'
+  | 'ambulance'
   | 'papers'
   | 'tired';
 
@@ -81,13 +77,13 @@ function sign(
 
 function rule(
   id: string,
-  illustration: QuizIllustration,
+  visual: QuizVisual,
   question: string,
   right: string,
   wrongs: readonly string[],
   explanation: string,
 ): QuizQuestion {
-  return build(id, { illustration }, question, right, wrongs, explanation);
+  return build(id, visual, question, right, wrongs, explanation);
 }
 
 const DANGER_SIGNS: readonly QuizQuestion[] = [
@@ -472,7 +468,7 @@ const INDICATION_SIGNS: readonly QuizQuestion[] = [
 const RULES: readonly QuizQuestion[] = [
   rule(
     'stop',
-    'stop',
+    { illustration: 'stop' },
     'Vous voyez le panneau STOP. Que faites-vous ?',
     'Je m’arrête complètement, puis je repars si c’est libre',
     ['Je ralentis et je passe', 'Je klaxonne et je passe'],
@@ -480,7 +476,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'orange-light',
-    'trafficLight',
+    { illustration: 'trafficLight' },
     'Le feu passe à l’orange. Vous…',
     'Vous arrêtez, si vous pouvez le faire sans danger',
     ['Accélérez pour passer avant le rouge'],
@@ -488,7 +484,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'red-light',
-    'trafficLight',
+    { illustration: 'trafficLight' },
     'Le feu est rouge mais personne ne vient. Vous…',
     'Attendez le vert',
     ['Passez doucement', 'Passez en klaxonnant'],
@@ -496,7 +492,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'seat-belt',
-    'seatBelt',
+    { illustration: 'seatBelt' },
     'Qui doit mettre la ceinture ?',
     'Tout le monde dans la voiture',
     ['Seulement le conducteur', 'Le conducteur et le passager de devant'],
@@ -504,7 +500,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'seat-belt-town',
-    'seatBelt',
+    { illustration: 'seatBelt' },
     'En ville, pour un petit trajet, la ceinture est…',
     'Obligatoire aussi',
     ['Pas utile', 'Seulement la nuit'],
@@ -512,7 +508,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'phone',
-    'phone',
+    { illustration: 'phone' },
     'Pouvez-vous téléphoner en conduisant, téléphone à la main ?',
     'Non, jamais',
     ['Oui, si c’est court'],
@@ -520,7 +516,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'phone-message',
-    'phone',
+    { illustration: 'phone' },
     'Un message WhatsApp arrive pendant que vous roulez. Vous…',
     'Le lisez une fois garé',
     ['Le lisez vite au feu rouge', 'Répondez en tenant le volant'],
@@ -528,7 +524,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'alcohol',
-    'alcohol',
+    { illustration: 'alcohol' },
     'Vous avez bu de l’alcool à une fête. Vous…',
     'Ne conduisez pas et rentrez autrement',
     ['Conduisez doucement', 'Buvez un café et partez'],
@@ -536,7 +532,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'alcohol-coffee',
-    'alcohol',
+    { illustration: 'alcohol' },
     'Après de l’alcool, qu’est-ce qui fait vraiment baisser l’alcool dans le sang ?',
     'Seulement le temps',
     ['Un café bien fort', 'Manger beaucoup'],
@@ -544,7 +540,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'speed-town',
-    'car',
+    { sign: 'limite-50' },
     'En ville, quand aucun panneau n’indique la vitesse, vous roulez au plus à…',
     '50 km/h',
     ['80 km/h', '100 km/h'],
@@ -552,7 +548,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'speed-rain',
-    'rain',
+    { sign: 'glissante' },
     'Il pleut fort. Vous…',
     'Ralentissez et laissez plus d’espace devant',
     ['Gardez la même vitesse', 'Allumez les feux de détresse et accélérez'],
@@ -560,7 +556,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'rain-first',
-    'rain',
+    { sign: 'glissante' },
     'Quand la route est-elle la plus glissante ?',
     'Au début de la pluie',
     ['Après une heure de pluie', 'Quand il fait très chaud'],
@@ -568,7 +564,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'flood',
-    'rain',
+    { illustration: 'car' },
     'La route est inondée et vous ne voyez pas le fond. Vous…',
     'Ne passez pas et faites demi-tour',
     ['Passez vite pour ne pas caler', 'Suivez la voiture de devant'],
@@ -576,7 +572,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'night-lights',
-    'night',
+    { sign: 'allumez-feux' },
     'La nuit, une voiture arrive en face. Vous…',
     'Passez en feux de croisement (codes)',
     ['Gardez les pleins phares', 'Éteignez vos phares'],
@@ -584,7 +580,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'night-dazzled',
-    'night',
+    { illustration: 'car' },
     'Vous êtes ébloui par les phares d’en face. Vous…',
     'Ralentissez et regardez le bord droit de la route',
     ['Faites des appels de phares', 'Accélérez pour passer vite'],
@@ -592,7 +588,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'tired',
-    'tired',
+    { illustration: 'tired' },
     'Vous avez sommeil en conduisant. Vous…',
     'Vous arrêtez dans un endroit sûr et faites une pause',
     ['Ouvrez la fenêtre et continuez', 'Mettez la musique fort'],
@@ -600,7 +596,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'long-trip',
-    'tired',
+    { illustration: 'tired' },
     'Sur un long trajet, quand faire une pause ?',
     'Environ toutes les 2 heures',
     ['Seulement à l’arrivée', 'Toutes les 6 heures'],
@@ -608,7 +604,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'child-front',
-    'child',
+    { illustration: 'seatBelt' },
     'Où mettre un petit enfant dans la voiture ?',
     'À l’arrière, attaché dans un siège adapté',
     ['Sur les genoux devant', 'Devant, sans ceinture'],
@@ -616,7 +612,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'child-car',
-    'child',
+    { illustration: 'seatBelt' },
     'Pouvez-vous laisser un enfant seul dans la voiture garée au soleil ?',
     'Non, jamais, même quelques minutes',
     ['Oui, avec les fenêtres un peu ouvertes', 'Oui, si c’est court'],
@@ -624,7 +620,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'pedestrian-crossing',
-    'pedestrian',
+    { sign: 'passage-pietons' },
     'Un piéton attend au passage pour piétons. Vous…',
     'Vous arrêtez pour le laisser traverser',
     ['Klaxonnez pour qu’il attende', 'Accélérez pour passer avant lui'],
@@ -632,7 +628,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'pedestrian-ball',
-    'child',
+    { sign: 'enfants' },
     'Un ballon roule sur la route. Vous…',
     'Ralentissez : un enfant peut courir derrière',
     ['Roulez dessus', 'Klaxonnez et continuez'],
@@ -640,7 +636,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'bus-stop',
-    'pedestrian',
+    { sign: 'arret-bus' },
     'Un bus ou un gbaka est arrêté et des gens descendent. Vous…',
     'Ralentissez, quelqu’un peut traverser devant',
     ['Le dépassez vite', 'Klaxonnez pour qu’ils se poussent'],
@@ -648,7 +644,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'overtake-right',
-    'car',
+    { illustration: 'car' },
     'De quel côté dépasse-t-on une voiture ?',
     'Par la gauche',
     ['Par la droite', 'Des deux côtés'],
@@ -656,7 +652,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'overtake-hill',
-    'car',
+    { sign: 'depasser-interdit' },
     'Peut-on dépasser en haut d’une côte, sans voir la suite ?',
     'Non, c’est dangereux',
     ['Oui, en klaxonnant', 'Oui, si on va vite'],
@@ -664,7 +660,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'overtake-line',
-    'car',
+    { sign: 'depasser-interdit' },
     'La ligne blanche au milieu est continue. Pouvez-vous la franchir pour dépasser ?',
     'Non',
     ['Oui, si personne ne vient', 'Oui, la nuit'],
@@ -672,7 +668,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'indicator',
-    'car',
+    { illustration: 'car' },
     'Avant de tourner ou de changer de voie, vous…',
     'Mettez le clignotant',
     ['Klaxonnez', 'Faites un appel de phares'],
@@ -680,7 +676,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'distance',
-    'car',
+    { illustration: 'car' },
     'Pourquoi garder de l’espace avec la voiture de devant ?',
     'Pour avoir le temps de freiner',
     ['Pour économiser l’essence', 'Ça ne sert à rien'],
@@ -688,7 +684,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'roundabout',
-    'car',
+    { sign: 'giratoire' },
     'Au rond-point, qui passe le plus souvent en premier ?',
     'Ceux qui sont déjà dans le rond-point',
     ['Ceux qui entrent', 'Les plus gros véhicules'],
@@ -696,7 +692,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'right-priority',
-    'car',
+    { sign: 'cedez-droite' },
     'Carrefour sans panneau ni feu : qui passe en premier ?',
     'Celui qui vient de droite',
     ['Celui qui vient de gauche', 'Le plus rapide'],
@@ -704,7 +700,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'ambulance',
-    'police',
+    { illustration: 'ambulance' },
     'Une ambulance arrive derrière vous avec la sirène. Vous…',
     'Vous mettez sur le côté pour la laisser passer',
     ['Accélérez pour rester devant', 'Continuez sans changer'],
@@ -712,7 +708,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'police-sign',
-    'police',
+    { sign: 'halte-police' },
     'Un agent fait la circulation au carrefour. Qui suivez-vous ?',
     'L’agent, avant les feux et les panneaux',
     ['Les feux', 'Les panneaux'],
@@ -720,7 +716,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'papers',
-    'papers',
+    { illustration: 'papers' },
     'Quels papiers garder dans la voiture ?',
     'Permis, carte grise et assurance',
     ['Seulement le permis', 'Aucun papier'],
@@ -728,7 +724,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'helmet',
-    'moto',
+    { illustration: 'moto' },
     'À moto, qui doit porter le casque ?',
     'Le conducteur et le passager',
     ['Seulement le conducteur', 'Personne en ville'],
@@ -736,7 +732,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'moto-mirror',
-    'moto',
+    { illustration: 'moto' },
     'Avant d’ouvrir votre portière dans la rue, vous…',
     'Regardez si une moto ou un vélo arrive',
     ['Ouvrez vite', 'Klaxonnez'],
@@ -744,7 +740,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'breakdown',
-    'danger',
+    { sign: 'danger' },
     'Votre voiture tombe en panne sur la route. Que faites-vous d’abord ?',
     'Feux de détresse, puis triangle bien en arrière',
     ['Je reste dans la voiture sans rien faire', 'Je pousse la voiture au milieu'],
@@ -752,7 +748,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'branches',
-    'danger',
+    { sign: 'danger' },
     'Des branches posées sur la route, ça veut dire…',
     'Un véhicule en panne ou un danger plus loin',
     ['La route est fermée pour toujours', 'Rien, on peut rouler vite'],
@@ -760,7 +756,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'tyres',
-    'car',
+    { illustration: 'car' },
     'Avant un long voyage, que vérifier ?',
     'Les pneus, les freins, les phares et l’huile',
     ['Seulement la radio', 'Rien, si la voiture démarre'],
@@ -768,7 +764,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'horn-night',
-    'night',
+    { sign: 'klaxon-interdit' },
     'La nuit en ville, pour prévenir quelqu’un, on utilise plutôt…',
     'Un appel de phares',
     ['Le klaxon longtemps', 'Les feux de détresse'],
@@ -776,7 +772,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'medicines',
-    'tired',
+    { illustration: 'tired' },
     'Un médicament dit « peut donner sommeil ». Vous…',
     'Évitez de conduire',
     ['Conduisez avec la fenêtre ouverte', 'Buvez un soda et partez'],
@@ -784,7 +780,7 @@ const RULES: readonly QuizQuestion[] = [
   ),
   rule(
     'danger-triangle',
-    'danger',
+    { sign: 'danger' },
     'Que veut dire un panneau en triangle avec un bord rouge ?',
     'Attention, danger : soyez prudent',
     ['Interdit de passer', 'Parking autorisé'],
