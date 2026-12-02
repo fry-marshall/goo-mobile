@@ -94,19 +94,34 @@ function RentalsList({ rentals }: { rentals: UserRentalsResponseDto }) {
           ))}
         </View>
       </ScrollView>
-      {rows.map(({ rental, pill: rowPill }) => (
-        <RentalRow
-          key={rental.id}
-          rental={rental}
-          state={rentalStateLabel(rental, rowPill)}
-          onPress={() => openRental(side, rental)}
-          onPay={
-            side === 'renter' && rowPill === 'toPay'
-              ? (id) => router.push(`/rentals/${id}/pay` as Href)
-              : undefined
-          }
-        />
-      ))}
+      {RENTAL_PILLS.filter((item) => item !== 'all').map((group) => {
+        const groupRows = rows.filter((row) => row.pill === group);
+        if (groupRows.length === 0) return null;
+        return (
+          <View key={group} style={styles.group}>
+            <Text accessibilityRole="header" style={styles.groupTitle}>
+              {PILL_LABELS[group]}
+            </Text>
+            <View style={styles.card}>
+              {groupRows.map(({ rental, pill: rowPill }, index) => (
+                <RentalRow
+                  key={rental.id}
+                  rental={rental}
+                  pill={rowPill}
+                  state={rentalStateLabel(rental, rowPill)}
+                  last={index === groupRows.length - 1}
+                  onPress={() => openRental(side, rental)}
+                  onPay={
+                    side === 'renter' && rowPill === 'toPay'
+                      ? (id) => router.push(`/rentals/${id}/pay` as Href)
+                      : undefined
+                  }
+                />
+              ))}
+            </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -153,4 +168,15 @@ const styles = StyleSheet.create({
   tabLabel: { fontSize: fontSize.small, fontWeight: '600', color: colors.textMuted },
   tabLabelSelected: { color: colors.text },
   pills: { flexDirection: 'row', gap: spacing.sm },
+  group: { gap: spacing.sm },
+  // Prototype: « .t2 » 16 px, then a « .card » with padding 2 px 16 px.
+  groupTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: spacing.xs },
+  card: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 2,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
 });

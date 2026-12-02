@@ -168,6 +168,30 @@ describe('5. My rentals and my payments — MyRentalsScreen', () => {
     });
   });
 
+  describe('groups the rentals as the prototype: a title per state, then its rows (Shallmar, 2/12)', () => {
+    it('puts each rental under "À payer" or "En attente"', async () => {
+      rentalsOfApi({
+        as_renter: [
+          makeApprovedRenterRental({ id: 'rental-1' }),
+          makeRenterRental({ id: 'rental-3', vehicle: SWIFT }),
+        ],
+      });
+      await openRentals();
+
+      expect(await screen.findByRole('header', { name: 'À payer' })).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: 'En attente' })).toBeOnTheScreen();
+    });
+
+    it('says "Koffi va payer" on the owner side of an accepted request', async () => {
+      rentalsOfApi({
+        as_owner: [makeOwnerRental({ status: 'approved', renter: { display_name: 'Koffi' } })],
+      });
+      await openRentals();
+
+      expect(await screen.findByText('Koffi va payer')).toBeOnTheScreen();
+    });
+  });
+
   describe('shows the tabs "Je loue / On loue ma voiture" only when there are both kinds of rentals', () => {
     it('shows both tabs to someone who rents and lets a car', async () => {
       rentalsOfApi({ as_renter: [makeRenterRental()], as_owner: [makeOwnerRental()] });
