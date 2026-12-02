@@ -36,3 +36,17 @@ describe('Text', () => {
     ).toBeUndefined();
   });
 });
+
+describe('Text size', () => {
+  it('draws every text 8 % smaller than its token, rounded to the half point', async () => {
+    await render(<Text style={{ fontSize: 16, lineHeight: 22 }}>Bonjour</Text>);
+
+    expect(screen.getByText('Bonjour')).toHaveStyle({ fontSize: 14.5, lineHeight: 20 });
+  });
+
+  it('lets the phone grow a text, up to 1.3 times', async () => {
+    await render(<Text>Bonjour</Text>);
+
+    expect(screen.getByText('Bonjour').props.maxFontSizeMultiplier).toBe(1.3);
+  });
+});
