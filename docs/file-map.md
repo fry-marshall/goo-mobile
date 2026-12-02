@@ -30,6 +30,7 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/icon.tsx`                            | component |
 | `src/components/list-row.tsx`                        | component |
 | `src/components/money.tsx`                           | component |
+| `src/components/nudge.tsx`                           | component |
 | `src/components/number-pad.tsx`                      | component |
 | `src/components/offline-banner.test.tsx`             | test      |
 | `src/components/offline-banner.tsx`                  | component |
@@ -388,7 +389,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `.maestro/12-notifications.yaml`                               | e2e       |
 | `src/api/socket.test.ts`                                       | test      |
 | `src/api/socket.ts`                                            | other     |
-| `src/app/(private)/reminder.tsx`                               | route     |
+| `src/app/(public)/reminder.tsx`                                | route     |
 | `src/components/in-app-banner.test.tsx`                        | test      |
 | `src/components/in-app-banner.tsx`                             | component |
 | `src/features/notifications/badge.test.tsx`                    | test      |

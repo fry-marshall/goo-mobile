@@ -43,7 +43,7 @@ describe('4. Rent a car — ApprovedDialogScreen', () => {
 
       expect(await screen.findByText('Kouassi a dit oui !')).toBeOnTheScreen();
       expect(
-        screen.getByText(plain(`Payez ${formatAmount(25000)} maintenant pour garder la voiture`)),
+        screen.getByText(plain(`Payez ${formatAmount(25000)} maintenant pour garder la voiture.`)),
       ).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Payer' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Plus tard' })).toBeOnTheScreen();
@@ -61,7 +61,7 @@ describe('4. Rent a car — ApprovedDialogScreen', () => {
 
       expect(await screen.findByText('Ibrahim a dit oui !')).toBeOnTheScreen();
       expect(
-        screen.getByText(plain(`Payez ${formatAmount(60000)} maintenant pour garder la voiture`)),
+        screen.getByText(plain(`Payez ${formatAmount(60000)} maintenant pour garder la voiture.`)),
       ).toBeOnTheScreen();
       expect(screen.queryByText(/Kouassi/)).not.toBeOnTheScreen();
     });

@@ -2,7 +2,7 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Slot, Stack } from 'expo-router';
 import { http } from 'msw';
 
-import ReminderRoute from '@/app/(private)/reminder';
+import ReminderRoute from '@/app/(public)/reminder';
 import { getRentalsFindUserRentalsQueryKey } from '@/api/generated/rentals/rentals';
 import type { UserRentalsResponseDto } from '@/api/generated/model';
 import { usePendingReminder } from '@/features/notifications/use-pending-reminder';
@@ -153,6 +153,29 @@ describe('12. Notifications and badge — PendingReminderScreen', () => {
 
       expect(await screen.findByText('Demandes')).toBeOnTheScreen();
       expect(app).toHavePathname('/requests');
+    });
+  });
+
+  describe('speaks like the prototype notification', () => {
+    it('a request: "Quelqu\'un veut votre …", "Voir les demandes"', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_ANSWER);
+      await openApp();
+
+      expect(
+        await screen.findByRole('header', { name: /^Quelqu'un veut votre / }),
+      ).toBeOnTheScreen();
+      expect(screen.getByText('Répondez vite, sinon ils iront ailleurs.')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Voir les demandes' })).toBeOnTheScreen();
+    });
+
+    it('a rental to pay: "… a dit oui !", "Payer"', async () => {
+      setSignedIn();
+      rentalsOfApi(TO_PAY);
+      await openApp();
+
+      expect(await screen.findByRole('header', { name: / a dit oui !$/ })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Payer' })).toBeOnTheScreen();
     });
   });
 
