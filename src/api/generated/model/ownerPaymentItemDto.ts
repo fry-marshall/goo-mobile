@@ -5,22 +5,19 @@
  * API description
  * OpenAPI spec version: 1.0
  */
-import type { OwnerPaymentItemDtoDestinationNumber } from './ownerPaymentItemDtoDestinationNumber';
-import type { OwnerPaymentItemDtoReference } from './ownerPaymentItemDtoReference';
-import type { OwnerPaymentItemDtoSentAt } from './ownerPaymentItemDtoSentAt';
 import type { OwnerPaymentItemDtoStatus } from './ownerPaymentItemDtoStatus';
 import type { OwnerPaymentRentalDto } from './ownerPaymentRentalDto';
 
 export interface OwnerPaymentItemDto {
   id: string;
   /** @nullable */
-  reference: OwnerPaymentItemDtoReference;
+  reference: string | null;
   /** A failed transfer is shown as pending (retried by an admin) */
   status: OwnerPaymentItemDtoStatus;
   /** @nullable */
-  sent_at: OwnerPaymentItemDtoSentAt;
+  sent_at: string | null;
   /** @nullable */
-  destination_number: OwnerPaymentItemDtoDestinationNumber;
+  destination_number: string | null;
   amount: number;
   created_at: string;
   updated_at: string;

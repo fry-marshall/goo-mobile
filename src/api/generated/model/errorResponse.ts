@@ -10,4 +10,6 @@ export interface ErrorResponse {
   message: string | string[];
   statusCode: number;
   is_error: boolean;
+  /** Stable error code: the ErrorMessages key (e.g. WRONG_PIN), VALIDATION_ERROR, or a status code name. Match on this, never on message. */
+  code: string;
 }

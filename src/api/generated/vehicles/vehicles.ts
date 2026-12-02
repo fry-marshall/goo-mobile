@@ -26,6 +26,7 @@ import type {
 
 import type {
   CreateVehicleDto,
+  DayRentedErrorResponse,
   ErrorResponse,
   MessageResponseDto,
   UpdateOwnerVehicleDto,
@@ -1078,7 +1079,7 @@ export const vehiclesUpdateClosedDays = async (id: string,
 
 export const getVehiclesUpdateClosedDaysMutationKey = () => ['vehiclesUpdateClosedDays'] as const;
 
-export const getVehiclesUpdateClosedDaysMutationOptions = <TError = ErrorType<ErrorResponse>,
+export const getVehiclesUpdateClosedDaysMutationOptions = <TError = ErrorType<ErrorResponse | DayRentedErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof vehiclesUpdateClosedDays>>, TError,VehiclesUpdateClosedDaysMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof vehiclesUpdateClosedDays>>, TError,VehiclesUpdateClosedDaysMutationVariables, TContext> => {
 
@@ -1107,14 +1108,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type VehiclesUpdateClosedDaysMutationResult = NonNullable<Awaited<ReturnType<typeof vehiclesUpdateClosedDays>>>
     export type VehiclesUpdateClosedDaysMutationBody = BodyType<UpdateVehicleClosedDaysDto>
-    export type VehiclesUpdateClosedDaysMutationError = ErrorType<ErrorResponse>
+    export type VehiclesUpdateClosedDaysMutationError = ErrorType<ErrorResponse | DayRentedErrorResponse>
     export type VehiclesUpdateClosedDaysMutationVariables = {id: string;data: BodyType<UpdateVehicleClosedDaysDto>}
 
     /**
  * Each list replaces the previous one. Weekdays stay closed for good (Q17).
  * @summary Set the closed days of a vehicle
  */
-export const useVehiclesUpdateClosedDays = <TError = ErrorType<ErrorResponse>,
+export const useVehiclesUpdateClosedDays = <TError = ErrorType<ErrorResponse | DayRentedErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof vehiclesUpdateClosedDays>>, TError,VehiclesUpdateClosedDaysMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof vehiclesUpdateClosedDays>>,

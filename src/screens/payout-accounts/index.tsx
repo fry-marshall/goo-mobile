@@ -38,6 +38,16 @@ function AccountRow({
       </View>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={`Modifier ${operator} ${phone}`}
+        hitSlop={spacing.sm}
+        onPress={() =>
+          router.push({ pathname: '/account/payout-accounts/[id]', params: { id: account.id } })
+        }
+      >
+        <Text style={styles.edit}>Modifier</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel={`Supprimer ${operator} ${phone}`}
         accessibilityState={{ busy: deleting, disabled: deleting }}
         disabled={deleting}
@@ -128,5 +138,6 @@ const styles = StyleSheet.create({
   texts: { flex: 1 },
   phone: { fontSize: 16, lineHeight: 20, fontWeight: '700', color: colors.text },
   operator: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  edit: { fontSize: 14, fontWeight: '600', color: colors.link },
   delete: { fontSize: 14, fontWeight: '600', color: colors.danger },
 });

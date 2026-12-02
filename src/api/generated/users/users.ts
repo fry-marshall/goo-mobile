@@ -189,7 +189,7 @@ export const getUsersUpdateMeUrl = () => {
 }
 
 /**
- * Sending the identity document (front and back) sets identity_status to sent; the RCCM number and the photo of the register set rccm_status to sent.
+ * Sending the identity document (front and back) sets identity_status to sent; the RCCM number and the photo of the register set rccm_status to sent. Sending a document again after a check sets its status back to sent. password and siret are refused: only PUT /users/me/pin changes the PIN.
  * @summary Update current user information
  */
 export const usersUpdateMe = async (updateUserDto: UpdateUserDto, options?: Parameters<typeof customFetch>[1]): Promise<UpdateUserResponseDto> => {
@@ -270,7 +270,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UsersUpdateMeMutationVariables = {data: BodyType<UpdateUserDto>}
 
     /**
- * Sending the identity document (front and back) sets identity_status to sent; the RCCM number and the photo of the register set rccm_status to sent.
+ * Sending the identity document (front and back) sets identity_status to sent; the RCCM number and the photo of the register set rccm_status to sent. Sending a document again after a check sets its status back to sent. password and siret are refused: only PUT /users/me/pin changes the PIN.
  * @summary Update current user information
  */
 export const useUsersUpdateMe = <TError = ErrorType<ErrorResponse>,
@@ -600,6 +600,82 @@ export const useUsersCreatePayoutAccount = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getUsersCreatePayoutAccountMutationOptions(options), queryClient);
     }
+    export const getUsersUpdatePayoutAccountUrl = (id: string,) => {
+
+
+
+
+  return `/users/me/payout-accounts/${id}`
+}
+
+/**
+ * Changes the operator and the number in place: the vehicles paid on it keep it, and the payouts already sent keep the number they were sent to.
+ * @summary Change a number the user is paid on
+ */
+export const usersUpdatePayoutAccount = async (id: string,
+    createPayoutAccountDto: CreatePayoutAccountDto, options?: Parameters<typeof customFetch>[1]): Promise<PayoutAccountDto> => {
+
+  return customFetch<PayoutAccountDto>(getUsersUpdatePayoutAccountUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createPayoutAccountDto)
+  }
+);}
+
+
+
+
+
+export const getUsersUpdatePayoutAccountMutationKey = () => ['usersUpdatePayoutAccount'] as const;
+
+export const getUsersUpdatePayoutAccountMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersUpdatePayoutAccount>>, TError,UsersUpdatePayoutAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof usersUpdatePayoutAccount>>, TError,UsersUpdatePayoutAccountMutationVariables, TContext> => {
+
+const mutationKey = getUsersUpdatePayoutAccountMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof usersUpdatePayoutAccount>>, UsersUpdatePayoutAccountMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  usersUpdatePayoutAccount(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UsersUpdatePayoutAccountMutationResult = NonNullable<Awaited<ReturnType<typeof usersUpdatePayoutAccount>>>
+    export type UsersUpdatePayoutAccountMutationBody = BodyType<CreatePayoutAccountDto>
+    export type UsersUpdatePayoutAccountMutationError = ErrorType<ErrorResponse>
+    export type UsersUpdatePayoutAccountMutationVariables = {id: string;data: BodyType<CreatePayoutAccountDto>}
+
+    /**
+ * Changes the operator and the number in place: the vehicles paid on it keep it, and the payouts already sent keep the number they were sent to.
+ * @summary Change a number the user is paid on
+ */
+export const useUsersUpdatePayoutAccount = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersUpdatePayoutAccount>>, TError,UsersUpdatePayoutAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof usersUpdatePayoutAccount>>,
+        TError,
+        UsersUpdatePayoutAccountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUsersUpdatePayoutAccountMutationOptions(options), queryClient);
+    }
     export const getUsersDeletePayoutAccountUrl = (id: string,) => {
 
 
@@ -609,6 +685,7 @@ export const useUsersCreatePayoutAccount = <TError = ErrorType<ErrorResponse>,
 }
 
 /**
+ * The number leaves the list; the row is kept (soft delete) for the payouts already sent to it. Refused while a vehicle is paid on it.
  * @summary Remove a number the user is paid on
  */
 export const usersDeletePayoutAccount = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<MessageResponseDto> => {
@@ -660,7 +737,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type UsersDeletePayoutAccountMutationError = ErrorType<ErrorResponse>
     export type UsersDeletePayoutAccountMutationVariables = {id: string}
 
-    /** @summary Remove a number the user is paid on */
+    /**
+ * The number leaves the list; the row is kept (soft delete) for the payouts already sent to it. Refused while a vehicle is paid on it.
+ * @summary Remove a number the user is paid on
+ */
 export const useUsersDeletePayoutAccount = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof usersDeletePayoutAccount>>, TError,UsersDeletePayoutAccountMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<

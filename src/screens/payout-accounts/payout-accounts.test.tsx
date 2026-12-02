@@ -16,6 +16,7 @@ import { Text } from '@/components/text';
 const ROUTES = {
   'account/payout-accounts/index': PayoutAccountsRoute,
   'account/payout-accounts/new': () => <Text>Nouveau numéro</Text>,
+  'account/payout-accounts/[id]': () => <Text>Modifier un numéro</Text>,
 };
 
 const WAVE = makePayoutAccount({
@@ -107,6 +108,17 @@ describe('10. My account — PayoutAccountsScreen', () => {
 
       expect(await screen.findByText('Nouveau numéro')).toBeOnTheScreen();
     });
+  });
+
+  it('"Modifier" opens the number to change it', async () => {
+    accountsOfApi([WAVE, ORANGE]);
+    const { user, app } = await openAccounts();
+
+    await user.press(
+      screen.getByRole('button', { name: `Modifier Wave ${formatPhone(WAVE.phone)}` }),
+    );
+
+    await waitFor(() => expect(app.getPathname()).toBe(`/account/payout-accounts/${WAVE.id}`));
   });
 
   describe('refuses with a simple message to delete a number linked to a car (409 PAYOUT_ACCOUNT_IN_USE)', () => {

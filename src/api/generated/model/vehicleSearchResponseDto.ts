@@ -10,8 +10,11 @@ import type { VehicleSearchItemDto } from './vehicleSearchItemDto';
 
 export interface VehicleSearchResponseDto {
   total: number;
-  /** Area of the search point */
-  area: string;
+  /**
+     * Area of the search point: Abidjan without lat and lng, else the area of the nearest vehicle found
+     * @nullable
+     */
+  area: string | null;
   items: VehicleSearchItemDto[];
   facets: VehicleSearchFacetsDto;
 }
