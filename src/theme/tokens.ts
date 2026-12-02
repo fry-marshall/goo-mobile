@@ -11,6 +11,7 @@ export const colors = {
   border: '#E2DFD9',
   borderSoft: '#EFECE7',
   neutralSoft: '#F6F5F2',
+  neutralWarm: '#F6F4F0',
   primary: '#FF8800',
   primarySoft: '#FFF0DE',
   primaryTint: '#FFF6EA',
@@ -41,6 +42,7 @@ export const radii = {
   md: 12,
   lg: 16,
   xl: 22,
+  head: 28,
   sheet: 30,
   pill: 999,
 } as const;
@@ -55,10 +57,12 @@ export const fontFamily = {
 export const fontSize = {
   caption: 12,
   small: 14,
+  sub: 15,
   body: 16,
   bodyLarge: 17,
   title: 20,
   heading: 30,
+  headline: 28,
   amount: 44,
   code: 54,
 } as const;
@@ -66,10 +70,12 @@ export const fontSize = {
 export const lineHeight = {
   caption: 16,
   small: 20,
+  sub: 20,
   body: 22,
   bodyLarge: 24,
   title: 26,
   heading: 36,
+  headline: 34,
   amount: 48,
   code: 60,
 } as const;
