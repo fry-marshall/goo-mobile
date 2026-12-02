@@ -19,6 +19,7 @@ export function RequestRow({ rental, onAccept, onReject }: RequestRowProps) {
       <View style={styles.info}>
         <Money amount={rental.owner_amount} size="title" tone="received" />
         <Text style={styles.name}>{name}</Text>
+        <Text style={styles.car}>{`${rental.vehicle.brand} ${rental.vehicle.model}`}</Text>
         <Text style={styles.dates}>
           {`${formatShortDate(rental.start_date)} → ${formatShortDate(rental.end_date)}`}
         </Text>
@@ -47,6 +48,7 @@ const styles = StyleSheet.create({
   },
   info: { flex: 1, gap: spacing.xs },
   name: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  car: { fontSize: fontSize.body, color: colors.textSecondary },
   dates: { fontSize: fontSize.body, color: colors.textMuted },
   reject: {
     width: sizes.touchTarget,

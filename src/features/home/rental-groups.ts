@@ -45,5 +45,10 @@ export function groupRentals(rentals: UserRentalsResponseDto): RentalGroups {
     const group = keysToday.has(rental.id) ? 'toDo' : OWNER_GROUP[rental.status];
     if (group) groups[group].push({ side: 'owner', rental });
   }
+  // The nearest first; the finished ones, the latest first.
+  const start = (item: HomeRental) => item.rental.start_date;
+  groups.toDo.sort((a, b) => start(a).localeCompare(start(b)));
+  groups.upcoming.sort((a, b) => start(a).localeCompare(start(b)));
+  groups.done.sort((a, b) => start(b).localeCompare(start(a)));
   return groups;
 }

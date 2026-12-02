@@ -30,7 +30,9 @@ function isGoingOn(rental: AnyRental): boolean {
 function pickBanner(
   rentals: UserRentalsResponseDto,
 ): { banner: HomeBannerContent; shown: (rental: AnyRental) => boolean } | null {
-  const { as_renter: renter, as_owner: owner, summary } = rentals;
+  const { as_owner: owner, summary } = rentals;
+  // The nearest rental is the one the banner shows.
+  const renter = [...rentals.as_renter].sort((a, b) => a.start_date.localeCompare(b.start_date));
   const byStatus = (status: AnyRental['status']) => renter.find((item) => item.status === status);
 
   const keys = summary.keys_today[0];

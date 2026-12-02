@@ -135,7 +135,14 @@ export function HomeBanner({ banner, otherRentalsCount }: HomeBannerProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.md },
+  container: {
+    gap: spacing.md,
+    padding: spacing.xl,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
   card: { gap: spacing.xs },
   kicker: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
   big: {
