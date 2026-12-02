@@ -204,6 +204,20 @@ describe('2. Find a car — WhenSheetScreen', () => {
     });
   });
 
+  describe('lays out the days step as the prototype (Shallmar, 2/12)', () => {
+    it('puts « ‹ Départ » above the question, with no ✕', async () => {
+      const { user } = await openSheet();
+      await user.press(screen.getByRole('button', { name: dayName('2026-12-04') }));
+
+      const texts = await screen.findAllByText(/^‹ Départ|combien de jours/);
+      expect(texts.map((text) => text.props.children)).toEqual([
+        expect.stringMatching(/^‹ Départ/),
+        'Vous la gardez combien de jours ?',
+      ]);
+      expect(screen.queryByText('✕')).not.toBeOnTheScreen();
+    });
+  });
+
   describe('changes nothing in the list when the sheet is closed without validating', () => {
     it('keeps the day and the days of the list after "Fermer"', async () => {
       useSearchStore.setState({ startDate: '2026-12-01T09:00:00.000Z', days: 1 });

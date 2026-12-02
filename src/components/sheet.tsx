@@ -13,6 +13,10 @@ export type SheetProps = {
   validateDisabled?: boolean;
   onValidate?: () => void;
   onClose: () => void;
+  /** Shown above the title, as « ‹ Départ : … » in the prototype. */
+  lead?: ReactNode;
+  /** The ✕ next to the title; without it, the dimmed backdrop is the « Fermer » button. */
+  showClose?: boolean;
 };
 
 export function Sheet({
@@ -22,6 +26,8 @@ export function Sheet({
   validateDisabled = false,
   onValidate,
   onClose,
+  lead,
+  showClose = true,
 }: SheetProps) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
@@ -30,27 +36,39 @@ export function Sheet({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.root}
       >
-        <Pressable
-          accessible={false}
-          importantForAccessibility="no"
-          style={styles.backdrop}
-          onPress={onClose}
-        />
+        {showClose ? (
+          <Pressable
+            accessible={false}
+            importantForAccessibility="no"
+            style={styles.backdrop}
+            onPress={onClose}
+          />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Fermer"
+            style={styles.backdrop}
+            onPress={onClose}
+          />
+        )}
         <View style={styles.sheet}>
           <View style={styles.grab} />
+          {lead ? <View style={styles.lead}>{lead}</View> : null}
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>
               {title}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Fermer"
-              hitSlop={spacing.sm}
-              onPress={onClose}
-              style={styles.close}
-            >
-              <Text style={styles.closeIcon}>✕</Text>
-            </Pressable>
+            {showClose ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Fermer"
+                hitSlop={spacing.sm}
+                onPress={onClose}
+                style={styles.close}
+              >
+                <Text style={styles.closeIcon}>✕</Text>
+              </Pressable>
+            ) : null}
           </View>
           {children}
           {validateLabel && onValidate ? (
@@ -81,6 +99,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: colors.border,
   },
+  // Prototype: the link sits 10 px closer to the title than the other blocks.
+  lead: { alignSelf: 'flex-start', marginBottom: -10 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text },
   close: {
