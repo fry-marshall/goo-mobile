@@ -50,10 +50,10 @@ function paymentOfApi(final: PaymentVerifiedResponseDtoStatus, pendingCalls = 1)
   );
 }
 
-async function openResult() {
+async function openResult(query = '') {
   const user = userEvent.setup();
   const router = await renderRoutes(ROUTES, {
-    initialUrl: '/rentals/rental-1/paid?reference=RK-PAY-0001',
+    initialUrl: `/rentals/rental-1/paid?reference=RK-PAY-0001${query}`,
   });
   return { user, router };
 }
@@ -111,6 +111,28 @@ describe('4. Rent a car — PaymentResultScreen', () => {
 
       await waitFor(() => expect(router.getPathname()).toBe('/rentals/rental-1/pay'));
     }, 15000);
+  });
+
+  describe('never leaves the payer stuck on "en cours" after cancelling on Jeko (Shallmar, 2/12)', () => {
+    it('says "Validez sur votre téléphone" with "Choisir un autre moyen" and "Plus tard" while pending', async () => {
+      paymentOfApi('pending');
+      await openResult('&method=wave');
+
+      expect(await screen.findByText('Validez sur votre téléphone')).toBeOnTheScreen();
+      expect(screen.getByText(/^Wave vous demande de valider/)).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Choisir un autre moyen' })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Plus tard' })).toBeOnTheScreen();
+    });
+
+    it("says the payment did not go through when Jeko's page was closed", async () => {
+      paymentOfApi('pending');
+      const { user, router } = await openResult('&closed=1');
+
+      expect(await screen.findByText(PAYMENT_NOT_DONE_MESSAGE)).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Payer' }));
+
+      await waitFor(() => expect(router.getPathname()).toBe('/rentals/rental-1/pay'));
+    });
   });
 
   it.todo('stops waiting at the API deadline and offers to try again');

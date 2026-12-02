@@ -68,7 +68,7 @@ export function RentalRow({ rental, pill, state, onPress, onPay, last = false }:
     <View style={[styles.container, !last && styles.separated]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${title}, ${sub}, ${state}`}
+        accessibilityLabel={sub === state ? `${title}, ${sub}` : `${title}, ${sub}, ${state}`}
         onPress={() => onPress(rental.id)}
         style={styles.row}
       >

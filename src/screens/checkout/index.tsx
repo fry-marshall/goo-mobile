@@ -18,6 +18,29 @@ export type CheckoutScreenProps = {
 // Architecture tab): its scheme is the API's, not the app variant's.
 const RETURN_PATH = '://payment-return';
 
+/**
+ * Jeko's « × Fermer » is made for a popup or an iframe: it closes the window or writes to the
+ * parent page, which a webview ignores, so the payer was stuck on the page (Shallmar, 2/12).
+ * Both are passed to the app, which then leaves as with its own close button.
+ */
+export const CLOSE_BRIDGE = `(function () {
+  var send = function () { window.ReactNativeWebView.postMessage('close'); };
+  window.close = send;
+  try { window.history.back = send; } catch (e) {}
+  window.addEventListener('message', function (event) {
+    var data = typeof event.data === 'string' ? event.data : JSON.stringify(event.data || '');
+    if (/close|cancel/i.test(data)) send();
+  });
+  // Jeko's « × Fermer » does nothing in a webview: its touch is enough to leave.
+  document.addEventListener('click', function (event) {
+    var target = event.target && event.target.closest ? event.target.closest('button,a') : null;
+    if (target && /^\\W*(fermer|annuler)\\s*$/i.test(target.textContent || '')) {
+      setTimeout(send, 300);
+    }
+  }, true);
+})();
+true;`;
+
 function isWebPage(url: string): boolean {
   return url.startsWith('https://') || url.startsWith('http://') || url === 'about:blank';
 }
@@ -29,19 +52,29 @@ function isWebPage(url: string): boolean {
 export function CheckoutScreen({ rentalId, url, reference, method }: CheckoutScreenProps) {
   const left = useRef(false);
 
-  const leave = useCallback(() => {
-    if (left.current) return;
-    left.current = true;
-    router.replace({
-      pathname: '/rentals/[id]/paid',
-      params: method ? { id: rentalId, reference, method } : { id: rentalId, reference },
-    });
-  }, [rentalId, reference, method]);
+  // closed: the payer closed the page (Jeko's « Fermer », the ✕, back) rather than coming
+  // back from Jeko: the result screen then says they did not pay, while still asking the API.
+  const leave = useCallback(
+    (closed = false) => {
+      if (left.current) return;
+      left.current = true;
+      router.replace({
+        pathname: '/rentals/[id]/paid',
+        params: {
+          id: rentalId,
+          reference,
+          ...(method ? { method } : {}),
+          ...(closed ? { closed: '1' } : {}),
+        },
+      });
+    },
+    [rentalId, reference, method],
+  );
 
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        leave();
+        leave(true);
         return true;
       });
       return () => subscription.remove();
@@ -68,7 +101,7 @@ export function CheckoutScreen({ rentalId, url, reference, method }: CheckoutScr
           accessibilityRole="button"
           accessibilityLabel="Fermer"
           hitSlop={spacing.sm}
-          onPress={leave}
+          onPress={() => leave(true)}
           style={styles.close}
         >
           <Text style={styles.closeIcon}>✕</Text>
@@ -78,6 +111,10 @@ export function CheckoutScreen({ rentalId, url, reference, method }: CheckoutScr
         source={{ uri: url }}
         originWhitelist={['*']}
         onShouldStartLoadWithRequest={onRequest}
+        injectedJavaScriptBeforeContentLoaded={CLOSE_BRIDGE}
+        onMessage={(event) => {
+          if (event.nativeEvent.data === 'close') leave(true);
+        }}
         startInLoadingState
         style={styles.page}
       />
