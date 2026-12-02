@@ -69,6 +69,7 @@ const HOME_ROUTES = {
   'search/when': () => <Text>Quel jour</Text>,
   'rentals/index': () => <Text>Mes locations</Text>,
   'location-intro': () => <Text>Position</Text>,
+  'account/index': () => <Text>Mon compte</Text>,
 };
 
 const SWIFT = {
@@ -379,6 +380,26 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
       expect(await screen.findByText('124')).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Trouver une voiture' })).toBeOnTheScreen();
+    });
+  });
+
+  describe('signed in, the round with the first letter opens « Mon compte »', () => {
+    it('opens « Mon compte »', async () => {
+      setSignedIn();
+      const user = userEvent.setup();
+      const router = await renderRoutes(HOME_ROUTES);
+
+      await user.press(await screen.findByRole('button', { name: 'Mon compte' }));
+
+      expect(await screen.findByText('Mon compte')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/account');
+    });
+
+    it('is not shown to a visitor', async () => {
+      await renderRoutes(HOME_ROUTES);
+      await screen.findByRole('button', { name: 'Se connecter' });
+
+      expect(screen.queryByRole('button', { name: 'Mon compte' })).not.toBeOnTheScreen();
     });
   });
 

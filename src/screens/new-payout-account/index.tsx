@@ -61,7 +61,6 @@ export function NewPayoutAccountScreen() {
 
   return (
     <Screen
-      back={false}
       keyboardAware
       footer={
         <>
