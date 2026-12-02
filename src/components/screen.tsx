@@ -59,10 +59,7 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView
-      edges={['top', 'bottom']}
-      style={[styles.container, grey ? styles.grey : null]}
-    >
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.container, grey ? styles.grey : null]}>
       <KeyboardAvoidingView
         enabled={keyboardAware}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

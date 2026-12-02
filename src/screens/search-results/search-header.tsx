@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, fontSize, lineHeight, radii, sizes } from '@/theme';
+import { BackButton } from '@/components/back-button';
 import { Text } from '@/components/text';
+import { colors, radii, sizes, spacing } from '@/theme';
 
 export type SearchHeaderProps = {
   placeLabel: string;
@@ -11,6 +13,10 @@ export type SearchHeaderProps = {
   onChangeDays: () => void;
 };
 
+const PIN = { ios: 'mappin.and.ellipse', android: 'location_on' } as SymbolViewProps['name'];
+const CALENDAR = { ios: 'calendar', android: 'calendar_month' } as SymbolViewProps['name'];
+
+/** Back + place pill on one line, then the days pill with « Changer », as in the prototype. */
 export function SearchHeader({
   placeLabel,
   daysLabel,
@@ -19,42 +25,51 @@ export function SearchHeader({
 }: SearchHeaderProps) {
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${placeLabel}, changer de lieu`}
-        onPress={onChangePlace}
-        style={styles.place}
-      >
-        <Text style={styles.placeLabel}>{placeLabel}</Text>
-      </Pressable>
+      <View style={styles.top}>
+        <BackButton />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${placeLabel}, changer de lieu`}
+          onPress={onChangePlace}
+          style={[styles.pill, styles.place]}
+        >
+          <SymbolView name={PIN} size={18} weight="medium" tintColor={colors.primaryStrong} />
+          <Text style={styles.label} numberOfLines={1}>
+            {placeLabel}
+          </Text>
+        </Pressable>
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${daysLabel} · Changer`}
         onPress={onChangeDays}
-        style={styles.days}
+        style={styles.pill}
       >
-        <Text style={styles.daysLabel}>
+        <SymbolView name={CALENDAR} size={18} weight="medium" tintColor={colors.text} />
+        <Text style={[styles.label, styles.days]} numberOfLines={1}>
           {daysLabel}
-          <Text style={styles.change}> · Changer</Text>
         </Text>
+        <Text style={styles.change}>Changer</Text>
       </Pressable>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  place: {
-    minHeight: sizes.touchTarget,
-    justifyContent: 'center',
-    borderRadius: radii.md,
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  pill: {
+    height: sizes.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: 14,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  placeLabel: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  days: { minHeight: sizes.touchTarget, justifyContent: 'center' },
-  daysLabel: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textMuted },
-  change: { color: colors.link, fontWeight: '600' },
+  place: { flex: 1, paddingHorizontal: spacing.md, gap: 6 },
+  label: { flexShrink: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+  days: { flex: 1 },
+  change: { fontSize: 14, fontWeight: '600', color: colors.link },
 });

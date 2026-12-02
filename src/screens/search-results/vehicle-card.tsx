@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   total: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '700',
     color: colors.text,
   },
