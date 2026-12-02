@@ -23,7 +23,12 @@ type Round = {
 
 const go = (href: Href) => () => router.push(href);
 
-function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRoundsProps): Round[] {
+export function rounds({
+  isSignedIn,
+  rentalsCount,
+  showRent,
+  hasVehicles,
+}: ActionRoundsProps): Round[] {
   const rent: Round = {
     label: 'Louer',
     icon: 'search' as IconName,
@@ -52,53 +57,44 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
       help,
     ];
   }
+  const cars: Round = { label: 'Mes voitures', icon: 'car' as IconName, onPress: go('/vehicles') };
+  const rentals: Round = {
+    label: 'Locations',
+    icon: 'list' as IconName,
+    count: rentalsCount,
+    onPress: go('/rentals'),
+  };
+  // Prototype: an owner sees « Mes voitures » first, then « Mes gains »; a renter « Locations » first.
+  if (!hasVehicles) return [...list, rentals, cars, quiz, help];
   return [
     ...list,
-    {
-      label: 'Mes voitures',
-      icon: 'car' as IconName,
-      onPress: go('/vehicles'),
-    },
-    {
-      label: 'Locations',
-      icon: 'list' as IconName,
-      count: rentalsCount,
-      onPress: go('/rentals'),
-    },
-    ...(hasVehicles
-      ? [
-          {
-            label: 'Mes gains',
-            icon: 'wallet' as IconName,
-            onPress: go('/earnings'),
-          },
-        ]
-      : []),
+    cars,
+    rentals,
+    { label: 'Mes gains', icon: 'wallet' as IconName, onPress: go('/earnings') },
     quiz,
     help,
   ];
 }
 
-/** Up to 5 rounds on one line; more go on two even lines (3 + 3), never one alone. */
-function lines(list: Round[]): Round[][] {
-  if (list.length <= 5) return [list];
-  const half = Math.ceil(list.length / 2);
-  return [list.slice(0, half), list.slice(half)];
+/** Prototype « .acts »: 4 rounds per line, each a quarter wide (6 rounds → 4 + 2). */
+const PER_LINE = 4;
+
+export function lines<T>(list: T[]): T[][] {
+  const all: T[][] = [];
+  for (let i = 0; i < list.length; i += PER_LINE) all.push(list.slice(i, i + PER_LINE));
+  return all;
 }
 
 export function ActionRounds(props: ActionRoundsProps) {
   const all = lines(rounds(props));
-  const perLine = all[0]?.length ?? 0;
+  // Fewer than 4 rounds: one centred line. Otherwise a short last line starts on the left.
+  const centred = all.length === 1 && (all[0]?.length ?? 0) < PER_LINE;
   return (
     <View style={styles.card}>
       {all.map((line, index) => (
-        <View key={index} style={styles.row}>
+        <View key={index} style={[styles.row, centred && styles.centred]}>
           {line.map((round) => (
             <RoundButton key={round.label} round={round} />
-          ))}
-          {/* Empty places keep the rounds of a shorter line under those above. */}
-          {Array.from({ length: perLine - line.length }, (_, i) => (
-            <View key={`empty-${i}`} style={styles.round} />
           ))}
         </View>
       ))}
@@ -141,7 +137,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   row: { flexDirection: 'row' },
-  round: { flex: 1, alignItems: 'center', gap: 6 },
+  centred: { justifyContent: 'center' },
+  round: { width: '25%', alignItems: 'center', gap: 6 },
   circle: {
     width: sizes.round,
     height: sizes.round,

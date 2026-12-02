@@ -16,6 +16,7 @@ import { makeSearch } from '@/test/factories/vehicle';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
 import { Text } from '@/components/text';
+import { lines, rounds } from '@/screens/home/action-rounds';
 
 type Permission = 'granted' | 'denied' | 'undetermined';
 
@@ -600,5 +601,39 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(await screen.findByText("Vos locations s'afficheront ici.")).toBeOnTheScreen();
       expect(screen.queryByRole('header', { name: 'À faire' })).not.toBeOnTheScreen();
     });
+  });
+});
+
+describe('the rounds of the home screen, 4 per line as in the prototype', () => {
+  it('puts 6 rounds on 4 + 2', () => {
+    expect(lines([1, 2, 3, 4, 5, 6]).map((line) => line.length)).toEqual([4, 2]);
+  });
+
+  it('shows a renter « Locations » before « Mes voitures », an owner the other way round', () => {
+    const labels = (hasVehicles: boolean) =>
+      rounds({ isSignedIn: true, rentalsCount: 0, showRent: true, hasVehicles }).map(
+        (round) => round.label,
+      );
+
+    expect(labels(false)).toEqual([
+      'Louer',
+      'Locations',
+      'Mes voitures',
+      'Code de la route',
+      'Aide',
+    ]);
+    expect(labels(true)).toEqual([
+      'Louer',
+      'Mes voitures',
+      'Locations',
+      'Mes gains',
+      'Code de la route',
+      'Aide',
+    ]);
+  });
+
+  it('keeps 4 rounds or fewer on one line', () => {
+    expect(lines([1, 2, 3, 4]).map((line) => line.length)).toEqual([4]);
+    expect(lines([1, 2, 3]).map((line) => line.length)).toEqual([3]);
   });
 });
