@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import {
   applyShortcut,
   toggleDay,
+  toggleWeekday,
   type AvailabilityShortcut,
   type ClosedDays,
 } from '@/features/vehicles/availability-shortcuts';
@@ -24,6 +25,17 @@ const SHORTCUTS: readonly { value: AvailabilityShortcut; label: string }[] = [
   { value: 'alwaysFree', label: 'Toujours libre' },
   { value: 'weekendsOnly', label: 'Le week-end seulement' },
   { value: 'notThisWeekend', label: 'Pas ce week-end' },
+];
+
+/** Monday first, as in the calendar; the value is the API weekday (0 is Sunday). */
+const WEEKDAYS: readonly { value: number; label: string }[] = [
+  { value: 1, label: 'Lundi' },
+  { value: 2, label: 'Mardi' },
+  { value: 3, label: 'Mercredi' },
+  { value: 4, label: 'Jeudi' },
+  { value: 5, label: 'Vendredi' },
+  { value: 6, label: 'Samedi' },
+  { value: 0, label: 'Dimanche' },
 ];
 
 function closedDaysOf(vehicle: VehicleDetailResponseDto): ClosedDays {
@@ -57,6 +69,20 @@ function Availability({ vehicle }: { vehicle: VehicleDetailResponseDto }) {
             onPress={() => send(applyShortcut(shortcut.value, current, new Date()))}
           />
         ))}
+      </View>
+      <View style={styles.weekdays}>
+        <Text style={styles.label}>Fermée chaque semaine le :</Text>
+        <View style={styles.shortcuts}>
+          {WEEKDAYS.map((weekday) => (
+            <Chip
+              key={weekday.value}
+              label={weekday.label}
+              selected={current.closedWeekdays.includes(weekday.value)}
+              disabled={update.isPending}
+              onPress={() => send(toggleWeekday(weekday.value, current))}
+            />
+          ))}
+        </View>
       </View>
       {update.isError ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -99,6 +125,13 @@ const styles = StyleSheet.create({
   },
   body: { gap: spacing.lg },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  weekdays: { gap: spacing.sm },
+  label: {
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    fontWeight: '600',
+    color: colors.text,
+  },
   error: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.danger },
   detail: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textMuted },
 });

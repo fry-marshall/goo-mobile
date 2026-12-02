@@ -43,3 +43,11 @@ export function toggleDay(day: string, current: ClosedDays): ClosedDays {
     : [...current.closedDays, day];
   return { closedWeekdays: current.closedWeekdays, closedDays };
 }
+
+/** Closes or opens one day of the week for good (0 is Sunday, as in the API). */
+export function toggleWeekday(weekday: number, current: ClosedDays): ClosedDays {
+  const closedWeekdays = current.closedWeekdays.includes(weekday)
+    ? current.closedWeekdays.filter((closed) => closed !== weekday)
+    : [...current.closedWeekdays, weekday].sort();
+  return { closedWeekdays, closedDays: current.closedDays };
+}

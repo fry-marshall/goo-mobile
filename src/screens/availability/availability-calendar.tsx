@@ -99,6 +99,12 @@ export function AvailabilityCalendar({
     ...Array.from({ length: leadingBlanks(year, month) }, () => null),
     ...Array.from({ length: monthDays(year, month) }, (_, index) => index + 1),
   ];
+  // One row per week: seven cells that share the width, so a narrow screen never wraps Sunday.
+  const weeks: (number | null)[][] = [];
+  for (let start = 0; start < cells.length; start += 7) {
+    const week = cells.slice(start, start + 7);
+    weeks.push([...week, ...Array.from({ length: 7 - week.length }, () => null)]);
+  }
 
   return (
     <View style={styles.container}>
@@ -130,22 +136,28 @@ export function AvailabilityCalendar({
         </Pressable>
       </View>
       <View style={styles.grid}>
-        {WEEKDAY_INITIALS.map((initial, index) => (
-          <View key={index} style={styles.cell}>
-            <Text style={styles.weekday}>{initial}</Text>
-          </View>
-        ))}
-        {cells.map((day, index) => (
-          <View key={index} style={styles.cell}>
-            {day === null ? null : (
-              <Day
-                day={day}
-                label={monthName}
-                state={stateOf(day)}
-                disabled={disabled}
-                onPress={() => onToggleDay(isoDay(year, month, day))}
-              />
-            )}
+        <View style={styles.week}>
+          {WEEKDAY_INITIALS.map((initial, index) => (
+            <View key={index} style={styles.cell}>
+              <Text style={styles.weekday}>{initial}</Text>
+            </View>
+          ))}
+        </View>
+        {weeks.map((week, weekIndex) => (
+          <View key={weekIndex} style={styles.week}>
+            {week.map((day, index) => (
+              <View key={index} style={styles.cell}>
+                {day === null ? null : (
+                  <Day
+                    day={day}
+                    label={monthName}
+                    state={stateOf(day)}
+                    disabled={disabled}
+                    onPress={() => onToggleDay(isoDay(year, month, day))}
+                  />
+                )}
+              </View>
+            ))}
           </View>
         ))}
       </View>
@@ -183,8 +195,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, aspectRatio: 1, padding: spacing.xxs },
+  grid: { gap: 0 },
+  week: { flexDirection: 'row' },
+  cell: { flex: 1, aspectRatio: 1, padding: spacing.xxs },
   weekday: {
     textAlign: 'center',
     fontSize: fontSize.caption,

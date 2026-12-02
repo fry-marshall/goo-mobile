@@ -255,6 +255,19 @@ describe('7. Manage your cars — OwnerVehicleScreen', () => {
       expect(screen.getByText(/En général moins de 24 h/)).toBeOnTheScreen();
     });
 
+    it.each(['in_review', 'photos_missing'] as const)(
+      'hides "Elle peut être louée" while the car is %s',
+      async (state) => {
+        stateOfApi(state);
+        await renderRoutes(ROUTES, { initialUrl: '/vehicles/vehicle-new' });
+
+        expect(await screen.findByRole('header')).toBeOnTheScreen();
+        expect(
+          screen.queryByRole('switch', { name: /Elle peut être louée/ }),
+        ).not.toBeOnTheScreen();
+      },
+    );
+
     it('says "Photos à ajouter" for a car without its 4 photos', async () => {
       stateOfApi('photos_missing');
       await renderRoutes(ROUTES, { initialUrl: '/vehicles/vehicle-new' });

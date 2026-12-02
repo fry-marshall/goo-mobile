@@ -125,6 +125,29 @@ describe('7. Manage your cars — AvailabilityScreen', () => {
       expect(await day(6, 'pas libre')).toBeOnTheScreen();
     });
 
+    it('closes every Sunday for good with « Dimanche »', async () => {
+      const bodies = daysOfApi();
+      const { user } = await openAvailability();
+
+      await user.press(await screen.findByRole('button', { name: 'Dimanche' }));
+
+      await waitFor(() => expect(bodies).toHaveLength(1));
+      expect(bodies[0]?.closed_weekdays).toEqual([0]);
+      expect(await day(6, 'pas libre')).toBeOnTheScreen();
+      expect(await day(13, 'pas libre')).toBeOnTheScreen();
+      expect(await day(7, 'libre')).toBeOnTheScreen();
+    });
+
+    it('opens Sundays again when « Dimanche » is pressed a second time', async () => {
+      const bodies = daysOfApi({ closedWeekdays: [0] });
+      const { user } = await openAvailability();
+
+      await user.press(await screen.findByRole('button', { name: 'Dimanche' }));
+
+      await waitFor(() => expect(bodies).toHaveLength(1));
+      expect(bodies[0]?.closed_weekdays).toEqual([]);
+    });
+
     it('"Toujours libre" opens every day', async () => {
       const bodies = daysOfApi({ closedWeekdays: [1, 2], closedDays: ['2026-12-12'] });
       const { user } = await openAvailability();

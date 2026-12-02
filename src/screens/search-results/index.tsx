@@ -20,6 +20,12 @@ import { VehicleCard } from './vehicle-card';
 // The search radius of the API (spec section 2).
 const SEARCH_RADIUS_KM = 50;
 
+/** « près d'Abidjan », « près de Cocody », « près de vous ». */
+function near(area: string | null | undefined): string {
+  if (!area) return 'près de vous';
+  return /^[aeiouyâàéèêîïôûAEIOUYÂÀÉÈÊÎÏÔÛ]/.test(area) ? `près d'${area}` : `près de ${area}`;
+}
+
 export function SearchResultsScreen() {
   const startDate = useSearchStore((state) => state.startDate);
   const days = useSearchStore((state) => state.days);
@@ -72,7 +78,7 @@ export function SearchResultsScreen() {
             ) : (
               <View style={styles.empty}>
                 <Text accessibilityRole="header" style={styles.emptyTitle}>
-                  {`Pas de voiture près de ${search.data?.area || place?.area || 'vous'}`}
+                  {`Pas de voiture ${near(search.data?.area || place?.area)}`}
                 </Text>
                 <Text style={styles.emptyText}>
                   {`Aucune voiture à moins de ${SEARCH_RADIUS_KM} km pour l'instant`}
