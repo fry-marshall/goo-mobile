@@ -14,7 +14,7 @@ import { Screen } from '@/components/screen';
 import { useMe } from '@/features/account/use-me';
 import { useSessionStore } from '@/features/session/session-store';
 import { useSignOut } from '@/features/session/use-sign-out';
-import { openGooWhatsApp } from '@/lib/links';
+import { openGooWhatsApp, openTerms } from '@/lib/links';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 import { IdentityReminder } from './identity-reminder';
@@ -81,7 +81,7 @@ function Account({ user }: { user: UserMeResponseDto }) {
           value={DOCUMENT_STATE_LABELS[document.status]}
           onPress={go('/account/identity')}
         />
-        <ListRow title="Vos données et confidentialité" onPress={go('/privacy')} />
+        <ListRow title="Vos données et confidentialité" onPress={openTerms} />
       </View>
 
       <BottomActions>

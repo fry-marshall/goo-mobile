@@ -1,3 +1,4 @@
+import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
 // GoO's WhatsApp number, E.164 without "+" (public, set per EAS environment).
@@ -31,4 +32,11 @@ export function openWhatsApp(e164: string): Promise<void> {
 
 export function callPhone(e164: string): Promise<void> {
   return Linking.openURL(`tel:${e164}`);
+}
+
+/** GoO's rules and privacy, on the public site (Shallmar, 2/12): no page inside the app. */
+export const TERMS_URL = 'https://goo.rentals/terms-and-conditions';
+
+export function openTerms(): void {
+  void WebBrowser.openBrowserAsync(TERMS_URL);
 }

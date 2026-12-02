@@ -91,9 +91,7 @@ export function SmsCodeScreen() {
             <Text accessibilityRole="alert" style={styles.error}>
               {getErrorMessage(error, AUTH_ERROR_MESSAGES)}
             </Text>
-          ) : (
-            <Text style={styles.hint}>Il se remplit tout seul quand le SMS arrive.</Text>
-          )}
+          ) : null}
           <Button
             label="Renvoyer le code"
             variant="link"
@@ -129,7 +127,6 @@ const styles = StyleSheet.create({
   code: { alignSelf: 'center' },
   // The field lies over the boxes: the keyboard and the SMS autofill type into it.
   input: { ...StyleSheet.absoluteFill, color: 'transparent', opacity: 0.02 },
-  hint: { fontSize: fontSize.small, color: colors.textMuted },
   error: { fontSize: fontSize.body, color: colors.danger, fontWeight: '600' },
   footer: { padding: spacing.xl },
 });

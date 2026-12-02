@@ -343,7 +343,6 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/app/(private)/account/payout-accounts/index.tsx`        | route   |
 | `src/app/(private)/account/payout-accounts/new.tsx`          | route   |
 | `src/app/(private)/account/pin.tsx`                          | route   |
-| `src/app/(public)/privacy.tsx`                               | route   |
 | `src/features/account/display-name.ts`                       | feature |
 | `src/features/account/messages.ts`                           | feature |
 | `src/features/account/use-change-pin.ts`                     | feature |
@@ -361,8 +360,6 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/new-payout-account/new-payout-account.test.tsx` | test    |
 | `src/screens/payout-accounts/index.tsx`                      | screen  |
 | `src/screens/payout-accounts/payout-accounts.test.tsx`       | test    |
-| `src/screens/privacy/index.tsx`                              | screen  |
-| `src/screens/privacy/privacy.test.tsx`                       | test    |
 
 ## 11. Highway code
 

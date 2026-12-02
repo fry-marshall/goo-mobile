@@ -154,14 +154,14 @@ describe('2. Find a car — CarScreen', () => {
       expect(page?.url.searchParams.get('days')).toBe('2');
     });
 
-    it('starts with the price without a driver, in the city, and "Rien à payer maintenant"', async () => {
+    it('starts with the price without a driver, in the city, without "Rien à payer maintenant" (Shallmar, 2/12)', async () => {
       offersOfApi([SELF_CITY, SELF_OUTSIDE, DRIVER_CITY]);
       await openCar();
 
       expect(
         screen.getByRole('button', { name: `Demander pour ${formatAmount(50000)}` }),
       ).toBeOnTheScreen();
-      expect(screen.getByText(/Rien à payer maintenant/)).toBeOnTheScreen();
+      expect(screen.queryByText(/Rien à payer maintenant/)).not.toBeOnTheScreen();
     });
 
     it('follows "Avec chauffeur" with the total of that offer', async () => {

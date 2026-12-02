@@ -269,6 +269,18 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
     });
   });
 
+  describe('colours « À payer » as the prototype (Shallmar, 2/12)', () => {
+    it('shows « À payer » in red on pale red', async () => {
+      rentalsOfApi([makeRenterRental({ id: 'rental-1', status: 'approved' })]);
+      await openRental();
+
+      expect(await screen.findByText('À payer')).toHaveStyle({
+        color: '#B3261E',
+        backgroundColor: '#FCE8E6',
+      });
+    });
+  });
+
   describe('has no "Annuler ma demande" button after payment', () => {
     it('has no "Annuler ma demande" once paid', async () => {
       rentalsOfApi([makePaidRenterRental()]);
