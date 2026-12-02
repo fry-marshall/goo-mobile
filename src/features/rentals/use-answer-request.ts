@@ -1,5 +1,5 @@
+import { ofName } from '@/lib/of-name';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
 
 import {
   getRentalsFindUserRentalsQueryKey,
@@ -13,27 +13,26 @@ import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
 export type RequestAnswer = 'approved' | 'rejected';
 
 export type AnswerRequest = {
-  answer: (rental: RentalAsOwnerItemDto, status: RequestAnswer) => void;
-  /** Sent or answered: the row leaves the list; it comes back if the API refuses the answer. */
-  isAnswered: (id: string) => boolean;
+  /** Sends the answer once confirmed; `onDone` closes the confirmation when the API agrees. */
+  answer: (rental: RentalAsOwnerItemDto, status: RequestAnswer, onDone?: () => void) => void;
+  /** The answer is on its way: the confirmation button turns. */
+  isPending: boolean;
 };
 
-/** "Oui" sends approved, "✕" sends rejected, without a reason; one answer per request. */
+/** Toast of the answer (Shallmar, 2/12): the owner sees that it went well. */
+export function answerToast(name: string, status: RequestAnswer): string {
+  return status === 'approved'
+    ? `Demande ${ofName(name)} acceptée`
+    : `Demande ${ofName(name)} refusée`;
+}
+
+/** "Oui" sends approved, "✕" sends rejected, without a reason, after a confirmation. */
 export function useAnswerRequest(): AnswerRequest {
   const queryClient = useQueryClient();
-  const sent = useRef(new Map<string, string>());
-  const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set());
-
-  function forget(id: string) {
-    sent.current.delete(id);
-    setAnswered(new Set(sent.current.keys()));
-  }
 
   const mutation = useRentalsUpdateStatus({
     mutation: {
-      onSuccess: (_data, { id, data }) => {
-        const name = sent.current.get(id);
-        if (data.status === 'approved' && name) showToast(`${name} accepté`);
+      onSuccess: (_data, { id }) => {
         // Confirmed by the API: the request leaves the cached list before the refetch answers.
         queryClient.setQueryData<UserRentalsResponseDto>(
           getRentalsFindUserRentalsQueryKey(),
@@ -44,22 +43,25 @@ export function useAnswerRequest(): AnswerRequest {
             },
         );
       },
-      onError: (error, { id }) => {
-        forget(id);
-        showToast(getErrorMessage(error, RENTAL_ERROR_MESSAGES));
-      },
+      onError: (error) => showToast(getErrorMessage(error, RENTAL_ERROR_MESSAGES)),
       onSettled: () =>
         queryClient.invalidateQueries({ queryKey: getRentalsFindUserRentalsQueryKey() }),
     },
   });
 
   return {
-    answer: (rental, status) => {
-      if (sent.current.has(rental.id)) return;
-      sent.current.set(rental.id, rental.renter.display_name);
-      setAnswered(new Set(sent.current.keys()));
-      mutation.mutate({ id: rental.id, data: { status } });
+    answer: (rental, status, onDone) => {
+      if (mutation.isPending) return;
+      mutation.mutate(
+        { id: rental.id, data: { status } },
+        {
+          onSuccess: () => {
+            showToast(answerToast(rental.renter.display_name, status));
+            onDone?.();
+          },
+        },
+      );
     },
-    isAnswered: (id) => answered.has(id),
+    isPending: mutation.isPending,
   };
 }

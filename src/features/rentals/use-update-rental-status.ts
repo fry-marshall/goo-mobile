@@ -16,7 +16,7 @@ export function useUpdateRentalStatus() {
   return useRentalsUpdateStatus();
 }
 
-export type ReturnCar = { returnCar: () => void; isPending: boolean };
+export type ReturnCar = { returnCar: (onDone?: () => void) => void; isPending: boolean };
 
 /** "J'ai rendu la voiture": completes the rental (Q9), then opens the rating sheet. */
 export function useReturnCar(rentalId: string): ReturnCar {
@@ -24,6 +24,7 @@ export function useReturnCar(rentalId: string): ReturnCar {
   const mutation = useRentalsUpdateStatus({
     mutation: {
       onSuccess: async () => {
+        showToast('Location terminée');
         await queryClient.invalidateQueries({ queryKey: getRentalsFindUserRentalsQueryKey() });
         router.push(`/rentals/${rentalId}/rate` as Href);
       },
@@ -32,15 +33,15 @@ export function useReturnCar(rentalId: string): ReturnCar {
   });
 
   return {
-    returnCar: () => {
+    returnCar: (onDone) => {
       if (mutation.isPending) return;
-      mutation.mutate({ id: rentalId, data: { status: 'completed' } });
+      mutation.mutate({ id: rentalId, data: { status: 'completed' } }, { onSuccess: onDone });
     },
     isPending: mutation.isPending,
   };
 }
 
-export type ConfirmReturn = { confirmReturn: () => void; isPending: boolean };
+export type ConfirmReturn = { confirmReturn: (onDone?: () => void) => void; isPending: boolean };
 
 /** "La voiture est rendue" (owner): completes the rental (Q9), without asking about the car. */
 export function useConfirmReturn(rentalId: string): ConfirmReturn {
@@ -49,7 +50,8 @@ export function useConfirmReturn(rentalId: string): ConfirmReturn {
   const mutation = useRentalsUpdateStatus({
     mutation: {
       // Confirmed by the API: the rental shows completed before the refetch answers.
-      onSuccess: ({ status }) =>
+      // The screen itself then says "Location terminée": no toast on top.
+      onSuccess: ({ status }) => {
         queryClient.setQueryData<UserRentalsResponseDto>(
           getRentalsFindUserRentalsQueryKey(),
           (rentals) =>
@@ -59,7 +61,8 @@ export function useConfirmReturn(rentalId: string): ConfirmReturn {
                 rental.id === rentalId ? { ...rental, status } : rental,
               ),
             },
-        ),
+        );
+      },
       onError: (error) => showToast(getErrorMessage(error, RENTAL_ERROR_MESSAGES)),
       onSettled: () => {
         sending.current = false;
@@ -69,10 +72,10 @@ export function useConfirmReturn(rentalId: string): ConfirmReturn {
   });
 
   return {
-    confirmReturn: () => {
+    confirmReturn: (onDone) => {
       if (sending.current) return;
       sending.current = true;
-      mutation.mutate({ id: rentalId, data: { status: 'completed' } });
+      mutation.mutate({ id: rentalId, data: { status: 'completed' } }, { onSuccess: onDone });
     },
     isPending: mutation.isPending,
   };

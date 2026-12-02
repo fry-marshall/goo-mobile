@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import type { AnyRental, HomeBannerContent } from '@/features/home/home-banner';
 import { HomePanel } from '@/screens/home/home-panel';
-import { useReturnCar } from '@/features/rentals/use-update-rental-status';
+import { ReturnCarButton } from '@/screens/rental-detail/return-car-button';
 import { formatAmount, formatDateTime, formatShortDate } from '@/lib/format';
 import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
@@ -35,7 +35,7 @@ type BannerView = {
   note?: string;
   action?: { label: string; href: Href };
   /** "J'ai rendu la voiture" completes the rental before the rating (MOB-7). */
-  returnCarId?: string;
+  returnCar?: { rentalId: string; carName: string; ownerName: string };
 };
 
 function carName(vehicle: { brand: string; model: string }): string {
@@ -105,7 +105,11 @@ function describe(banner: RentalBanner): BannerView {
         kicker: 'Bonne route · à rendre',
         mid: formatDateTime(rental.end_date),
         lines: [`${carName(rental.vehicle)} · chez ${rental.owner.display_name}`],
-        returnCarId: rental.id,
+        returnCar: {
+          rentalId: rental.id,
+          carName: carName(rental.vehicle),
+          ownerName: rental.owner.display_name,
+        },
       };
     }
     case 'requestSent':
@@ -118,13 +122,6 @@ function describe(banner: RentalBanner): BannerView {
         note: 'En attente de réponse du propriétaire',
       };
   }
-}
-
-function ReturnCarButton({ rentalId }: { rentalId: string }) {
-  const { returnCar, isPending } = useReturnCar(rentalId);
-  return (
-    <Button label="J'ai rendu la voiture" needsNetwork loading={isPending} onPress={returnCar} />
-  );
 }
 
 /**
@@ -166,7 +163,7 @@ export function HomeBanner({
           onPress={() => router.push(action.href)}
         />
       ) : null}
-      {view.returnCarId ? <ReturnCarButton rentalId={view.returnCarId} /> : null}
+      {view.returnCar ? <ReturnCarButton {...view.returnCar} /> : null}
       {otherRentalsCount > 0 ? (
         <Pressable
           accessibilityRole="button"

@@ -40,7 +40,8 @@ export function useCancelRental(rentalId: string): CancelRental {
   const mutation = useRentalsUpdateStatus({
     mutation: {
       // Confirmed by the API: the rental leaves the cached lists before the refetch answers.
-      onSuccess: () =>
+      onSuccess: () => {
+        showToast('Demande annulée');
         queryClient.setQueryData<UserRentalsResponseDto>(
           getRentalsFindUserRentalsQueryKey(),
           (rentals) =>
@@ -48,7 +49,8 @@ export function useCancelRental(rentalId: string): CancelRental {
               ...rentals,
               as_renter: rentals.as_renter.filter((rental) => rental.id !== rentalId),
             },
-        ),
+        );
+      },
       onSettled: () =>
         queryClient.invalidateQueries({ queryKey: getRentalsFindUserRentalsQueryKey() }),
       onError: (error) => showToast(getErrorMessage(error, RENTAL_ERROR_MESSAGES)),

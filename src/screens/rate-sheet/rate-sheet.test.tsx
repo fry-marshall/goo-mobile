@@ -19,7 +19,7 @@ function RentalWithReturnButton() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { returnCar, isPending } = useReturnCar(id);
   return (
-    <Pressable accessibilityRole="button" disabled={isPending} onPress={returnCar}>
+    <Pressable accessibilityRole="button" disabled={isPending} onPress={() => returnCar()}>
       <Text>J&apos;ai rendu la voiture</Text>
     </Pressable>
   );

@@ -1,3 +1,4 @@
+import { useToastStore } from '@/components/toast';
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { http } from 'msw';
@@ -201,8 +202,9 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
       await user.press(await screen.findByRole('button', { name: 'Annuler ma demande' }));
 
       expect(
-        await screen.findByText('Annuler votre demande ? Kouassi sera prévenu.'),
+        await screen.findByRole('header', { name: 'Annuler votre demande ?' }),
       ).toBeOnTheScreen();
+      expect(screen.getByText('Kouassi sera prévenu.')).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Oui, annuler' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Non, garder ma demande' })).toBeOnTheScreen();
     });
@@ -213,9 +215,7 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
 
       await user.press(await screen.findByRole('button', { name: 'Annuler ma demande' }));
 
-      expect(
-        await screen.findByText('Annuler votre demande ? Ibrahim sera prévenu.'),
-      ).toBeOnTheScreen();
+      expect(await screen.findByText('Ibrahim sera prévenu.')).toBeOnTheScreen();
     });
 
     it('"Oui, annuler" cancels the rental with the API', async () => {
@@ -228,6 +228,7 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
       await waitFor(() =>
         expect(statusBodies).toEqual([{ id: 'rental-1', body: { status: 'cancelled' } }]),
       );
+      await waitFor(() => expect(useToastStore.getState().message).toBe('Demande annulée'));
     });
 
     it('takes the cancelled rental out of "Mes locations"', async () => {
@@ -260,9 +261,7 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
       await user.press(await screen.findByRole('button', { name: 'Non, garder ma demande' }));
 
       await waitFor(() =>
-        expect(
-          screen.queryByText('Annuler votre demande ? Kouassi sera prévenu.'),
-        ).not.toBeOnTheScreen(),
+        expect(screen.queryByText('Kouassi sera prévenu.')).not.toBeOnTheScreen(),
       );
       expect(requestsTo(requests, 'PUT', '/rentals/rental-1/status')).toEqual([]);
       expect(screen.getByRole('button', { name: 'Annuler ma demande' })).toBeOnTheScreen();
@@ -296,6 +295,36 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
 
       expect(await screen.findByRole('button', { name: 'Voir le reçu' })).toBeOnTheScreen();
       expect(screen.queryByRole('button', { name: 'Annuler ma demande' })).not.toBeOnTheScreen();
+    });
+  });
+
+  describe('asks to confirm "J\'ai rendu la voiture" before ending the rental', () => {
+    it('asks "Vous avez rendu la Toyota Corolla ?"; "Pas encore" sends nothing', async () => {
+      rentalsOfApi([makePaidRenterRental({ status: 'in_progress', validation_code: undefined })]);
+      const { user } = await openRental();
+
+      await user.press(await screen.findByRole('button', { name: "J'ai rendu la voiture" }));
+      expect(
+        await screen.findByRole('header', { name: 'Vous avez rendu la Toyota Corolla ?' }),
+      ).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Pas encore' }));
+
+      expect(requestsTo(requests, 'PUT', '/rentals/rental-1/status')).toEqual([]);
+    });
+
+    it('"Oui, je l\'ai rendue" completes the rental and says "Location terminée"', async () => {
+      const statusBodies = rentalsOfApi([
+        makePaidRenterRental({ status: 'in_progress', validation_code: undefined }),
+      ]);
+      const { user } = await openRental();
+
+      await user.press(await screen.findByRole('button', { name: "J'ai rendu la voiture" }));
+      await user.press(await screen.findByRole('button', { name: "Oui, je l'ai rendue" }));
+
+      await waitFor(() =>
+        expect(statusBodies).toEqual([{ id: 'rental-1', body: { status: 'completed' } }]),
+      );
+      await waitFor(() => expect(useToastStore.getState().message).toBe('Location terminée'));
     });
   });
 });

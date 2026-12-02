@@ -132,45 +132,70 @@ describe('8. Answer requests and hand over the keys — RequestsScreen', () => {
     });
   });
 
-  describe('answers in one touch, without a reason; the row disappears with "Aya accepté"', () => {
-    it('"Oui" accepts the request at once, without asking for a reason', async () => {
+  describe('asks to confirm, then answers without a reason; the row leaves with a toast', () => {
+    async function confirm(user: ReturnType<typeof userEvent.setup>, label: string) {
+      await user.press(await screen.findByRole('button', { name: label }));
+    }
+
+    it(`"Oui" asks "Accepter la demande d'Aya ?" before sending anything`, async () => {
       const bodies = ownerRentalsOfApi([KOFFI, AYA]);
       const user = await openRequests();
 
       await user.press(screen.getAllByRole('button', { name: 'Oui' })[0]!);
 
-      await waitFor(() => expect(bodies).toHaveLength(1));
-      expect(bodies).toEqual([{ id: 'rental-aya', body: { status: 'approved' } }]);
-      expect(screen.queryByRole('textbox')).not.toBeOnTheScreen();
+      expect(
+        await screen.findByRole('header', { name: "Accepter la demande d'Aya ?" }),
+      ).toBeOnTheScreen();
+      expect(bodies).toEqual([]);
     });
 
-    it('removes the accepted row and says "Aya accepté"', async () => {
-      ownerRentalsOfApi([KOFFI, AYA]);
+    it(`"Oui, accepter" accepts without a reason, removes the row and says "Demande d'Aya acceptée"`, async () => {
+      const bodies = ownerRentalsOfApi([KOFFI, AYA]);
       const user = await openRequests();
 
       await user.press(screen.getAllByRole('button', { name: 'Oui' })[0]!);
+      await confirm(user, 'Oui, accepter');
 
-      expect(await screen.findByText('Koffi')).toBeOnTheScreen();
-      expect(screen.queryByText('Aya')).not.toBeOnTheScreen();
-      expect(useToastStore.getState().message).toBe('Aya accepté');
+      await waitFor(() => expect(screen.queryByText('Aya')).not.toBeOnTheScreen());
+      expect(screen.getByText('Koffi')).toBeOnTheScreen();
+      expect(bodies).toEqual([{ id: 'rental-aya', body: { status: 'approved' } }]);
+      expect(screen.queryByRole('textbox')).not.toBeOnTheScreen();
+      expect(useToastStore.getState().message).toBe("Demande d'Aya acceptée");
     });
 
-    it('"✕" refuses the request at once, without a reason, and removes the row', async () => {
+    it('"Annuler" closes the confirmation and keeps the request', async () => {
+      const bodies = ownerRentalsOfApi([KOFFI, AYA]);
+      const user = await openRequests();
+
+      await user.press(screen.getAllByRole('button', { name: 'Oui' })[0]!);
+      await confirm(user, 'Annuler');
+
+      expect(screen.getByText('Aya')).toBeOnTheScreen();
+      expect(bodies).toEqual([]);
+    });
+
+    it('"✕" asks to confirm, then refuses and says "Demande de Koffi refusée"', async () => {
       const bodies = ownerRentalsOfApi([KOFFI, AYA]);
       const user = await openRequests();
 
       await user.press(screen.getAllByText('✕')[1]!);
+      expect(
+        await screen.findByRole('header', { name: 'Refuser la demande de Koffi ?' }),
+      ).toBeOnTheScreen();
+      await confirm(user, 'Oui, refuser');
 
-      expect(await screen.findByText('Aya')).toBeOnTheScreen();
-      expect(screen.queryByText('Koffi')).not.toBeOnTheScreen();
+      await waitFor(() => expect(screen.queryByText('Koffi')).not.toBeOnTheScreen());
+      expect(screen.getByText('Aya')).toBeOnTheScreen();
       expect(bodies).toEqual([{ id: 'rental-koffi', body: { status: 'rejected' } }]);
+      expect(useToastStore.getState().message).toBe('Demande de Koffi refusée');
     });
 
-    it('sends one answer only when "Oui" is touched twice', async () => {
+    it('sends one answer only when "Oui, accepter" is touched twice', async () => {
       ownerRentalsOfApi([KOFFI]);
       const user = await openRequests();
 
-      const yes = screen.getByRole('button', { name: 'Oui' });
+      await user.press(screen.getByRole('button', { name: 'Oui' }));
+      const yes = await screen.findByRole('button', { name: 'Oui, accepter' });
       await user.press(yes);
       await user.press(yes);
 
@@ -185,6 +210,7 @@ describe('8. Answer requests and hand over the keys — RequestsScreen', () => {
     await renderRoutes(ROUTES, { initialUrl: '/requests' });
 
     await user.press(await screen.findByRole('button', { name: 'Oui' }));
+    await user.press(await screen.findByRole('button', { name: 'Oui, accepter' }));
 
     expect(await screen.findByText('Tout est répondu')).toBeOnTheScreen();
   });
@@ -201,6 +227,7 @@ describe('8. Answer requests and hand over the keys — RequestsScreen', () => {
     const user = await openRequests();
 
     await user.press(screen.getByRole('button', { name: 'Oui' }));
+    await user.press(await screen.findByRole('button', { name: 'Oui, accepter' }));
 
     expect(await screen.findByText('Tout est répondu')).toBeOnTheScreen();
     expect(requestsTo(requests, 'PUT', '/rentals/rental-koffi/status')).toHaveLength(1);
