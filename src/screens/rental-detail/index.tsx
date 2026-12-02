@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RentalAsRenterItemDto } from '@/api/generated/model';
 import { BottomActions } from '@/components/bottom-actions';
@@ -18,10 +18,19 @@ import { useReturnCar } from '@/features/rentals/use-update-rental-status';
 import { formatDateTime } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type RentalDetailScreenProps = { id: string };
 
 const PAID_STATUSES: readonly string[] = ['paid', 'in_progress', 'completed'];
+
+/** The colored label next to the car name, as in the prototype. */
+const PILL_COLORS: Record<string, { color: string; backgroundColor: string }> = {
+  toPay: { color: colors.danger, backgroundColor: colors.dangerSoft },
+  pending: { color: colors.link, backgroundColor: colors.primarySoft },
+  upcoming: { color: colors.success, backgroundColor: colors.successSoft },
+};
+const PILL_DEFAULT = { color: colors.textMuted, backgroundColor: colors.neutralSoft };
 
 function Line({ label, value }: { label: string; value: string }) {
   return (
@@ -86,10 +95,12 @@ function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
         contentFit="cover"
         accessible={false}
       />
-      <Text accessibilityRole="header" style={styles.title}>
-        {`${vehicle.brand} ${vehicle.model}`}
-      </Text>
-      <Text style={styles.state}>{rentalStateLabel(rental, pill)}</Text>
+      <View style={styles.nameRow}>
+        <Text style={styles.title}>{`${vehicle.brand} ${vehicle.model}`}</Text>
+        <Text style={[styles.state, PILL_COLORS[pill] ?? PILL_DEFAULT]}>
+          {rentalStateLabel(rental, pill)}
+        </Text>
+      </View>
       <View style={styles.lines}>
         <Line label="Départ" value={formatDateTime(rental.start_date)} />
         <Line label="Retour" value={formatDateTime(rental.end_date)} />
@@ -104,6 +115,11 @@ function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
           <Line label="Son numéro" value={formatPhone(owner.phone)} />
         ) : null}
       </View>
+      {!isPaid && (pill === 'toPay' || pill === 'pending') ? (
+        <Text style={styles.note}>
+          {`Le numéro de ${owner.display_name} s'affiche ici dès que vous avez payé.`}
+        </Text>
+      ) : null}
       <BottomActions>
         {stepButton()}
         {isPaid && payment ? (
@@ -156,7 +172,7 @@ export function RentalDetailScreen({ id }: RentalDetailScreenProps) {
   const rental = useRenterRental(id);
 
   return (
-    <Screen>
+    <Screen title="Ma location">
       <QueryState
         query={rental}
         skeleton="card"
@@ -183,16 +199,44 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     backgroundColor: colors.neutralSoft,
   },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
+    flex: 1,
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
     fontWeight: '700',
     color: colors.text,
   },
-  state: { fontSize: fontSize.body, fontWeight: '600', color: colors.primaryStrong },
-  lines: { gap: spacing.md },
+  state: {
+    fontSize: fontSize.caption,
+    fontWeight: '700',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  lines: {
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
+  note: {
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.lg },
-  lineLabel: { fontSize: fontSize.body, color: colors.textMuted },
-  lineValue: { flex: 1, textAlign: 'right', fontSize: fontSize.body, color: colors.text },
+  lineLabel: { fontSize: fontSize.small, color: colors.textMuted },
+  lineValue: {
+    flex: 1,
+    textAlign: 'right',
+    fontSize: fontSize.small,
+    fontWeight: '600',
+    color: colors.text,
+  },
   actions: { gap: spacing.sm },
 });

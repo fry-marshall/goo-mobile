@@ -1,9 +1,10 @@
 import * as WebBrowser from 'expo-web-browser';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 // Texts to be validated by Shallmar before publication (law n° 2013-450).
 const POINTS = [
@@ -38,11 +39,7 @@ function open(url: string) {
 
 export function PrivacyScreen() {
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Vos données et votre vie privée
-      </Text>
-      <Text style={styles.lead}>L&apos;essentiel en 4 points.</Text>
+    <Screen title="Vos données et votre vie privée" subtitle="L'essentiel en 4 points.">
       {POINTS.map((point) => (
         <View key={point.title} style={styles.card}>
           <Text style={styles.pointTitle}>{point.title}</Text>
@@ -61,13 +58,6 @@ export function PrivacyScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   card: {
     gap: spacing.xs,
     padding: spacing.lg,

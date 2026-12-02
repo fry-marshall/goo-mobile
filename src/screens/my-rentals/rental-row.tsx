@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto, RentalAsRenterItemDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
 import { Money } from '@/components/money';
 import { formatShortDate } from '@/lib/format';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type RentalRowProps = {
   rental: RentalAsRenterItemDto | RentalAsOwnerItemDto;

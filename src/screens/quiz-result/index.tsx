@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { QUIZ_QUESTIONS } from '@/features/quiz/questions';
 import { quizResultMessage, quizScore, useQuizStore } from '@/features/quiz/quiz-store';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export function QuizResultScreen() {
   const answers = useQuizStore((state) => state.answers);

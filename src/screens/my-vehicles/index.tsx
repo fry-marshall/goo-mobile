@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import type {
   VehicleMyListItemResponseDto,
@@ -14,10 +14,11 @@ import { LISTING_STATE_LABELS } from '@/features/vehicles/labels';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import { useNewVehicleStore } from '@/features/vehicles/new-vehicle-store';
 import { useMyVehicles } from '@/features/vehicles/use-my-vehicles';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 
 import { EarnIntro } from './earn-intro';
 import { VehicleRow } from './vehicle-row';
+import { Text, TextInput } from '@/components/text';
 
 type Filter = 'all' | VehicleMyListItemResponseDtoListingState;
 
@@ -78,10 +79,6 @@ function VehicleList({ vehicles }: { vehicles: VehicleMyListItemResponseDto[] })
 
   const header = (
     <View style={styles.header}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes voitures
-      </Text>
-      <Text style={styles.summary}>{summary(vehicles)}</Text>
       {withFilters ? (
         <>
           <TextInput
@@ -119,6 +116,8 @@ export function MyVehiclesScreen() {
   return (
     <Screen
       scroll={false}
+      title={hasVehicles ? 'Mes voitures' : undefined}
+      subtitle={hasVehicles && vehicles.data ? summary(vehicles.data) : undefined}
       footer={
         hasVehicles ? <Button label="+ Ajouter une voiture" onPress={addVehicle} /> : undefined
       }
@@ -137,15 +136,8 @@ export function MyVehiclesScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.xs, paddingBottom: spacing.lg },
+  list: { gap: spacing.md, paddingBottom: spacing.lg },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  summary: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   search: {
     minHeight: sizes.button,
     borderRadius: radii.md,

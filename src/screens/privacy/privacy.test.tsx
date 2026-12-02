@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import PrivacyRoute from '@/app/(public)/privacy';
 import { renderRoutes } from '@/test/routes';
+import { Text } from '@/components/text';
 
 const ROUTES = { privacy: PrivacyRoute, index: () => <Text>Accueil</Text> };
 

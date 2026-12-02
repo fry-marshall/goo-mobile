@@ -1,7 +1,8 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { formatAmount, formatSignedAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight } from '@/theme';
+import { Text } from '@/components/text';
 
 export type MoneyProps = {
   amount: number;

@@ -1,10 +1,10 @@
 import { act, renderHook, screen, userEvent } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import LocationIntroRoute from '@/app/(public)/location-intro';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { useStartup } from '@/features/startup/use-startup';
 import { renderRoutes } from '@/test/routes';
+import { Text } from '@/components/text';
 
 type Permission = 'granted' | 'denied' | 'undetermined';
 

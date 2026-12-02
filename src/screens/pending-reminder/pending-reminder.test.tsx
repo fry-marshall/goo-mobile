@@ -1,7 +1,6 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Slot } from 'expo-router';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import ReminderRoute from '@/app/(private)/reminder';
 import { getRentalsFindUserRentalsQueryKey } from '@/api/generated/rentals/rentals';
@@ -11,6 +10,7 @@ import { api, ok } from '@/test/envelope';
 import { makeApprovedRenterRental, makeOwnerRental, makeRentals } from '@/test/factories/rental';
 import { renderRoutes, setSignedIn, setSignedOut } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 function ReminderLayout() {
   usePendingReminder();

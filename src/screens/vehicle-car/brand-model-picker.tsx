@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { BRAND_MODELS, BRAND_SHORTCUTS, SHORTCUTS_COUNT } from '@/features/vehicles/brands';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 export type BrandModelPickerProps = {
   brand: string;

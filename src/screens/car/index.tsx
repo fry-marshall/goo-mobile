@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -17,6 +17,7 @@ import { formatAmount, formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 import { defaultChoice, findOffer, OfferChoice } from './offer-choice';
+import { Text } from '@/components/text';
 
 export type CarScreenProps = { id: string };
 
@@ -167,10 +168,10 @@ export function CarScreen({ id }: CarScreenProps) {
                     outsideCity={current.outsideCity}
                     onChange={setChoice}
                   />
+                  <Text style={styles.nothingNow}>Rien à payer maintenant.</Text>
                 </View>
               </ScrollView>
               <View style={styles.footer}>
-                <Text style={styles.nothingNow}>Rien à payer maintenant</Text>
                 {total !== undefined ? (
                   <Button label={`Demander pour ${formatAmount(total)}`} onPress={request} />
                 ) : (
@@ -241,6 +242,13 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
   change: { alignSelf: 'flex-start', minHeight: sizes.touchTarget, justifyContent: 'center' },
   changeText: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
-  footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.md, gap: spacing.sm },
-  nothingNow: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
+  footer: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
+  nothingNow: { fontSize: fontSize.small, color: colors.textMuted },
 });

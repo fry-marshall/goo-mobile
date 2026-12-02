@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type InAppNotification = { title: string; body: string; href: string | null };
 

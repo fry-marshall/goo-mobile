@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -15,6 +15,7 @@ import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
 import { toCreateRentalDto, type RentalRequestDraft } from '@/features/rentals/rental-request';
 import { useRequestRental } from '@/features/rentals/use-request-rental';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type RequestIdentityScreenProps = { request: RentalRequestDraft };
 

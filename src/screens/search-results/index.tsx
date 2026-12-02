@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { daysLabel, departureLabel } from '@/features/search/day-choices';
@@ -16,6 +15,7 @@ import { colors, fontSize, lineHeight, spacing } from '@/theme';
 import { SearchHeader } from './search-header';
 import { SortChips } from './sort-chips';
 import { VehicleCard } from './vehicle-card';
+import { Text } from '@/components/text';
 
 // The search radius of the API (spec section 2).
 const SEARCH_RADIUS_KM = 50;
@@ -47,7 +47,6 @@ export function SearchResultsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <BackButton />
         <SearchHeader
           placeLabel={place?.label ?? 'Autour d’Abidjan'}
           daysLabel={when}
@@ -61,6 +60,7 @@ export function SearchResultsScreen() {
           loading={search.isFetching && (search.data !== undefined || sort !== null)}
           onSortChange={(next) => apply({ sort: next })}
           onOpenFilters={() => router.push('/search/filters')}
+          onNeedPlace={() => router.push('/search/where')}
         />
       </View>
       <View style={styles.body}>
@@ -96,6 +96,18 @@ export function SearchResultsScreen() {
             <FlatList
               data={data.items}
               keyExtractor={(item) => item.id}
+              ListHeaderComponent={
+                <View style={styles.countRow}>
+                  <Text style={styles.count}>
+                    {data.items.length > 1
+                      ? `${data.items.length} voitures`
+                      : `${data.items.length} voiture`}
+                  </Text>
+                  {filtersCount > 0 ? (
+                    <Button label="Tout effacer" variant="link" onPress={clearFilters} />
+                  ) : null}
+                </View>
+              }
               contentContainerStyle={styles.list}
               renderItem={({ item }) => (
                 <VehicleCard vehicle={item} onPress={(id) => router.push(`/cars/${id}`)} />
@@ -111,13 +123,20 @@ export function SearchResultsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: {
-    backgroundColor: colors.surface,
     paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.lg,
-    gap: spacing.xs,
+    paddingTop: spacing.sm,
+    gap: spacing.sm,
   },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 28,
+    marginBottom: -spacing.sm,
+  },
+  count: { fontSize: fontSize.small, fontWeight: '600', color: colors.textMuted },
   body: { flex: 1, paddingHorizontal: spacing.xl },
-  list: { gap: spacing.xxl, paddingVertical: spacing.xl },
+  list: { gap: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.xl },
   empty: { gap: spacing.md, paddingVertical: spacing.xxxl, alignItems: 'stretch' },
   emptyTitle: {
     fontSize: fontSize.title,

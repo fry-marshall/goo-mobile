@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
+import { Text } from '@/components/text';
 import { colors, spacing } from '@/theme';
 
 export type ScreenProps = {
@@ -13,6 +14,12 @@ export type ScreenProps = {
   keyboardAware?: boolean;
   /** The « Retour » button on top, shown when there is a screen to go back to. Off in sheets. */
   back?: boolean;
+  /** Next to the « Retour » button, as in the prototype. */
+  title?: string;
+  /** Grey line under the title. */
+  subtitle?: string;
+  /** The grey background of the prototype's lists (requests). */
+  grey?: boolean;
 };
 
 export function Screen({
@@ -21,10 +28,25 @@ export function Screen({
   scroll = true,
   keyboardAware = false,
   back = true,
+  title,
+  subtitle,
+  grey = false,
 }: ScreenProps) {
   const content = (
     <>
-      {back ? <BackButton /> : null}
+      {title ? (
+        <View style={styles.head}>
+          <View style={styles.titleRow}>
+            {back ? <BackButton /> : null}
+            <Text accessibilityRole="header" style={styles.title}>
+              {title}
+            </Text>
+          </View>
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        </View>
+      ) : back ? (
+        <BackButton />
+      ) : null}
       {children}
     </>
   );
@@ -37,7 +59,7 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.container, grey ? styles.grey : null]}>
       <KeyboardAvoidingView
         enabled={keyboardAware}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -52,9 +74,21 @@ export function Screen({
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  grey: { backgroundColor: colors.neutralSoft },
   fill: { flex: 1 },
   // flexGrow: a page can push its actions to the bottom (BottomActions).
   content: { flexGrow: 1, padding: spacing.xl, gap: spacing.lg },
+  head: { gap: spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  title: {
+    flex: 1,
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: '700',
+    letterSpacing: -0.26,
+    color: colors.text,
+  },
+  subtitle: { fontSize: 15, lineHeight: 20, color: colors.textMuted },
   footer: {
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,

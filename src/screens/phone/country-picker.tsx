@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
 import { COUNTRIES, type CountryCode } from '@/lib/phone';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type CountryPickerProps = { country: CountryCode; onChange: (country: CountryCode) => void };
 

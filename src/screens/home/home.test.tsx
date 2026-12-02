@@ -1,6 +1,6 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Linking, Text } from 'react-native';
+import { Linking } from 'react-native';
 
 import HomeRoute from '@/app/(public)/index';
 import type { UserRentalsResponseDto } from '@/api/generated/model';
@@ -15,6 +15,7 @@ import {
 import { makeSearch } from '@/test/factories/vehicle';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 type Permission = 'granted' | 'denied' | 'undetermined';
 
@@ -436,6 +437,22 @@ describe('1. Opening and visitor home — HomeScreen', () => {
 
       expect(await screen.findByText('Mes locations')).toBeOnTheScreen();
       expect(router.getPathname()).toBe('/rentals');
+    });
+
+    it('names each other rental with its state under the count, as in the prototype', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [
+            makeRenterRental({ id: 'renter-to-pay', status: 'approved' }),
+            makePaidRenterRental({ id: 'renter-paid', vehicle: SWIFT }),
+            makeRenterRental({ id: 'renter-request', status: 'pending', vehicle: PRADO }),
+          ],
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Swift · payée, Prado · en attente')).toBeOnTheScreen();
     });
 
     it('says "+ 1 autre location" for one other rental', async () => {

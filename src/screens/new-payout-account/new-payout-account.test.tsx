@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import NewPayoutAccountRoute from '@/app/(private)/account/payout-accounts/new';
 import { useToastStore } from '@/components/toast';
@@ -10,6 +9,7 @@ import { api, fail, ok } from '@/test/envelope';
 import { makeUser } from '@/test/factories/user';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   'account/payout-accounts/new': NewPayoutAccountRoute,

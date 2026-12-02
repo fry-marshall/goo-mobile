@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { CreatePayoutAccountDtoOperator } from '@/api/generated/model';
 import { getUsersFindPayoutAccountsQueryKey } from '@/api/generated/users/users';
@@ -16,6 +16,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { COUNTRIES, isCompleteNumber, toE164 } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 const OPERATORS = Object.entries(PAYOUT_OPERATOR_LABELS) as [
   CreatePayoutAccountDtoOperator,
@@ -61,6 +62,8 @@ export function NewPayoutAccountScreen() {
 
   return (
     <Screen
+      title="Ajouter un numéro"
+      subtitle="Un numéro mobile money de Côte d'Ivoire, pour recevoir vos gains."
       keyboardAware
       footer={
         <>
@@ -79,12 +82,6 @@ export function NewPayoutAccountScreen() {
         </>
       }
     >
-      <Text accessibilityRole="header" style={styles.title}>
-        Ajouter un numéro
-      </Text>
-      <Text style={styles.lead}>
-        Un numéro mobile money de Côte d&apos;Ivoire, pour recevoir vos gains.
-      </Text>
       <View style={styles.choices}>
         {OPERATORS.map(([value, label]) => (
           <Chip
@@ -110,13 +107,6 @@ export function NewPayoutAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   input: {
     minHeight: sizes.button,

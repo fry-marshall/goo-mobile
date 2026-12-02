@@ -1,7 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, userEvent } from '@testing-library/react-native';
 import { delay, http, HttpResponse } from 'msw';
-import { Text } from 'react-native';
 
 import { ApiError } from '@/api/fetcher';
 import { useUsersGetMe } from '@/api/generated/users/users';
@@ -12,6 +11,7 @@ import { makeUser } from '@/test/factories/user';
 import { usersErrors } from '@/test/handlers/users';
 import { renderWithProviders } from '@/test/render';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 type Cars = string[];
 type Query = QueryStateProps<Cars>['query'];

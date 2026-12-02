@@ -1,6 +1,5 @@
 import { screen, userEvent } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import CarRoute from '@/app/(public)/cars/[id]';
 import WhenRoute from '@/app/(public)/search/when';
@@ -11,6 +10,7 @@ import { api, ok } from '@/test/envelope';
 import { makeVehicleDetail } from '@/test/factories/vehicle';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

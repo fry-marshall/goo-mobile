@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
 import { Stack, useRootNavigationState, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
@@ -20,12 +21,21 @@ import { useRealtime } from '@/features/realtime/use-realtime';
 import { connectSessionToApi } from '@/features/session/session-api';
 import { useSessionStore } from '@/features/session/session-store';
 import { useStartup } from '@/features/startup/use-startup';
+import { fontFamily } from '@/theme';
 
 // The splash stays until the session is read, so no wrong screen flashes and deep links wait.
 void SplashScreen.preventAutoHideAsync();
 connectSessionToApi();
 setupOnlineManager();
 setupAppFocus();
+
+// Instrument Sans, one file per weight (see components/text.tsx).
+const FONTS = {
+  [fontFamily.regular]: require('../../assets/fonts/InstrumentSans_400Regular.ttf'),
+  [fontFamily.medium]: require('../../assets/fonts/InstrumentSans_500Medium.ttf'),
+  [fontFamily.semibold]: require('../../assets/fonts/InstrumentSans_600SemiBold.ttf'),
+  [fontFamily.bold]: require('../../assets/fonts/InstrumentSans_700Bold.ttf'),
+};
 
 /** Push, icon badge, realtime and the reminder: mounted under the query client. */
 function Notifications() {
@@ -40,6 +50,9 @@ function Notifications() {
 
 export default function RootLayout() {
   const status = useSessionStore((state) => state.status);
+  // A font that fails to load falls back to the system font: never block the app on it.
+  const [fontsLoaded, fontError] = useFonts(FONTS);
+  const fontsReady = fontsLoaded || !!fontError;
   const hydrate = useSessionStore((state) => state.hydrate);
 
   useEffect(() => {
@@ -53,8 +66,8 @@ export default function RootLayout() {
 
   // The logo stays until the session is read, and 2 s at most.
   useEffect(() => {
-    if (status !== 'hydrating' || splashDone) void SplashScreen.hideAsync();
-  }, [status, splashDone]);
+    if (fontsReady && (status !== 'hydrating' || splashDone)) void SplashScreen.hideAsync();
+  }, [fontsReady, status, splashDone]);
 
   // First opening only: the location screen over the home screen (a locked account unlocks first).
   useEffect(() => {
@@ -64,7 +77,7 @@ export default function RootLayout() {
     router.push('/location-intro');
   }, [navigationReady, status, showLocationIntro, router]);
 
-  if (status === 'hydrating') return null;
+  if (status === 'hydrating' || !fontsReady) return null;
 
   return (
     <QueryClientProvider client={queryClient}>

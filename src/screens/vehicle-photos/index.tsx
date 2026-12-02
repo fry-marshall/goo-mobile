@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { StyleSheet, View } from 'react-native';
 
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -9,9 +10,12 @@ import { showToast } from '@/components/toast';
 import { pickPhoto } from '@/features/images/compress-image';
 import { NEW_VEHICLE_STEPS } from '@/features/vehicles/new-vehicle-store';
 import { PHOTO_SLOTS, useVehiclePhotoUploads } from '@/features/vehicles/use-upload-vehicle-photo';
-import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 
 import { PhotoSlot } from './photo-slot';
+import { Text } from '@/components/text';
+
+const CALENDAR = { ios: 'calendar', android: 'calendar_month' } as SymbolViewProps['name'];
 
 export type VehiclePhotosScreenProps = { vehicleId: string; mode: 'create' | 'edit' };
 
@@ -34,6 +38,8 @@ export function VehiclePhotosScreen({ vehicleId, mode }: VehiclePhotosScreenProp
 
   return (
     <Screen
+      back={mode !== 'create'}
+      title={mode === 'edit' ? 'Les photos' : undefined}
       footer={
         mode === 'create' ? (
           <>
@@ -52,11 +58,7 @@ export function VehiclePhotosScreen({ vehicleId, mode }: VehiclePhotosScreenProp
           title="Les photos"
           detail="Devant, derrière, côté et intérieur. Sans photos, les clients ne voient pas la voiture."
         />
-      ) : (
-        <Text accessibilityRole="header" style={styles.title}>
-          Les photos
-        </Text>
-      )}
+      ) : null}
       <View style={styles.grid}>
         {PHOTO_SLOTS.map((slot) => (
           <PhotoSlot
@@ -69,21 +71,34 @@ export function VehiclePhotosScreen({ vehicleId, mode }: VehiclePhotosScreenProp
         ))}
       </View>
       {mode === 'create' ? (
-        <Text style={styles.note}>
-          Disponible tout le temps · vous pourrez fermer des jours dans Mes disponibilités
-        </Text>
+        <View style={styles.note}>
+          <SymbolView name={CALENDAR} size={18} weight="medium" tintColor={colors.success} />
+          <View style={styles.noteTexts}>
+            <Text style={styles.noteTitle}>Disponible tout le temps</Text>
+            <Text style={styles.noteText}>
+              Vous pourrez fermer des jours quand vous voulez, dans « Mes disponibilités ».
+            </Text>
+          </View>
+        </View>
       ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  note: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textSecondary },
+  note: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radii.lg,
+    backgroundColor: colors.successSoft,
+  },
+  noteTexts: { flex: 1, gap: spacing.xxs },
+  noteTitle: { fontSize: fontSize.small, fontWeight: '700', color: colors.success },
+  noteText: {
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
+    color: colors.textSecondary,
+  },
 });

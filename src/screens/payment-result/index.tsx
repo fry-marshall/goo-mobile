@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { getPaymentsGetRenterPaymentsQueryKey } from '@/api/generated/payments/payments';
@@ -14,6 +14,7 @@ import { PAYMENT_NOT_DONE_MESSAGE } from '@/features/rentals/messages';
 import { useRenterRental } from '@/features/rentals/use-my-rentals';
 import { formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PaymentResultScreenProps = { rentalId: string; reference: string; method?: string };
 

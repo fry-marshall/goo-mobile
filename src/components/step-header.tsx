@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { BackButton } from '@/components/back-button';
 import { ProgressBar } from '@/components/progress-bar';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type StepHeaderProps = { step: number; total: number; title: string; detail?: string };
 

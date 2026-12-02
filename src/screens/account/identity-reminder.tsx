@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { UserMeResponseDtoRole } from '@/api/generated/model';
 import { Button } from '@/components/button';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type IdentityReminderProps = { role: UserMeResponseDtoRole; onAdd: () => void };
 

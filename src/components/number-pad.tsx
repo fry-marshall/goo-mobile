@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { colors, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type NumberPadProps = {
   onDigit: (digit: string) => void;
@@ -22,7 +23,7 @@ export function NumberPad({ onDigit, onDelete, disabled = false }: NumberPadProp
       {ROWS.map((row) => (
         <View key={row.join('-')} style={styles.row}>
           {row.map((key) => {
-            if (key === '') return <View key="empty" style={styles.key} />;
+            if (key === '') return <View key="empty" style={[styles.key, styles.empty]} />;
             const isDelete = key === 'delete';
             return (
               <Pressable
@@ -49,14 +50,17 @@ export function NumberPad({ onDigit, onDelete, disabled = false }: NumberPadProp
 const styles = StyleSheet.create({
   pad: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
+  // Grey tiles of the prototype; the empty place has none.
   key: {
     flex: 1,
-    minHeight: sizes.button,
-    borderRadius: radii.md,
+    height: 60,
+    borderRadius: radii.lg,
+    backgroundColor: colors.keypad,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { backgroundColor: colors.neutralSoft },
-  label: { fontSize: fontSize.title, fontWeight: '600', color: colors.text },
+  empty: { backgroundColor: 'transparent' },
+  pressed: { backgroundColor: colors.keypadPressed },
+  label: { fontSize: 26, fontWeight: '600', color: colors.text },
   labelDisabled: { color: colors.textFaint },
 });

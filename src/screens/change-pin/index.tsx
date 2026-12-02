@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -13,6 +13,7 @@ import { DIFFERENT_PINS_MESSAGE, EASY_PIN_MESSAGE } from '@/features/auth/messag
 import { PIN_LENGTH, isEasyPin } from '@/features/auth/pin-rules';
 import { getErrorMessage } from '@/features/errors/messages';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type Step = 'current' | 'new' | 'again';
 

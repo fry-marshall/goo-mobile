@@ -108,7 +108,7 @@ describe('2. Find a car — FiltersSheetScreen', () => {
         /^Automatique/,
         /^Manuelle/,
         /^5/,
-        /^7 et \+/,
+        /^7 places et \+/,
         /^Petit prix/,
         /^Moyen/,
         /^Confort/,
@@ -174,7 +174,7 @@ describe('2. Find a car — FiltersSheetScreen', () => {
       const { user } = await openSheet();
 
       await user.press(screen.getByRole('button', { name: /^Manuelle/ }));
-      await user.press(screen.getByRole('button', { name: /^7 et \+/ }));
+      await user.press(screen.getByRole('button', { name: /^7 places et \+/ }));
 
       await screen.findByRole('button', { name: /^Voir \d+ voitures?$/ });
       const params = countRequests().at(-1);

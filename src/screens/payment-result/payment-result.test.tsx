@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import PaidRoute from '@/app/(private)/rentals/[id]/paid';
 import type { PaymentVerifiedResponseDtoStatus } from '@/api/generated/model';
@@ -14,6 +13,7 @@ import {
 } from '@/test/factories/rental';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

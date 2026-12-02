@@ -1,6 +1,6 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 import { Slot } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { InAppBanner } from '@/components/in-app-banner';
 import { notificationHref } from '@/features/notifications/notification-routes';
@@ -13,6 +13,7 @@ import {
 import { useNotificationRouting } from '@/features/notifications/use-notification-routing';
 import { useSessionStore } from '@/features/session/session-store';
 import { renderRoutes, setSignedIn } from '@/test/routes';
+import { Text } from '@/components/text';
 
 // Firebase messaging is native: the app sees it through push.ts.
 jest.mock('@/features/notifications/push', () => ({

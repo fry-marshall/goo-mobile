@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type {
   CreateVehicleDtoTransmission,
@@ -26,6 +26,7 @@ import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 import { BrandModelPicker } from './brand-model-picker';
+import { Text, TextInput } from '@/components/text';
 
 export type VehicleCarScreenProps = { vehicleId?: string };
 
@@ -157,6 +158,7 @@ function NewVehicleCar() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <Button

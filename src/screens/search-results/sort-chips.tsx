@@ -1,6 +1,8 @@
 import { ScrollView, StyleSheet } from 'react-native';
 
 import type { VehiclesFindAvailableSort } from '@/api/generated/model';
+import type { SymbolViewProps } from 'expo-symbols';
+
 import { Chip } from '@/components/chip';
 import { spacing } from '@/theme';
 
@@ -12,7 +14,11 @@ export type SortChipsProps = {
   loading: boolean;
   onSortChange: (sort: VehiclesFindAvailableSort) => void;
   onOpenFilters: () => void;
+  /** « Plus proches » without a place: asks for one (never greyed). */
+  onNeedPlace: () => void;
 };
+
+const SLIDERS = { ios: 'slider.horizontal.3', android: 'tune' } as SymbolViewProps['name'];
 
 export function SortChips({
   sort,
@@ -21,6 +27,7 @@ export function SortChips({
   loading,
   onSortChange,
   onOpenFilters,
+  onNeedPlace,
 }: SortChipsProps) {
   return (
     <ScrollView
@@ -30,6 +37,7 @@ export function SortChips({
     >
       <Chip
         label="Filtres"
+        icon={SLIDERS}
         count={activeFilters}
         selected={activeFilters > 0}
         onPress={onOpenFilters}
@@ -44,8 +52,7 @@ export function SortChips({
         label="Plus proches"
         selected={hasLocation && sort === 'distance'}
         busy={loading && hasLocation && sort === 'distance'}
-        disabled={!hasLocation}
-        onPress={() => onSortChange('distance')}
+        onPress={() => (hasLocation ? onSortChange('distance') : onNeedPlace())}
       />
     </ScrollView>
   );

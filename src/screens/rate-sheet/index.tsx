@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -11,6 +11,7 @@ import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
 import { useRenterRental } from '@/features/rentals/use-my-rentals';
 import { useRateRental } from '@/features/rentals/use-rate-rental';
 import { colors, fontSize, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type RateSheetScreenProps = { rentalId: string };
 

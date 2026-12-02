@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -15,6 +15,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 function AccountRow({
   account,
@@ -65,11 +66,11 @@ export function PayoutAccountsScreen() {
   }
 
   return (
-    <Screen footer={<Button label="Ajouter un numéro" onPress={addNumber} />}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes numéros pour l&apos;argent
-      </Text>
-      <Text style={styles.lead}>GoO envoie vos gains sur ces numéros mobile money.</Text>
+    <Screen
+      title="Mes numéros pour l'argent"
+      subtitle="GoO envoie vos gains sur ces numéros mobile money."
+      footer={<Button label="Ajouter un numéro" onPress={addNumber} />}
+    >
       <QueryState
         query={accounts}
         skeleton="row"
@@ -104,13 +105,6 @@ export function PayoutAccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   list: {
     paddingHorizontal: spacing.lg,
     borderRadius: radii.lg,

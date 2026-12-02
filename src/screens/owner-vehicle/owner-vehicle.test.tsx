@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import OwnerVehicleRoute from '@/app/(private)/vehicles/[id]/index';
 import CarEditRoute from '@/app/(private)/vehicles/[id]/details';
@@ -17,6 +16,7 @@ import { makeMyVehicle, makeOwnerVehicleDetail } from '@/test/factories/vehicle'
 import { makePayoutAccount, makeUser } from '@/test/factories/user';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

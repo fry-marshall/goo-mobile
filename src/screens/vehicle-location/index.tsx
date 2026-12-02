@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { geoGetPlace } from '@/api/generated/geo/geo';
 import type {
@@ -23,6 +23,7 @@ import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
 import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { useCurrentPlace } from '@/screens/where-sheet/use-current-place';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 export type VehicleLocationScreenProps = { vehicleId?: string };
 
@@ -147,6 +148,7 @@ function NewVehicleLocation() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <Button

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { OwnerPreviewResponseDto, VehicleMyListItemResponseDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -20,6 +20,7 @@ import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 import { PricePreview } from './price-preview';
+import { Text, TextInput } from '@/components/text';
 
 export type VehiclePriceScreenProps = { vehicleId?: string };
 
@@ -263,6 +264,7 @@ function NewVehiclePrice() {
 
   return (
     <Screen
+      back={false}
       keyboardAware
       footer={
         <Button

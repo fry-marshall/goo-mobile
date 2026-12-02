@@ -1,8 +1,9 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
+import { Text } from '@/components/text';
 
 // A screen that applies the days only when the sheet is validated.
 function DaysPicker() {

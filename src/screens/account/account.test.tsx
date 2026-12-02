@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import AccountRoute from '@/app/(private)/account/index';
 import type { UserMeResponseDto } from '@/api/generated/model';
@@ -11,6 +10,7 @@ import { api, ok } from '@/test/envelope';
 import { makeCompany, makeUser } from '@/test/factories/user';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 type SecureStoreMock = { values: Map<string, string> };
 type PushMock = { getPushToken: jest.Mock };

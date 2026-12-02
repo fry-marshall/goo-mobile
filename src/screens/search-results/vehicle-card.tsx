@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { VehicleSearchItemDto } from '@/api/generated/model';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type VehicleCardProps = { vehicle: VehicleSearchItemDto; onPress: (id: string) => void };
 
@@ -72,8 +73,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   total: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '700',
     color: colors.text,
   },

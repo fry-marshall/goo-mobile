@@ -1,22 +1,30 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { VehicleMyListItemResponseDto } from '@/api/generated/model';
 import { LISTING_STATE_LABELS } from '@/features/vehicles/labels';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type VehicleRowProps = {
   vehicle: VehicleMyListItemResponseDto;
   onPress: (id: string) => void;
 };
 
-const STATE_COLORS: Record<VehicleMyListItemResponseDto['listing_state'], string> = {
-  online: colors.success,
-  in_review: colors.primaryStrong,
-  paused: colors.textMuted,
-  photos_missing: colors.danger,
+/** The colored label of the prototype: text and background per state. */
+const STATE_COLORS: Record<
+  VehicleMyListItemResponseDto['listing_state'],
+  { color: string; backgroundColor: string }
+> = {
+  online: { color: colors.success, backgroundColor: colors.successSoft },
+  in_review: { color: colors.link, backgroundColor: colors.primarySoft },
+  paused: { color: colors.textMuted, backgroundColor: colors.neutralSoft },
+  photos_missing: { color: colors.danger, backgroundColor: colors.dangerSoft },
 };
+
+const CHEVRON = { ios: 'chevron.right', android: 'chevron_right' } as SymbolViewProps['name'];
 
 /** The price shown on the row: in the city, without a driver when the car is offered so. */
 function dailyPrice(vehicle: VehicleMyListItemResponseDto): number | null {
@@ -27,8 +35,6 @@ export function VehicleRow({ vehicle, onPress }: VehicleRowProps) {
   const name = `${vehicle.brand} ${vehicle.model}`;
   const price = dailyPrice(vehicle);
   const state = LISTING_STATE_LABELS[vehicle.listing_state];
-  const details =
-    price === null ? `${vehicle.year}` : `${vehicle.year} · ${formatAmount(price)} / jour`;
   const photo = vehicle.photos[0];
 
   return (
@@ -42,10 +48,15 @@ export function VehicleRow({ vehicle, onPress }: VehicleRowProps) {
         {photo ? <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
       </View>
       <View style={styles.texts}>
-        <Text style={styles.name}>{name}</Text>
-        <Text style={styles.details}>{details}</Text>
-        <Text style={[styles.state, { color: STATE_COLORS[vehicle.listing_state] }]}>{state}</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {name} <Text style={styles.year}>{String(vehicle.year)}</Text>
+        </Text>
+        {price === null ? null : (
+          <Text style={styles.details}>{`${formatAmount(price)} / jour`}</Text>
+        )}
+        <Text style={[styles.state, STATE_COLORS[vehicle.listing_state]]}>{state}</Text>
       </View>
+      <SymbolView name={CHEVRON} size={16} weight="semibold" tintColor={colors.textFaint} />
     </Pressable>
   );
 }
@@ -56,24 +67,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSoft,
+    padding: 10,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
   },
   photo: {
-    width: sizes.round,
-    height: sizes.round,
+    width: 84,
+    height: 64,
     borderRadius: radii.md,
     overflow: 'hidden',
-    backgroundColor: colors.neutralSoft,
+    backgroundColor: '#E9E6E1',
   },
-  texts: { flex: 1, gap: spacing.xxs },
+  texts: { flex: 1, gap: 3 },
   name: {
     fontSize: fontSize.body,
     lineHeight: lineHeight.body,
     fontWeight: '700',
     color: colors.text,
   },
-  details: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textSecondary },
-  state: { fontSize: fontSize.small, lineHeight: lineHeight.small, fontWeight: '600' },
+  year: { fontSize: fontSize.small, fontWeight: '500', color: colors.textMuted },
+  details: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textMuted },
+  state: {
+    alignSelf: 'flex-start',
+    fontSize: fontSize.caption,
+    fontWeight: '700',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
 });

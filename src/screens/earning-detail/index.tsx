@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
@@ -13,7 +13,8 @@ import { RECEIPT_ERROR_MESSAGES } from '@/features/payments/messages';
 import { useDownloadReceipt } from '@/features/payments/use-download-receipt';
 import { EARNING_STATUS_LABELS, useEarning, type Earning } from '@/features/payments/use-earnings';
 import { formatAmount, formatDateTime } from '@/lib/format';
-import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { colors, fontSize, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type EarningDetailScreenProps = { id: string };
 
@@ -93,10 +94,7 @@ export function EarningDetailScreen({ id }: EarningDetailScreenProps) {
   const earning = useEarning(id);
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Détail du gain
-      </Text>
+    <Screen title="Détail du gain">
       <QueryState
         query={earning}
         skeleton="card"
@@ -116,12 +114,6 @@ export function EarningDetailScreen({ id }: EarningDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
   content: { flexGrow: 1, gap: spacing.lg },
   state: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
   lines: { gap: spacing.md },

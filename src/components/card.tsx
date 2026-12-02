@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/components/text';
 
 export type CardProps = { children: ReactNode; onPress?: () => void; accessibilityLabel?: string };
 

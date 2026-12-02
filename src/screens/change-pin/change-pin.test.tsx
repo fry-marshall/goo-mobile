@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import ChangePinRoute from '@/app/(private)/account/pin';
 import { useToastStore } from '@/components/toast';
@@ -10,6 +9,7 @@ import { useSessionStore } from '@/features/session/session-store';
 import { api, fail, ok } from '@/test/envelope';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   'account/pin': ChangePinRoute,

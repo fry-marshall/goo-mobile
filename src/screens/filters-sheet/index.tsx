@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type {
   VehiclesFindAvailableSeats,
@@ -8,7 +9,6 @@ import type {
   VehiclesFindAvailableTypesItem,
 } from '@/api/generated/model';
 import { Button } from '@/components/button';
-import { Chip } from '@/components/chip';
 import { Sheet } from '@/components/sheet';
 import { activeFiltersCount } from '@/features/search/search-params';
 import {
@@ -19,13 +19,14 @@ import {
 } from '@/features/search/search-store';
 import { useVehicleSearchCount } from '@/features/search/use-vehicle-search';
 import { TRANSMISSION_LABELS, VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
-import { colors, fontSize, spacing } from '@/theme';
+import { colors, fontSize } from '@/theme';
+import { Text } from '@/components/text';
 
 const TYPES = Object.keys(VEHICLE_TYPE_LABELS) as VehiclesFindAvailableTypesItem[];
 const TRANSMISSIONS: readonly VehiclesFindAvailableTransmission[] = ['automatic', 'manual'];
 const SEATS: readonly { value: VehiclesFindAvailableSeats; label: string }[] = [
-  { value: 5, label: '5' },
-  { value: 7, label: '7 et +' },
+  { value: 5, label: '5 places' },
+  { value: 7, label: '7 places et +' },
 ];
 const PRICES: readonly { value: PriceRange; label: string; detail: string }[] = [
   { value: 'small', label: 'Petit prix', detail: "jusqu'à 20 000 F" },
@@ -37,12 +38,63 @@ function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+const PEOPLE = { ios: 'person.2', android: 'group' } as SymbolViewProps['name'];
+
+function Section({
+  title,
+  grid = false,
+  children,
+}: {
+  title: string;
+  /** Equal tiles on one line (gearbox, seats, price), as in the prototype. */
+  grid?: boolean;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.choices}>{children}</View>
+      <View style={grid ? styles.grid : styles.choices}>{children}</View>
     </View>
+  );
+}
+
+type ChoiceProps = {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  /** Second line of a price tile: « jusqu'à 20 000 F ». */
+  detail?: string;
+  icon?: SymbolViewProps['name'];
+  /** An equal-width tile instead of a pill. */
+  tile?: boolean;
+};
+
+/** A filter choice: white, orange border once chosen. Never greyed (rule of the recette). */
+function Choice({ label, selected, onPress, detail, icon, tile = false }: ChoiceProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[
+        tile ? styles.tile : styles.pill,
+        detail ? styles.priceTile : null,
+        selected ? styles.on : null,
+      ]}
+    >
+      <View style={styles.choiceLine}>
+        {icon ? <SymbolView name={icon} size={16} tintColor={colors.text} /> : null}
+        <Text style={styles.choiceLabel} numberOfLines={1}>
+          {label}
+        </Text>
+      </View>
+      {detail ? (
+        <Text style={styles.choiceDetail} numberOfLines={1}>
+          {detail}
+        </Text>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -78,7 +130,7 @@ export function FiltersSheetScreen() {
           {TYPES.map((type) => {
             const selected = draft.types.includes(type);
             return (
-              <Chip
+              <Choice
                 key={type}
                 label={VEHICLE_TYPE_LABELS[type]}
                 selected={selected}
@@ -92,7 +144,7 @@ export function FiltersSheetScreen() {
             {facets.brands.map((brand) => {
               const selected = draft.brands.includes(brand.value);
               return (
-                <Chip
+                <Choice
                   key={brand.value}
                   label={brand.value}
                   selected={selected}
@@ -102,40 +154,44 @@ export function FiltersSheetScreen() {
             })}
           </Section>
         ) : null}
-        <Section title="Quelle boîte de vitesse ?">
+        <Section title="Quelle boîte de vitesse ?" grid>
           {TRANSMISSIONS.map((transmission) => {
             const selected = draft.transmission === transmission;
             return (
-              <Chip
+              <Choice
                 key={transmission}
                 label={TRANSMISSION_LABELS[transmission]}
+                tile
                 selected={selected}
                 onPress={() => update({ transmission: selected ? null : transmission })}
               />
             );
           })}
         </Section>
-        <Section title="Combien de places ?">
+        <Section title="Combien de places ?" grid>
           {SEATS.map((seats) => {
             const selected = draft.seats === seats.value;
             return (
-              <Chip
+              <Choice
                 key={seats.value}
                 label={seats.label}
+                icon={PEOPLE}
+                tile
                 selected={selected}
                 onPress={() => update({ seats: selected ? null : seats.value })}
               />
             );
           })}
         </Section>
-        <Section title="Quel prix par jour ?">
+        <Section title="Quel prix par jour ?" grid>
           {PRICES.map((price) => {
             const selected = draft.priceRange === price.value;
             return (
-              <Chip
+              <Choice
                 key={price.value}
                 label={price.label}
                 detail={price.detail}
+                tile
                 selected={selected}
                 onPress={() => update({ priceRange: selected ? null : price.value })}
               />
@@ -145,7 +201,7 @@ export function FiltersSheetScreen() {
       </ScrollView>
       <Button
         label={validateLabel}
-        disabled={total === undefined || count.isFetching}
+        disabled={total === undefined || total === 0 || count.isFetching}
         onPress={() => {
           apply({ filters: draft });
           close();
@@ -157,8 +213,34 @@ export function FiltersSheetScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
-  content: { gap: spacing.lg },
-  section: { gap: spacing.sm },
+  content: { gap: 14 },
+  section: { gap: 6 },
   sectionTitle: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  grid: { flexDirection: 'row', gap: 6 },
+  pill: {
+    height: 36,
+    paddingHorizontal: 11,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: colors.roundBorder,
+    backgroundColor: colors.surface,
+    justifyContent: 'center',
+  },
+  tile: {
+    flex: 1,
+    height: 38,
+    paddingHorizontal: 6,
+    borderRadius: 19,
+    borderWidth: 1.5,
+    borderColor: colors.roundBorder,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  priceTile: { height: 44, borderRadius: 14 },
+  on: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryTint },
+  choiceLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  choiceLabel: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
+  choiceDetail: { fontSize: fontSize.caption, fontWeight: '600', color: colors.textMuted },
 });

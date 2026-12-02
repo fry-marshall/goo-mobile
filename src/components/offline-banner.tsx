@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useIsOnline } from '@/features/network/use-is-online';
 import { colors, fontSize, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export function OfflineBanner() {
   const isOnline = useIsOnline();

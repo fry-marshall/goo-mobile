@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
@@ -14,7 +14,8 @@ import {
   type Earnings,
 } from '@/features/payments/use-earnings';
 import { formatMonth, formatShortDate, formatSignedAmount } from '@/lib/format';
-import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { colors, fontSize, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type EarningPill = 'all' | 'pending' | 'paid';
 
@@ -93,10 +94,7 @@ export function EarningsScreen() {
   const month = formatMonth(new Date().toISOString());
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes gains
-      </Text>
+    <Screen title="Mes gains">
       <QueryState query={earnings} skeleton="row">
         {(data) => (
           <View style={styles.list}>
@@ -116,12 +114,6 @@ export function EarningsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   total: { fontSize: fontSize.bodyLarge, fontWeight: '600', color: colors.success },
   list: { gap: spacing.md },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

@@ -1,9 +1,10 @@
 import { router, type Href } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { openGooWhatsApp } from '@/lib/links';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type ActionRoundsProps = {
   isSignedIn: boolean;
@@ -30,12 +31,12 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
   };
   const quiz: Round = {
     label: 'Code de la route',
-    icon: { ios: 'exclamationmark.triangle.fill', android: 'warning' } as SymbolViewProps['name'],
+    icon: { ios: 'exclamationmark.triangle', android: 'warning' } as SymbolViewProps['name'],
     onPress: go('/quiz'),
   };
   const help: Round = {
     label: 'Aide',
-    icon: { ios: 'questionmark.bubble.fill', android: 'help' } as SymbolViewProps['name'],
+    icon: { ios: 'bubble.left', android: 'chat_bubble' } as SymbolViewProps['name'],
     onPress: () => void openGooWhatsApp(),
   };
   const list: Round[] = showRent ? [rent] : [];
@@ -44,7 +45,7 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
       ...list,
       {
         label: 'Se connecter',
-        icon: { ios: 'person.fill', android: 'person' } as SymbolViewProps['name'],
+        icon: { ios: 'person', android: 'person' } as SymbolViewProps['name'],
         onPress: go('/phone'),
       },
       quiz,
@@ -54,21 +55,21 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
   return [
     ...list,
     {
-      label: 'Locations',
-      icon: { ios: 'calendar', android: 'calendar_month' } as SymbolViewProps['name'],
-      count: rentalsCount,
-      onPress: go('/rentals'),
+      label: 'Mes voitures',
+      icon: { ios: 'car', android: 'directions_car' } as SymbolViewProps['name'],
+      onPress: go('/vehicles'),
     },
     {
-      label: 'Mes voitures',
-      icon: { ios: 'car.fill', android: 'directions_car' } as SymbolViewProps['name'],
-      onPress: go('/vehicles'),
+      label: 'Locations',
+      icon: { ios: 'list.bullet', android: 'list' } as SymbolViewProps['name'],
+      count: rentalsCount,
+      onPress: go('/rentals'),
     },
     ...(hasVehicles
       ? [
           {
             label: 'Mes gains',
-            icon: { ios: 'banknote.fill', android: 'payments' } as SymbolViewProps['name'],
+            icon: { ios: 'creditcard', android: 'credit_card' } as SymbolViewProps['name'],
             onPress: go('/earnings'),
           },
         ]
@@ -115,7 +116,7 @@ function RoundButton({ round }: { round: Round }) {
       style={styles.round}
     >
       <View style={styles.circle}>
-        <SymbolView name={round.icon} size={sizes.round / 2} tintColor={colors.primaryStrong} />
+        <SymbolView name={round.icon} size={30} weight="medium" tintColor={colors.primaryStrong} />
         {count > 0 ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{String(count)}</Text>
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   row: { flexDirection: 'row' },
-  round: { flex: 1, alignItems: 'center', gap: spacing.xs },
+  round: { flex: 1, alignItems: 'center', gap: 6 },
   circle: {
     width: sizes.round,
     height: sizes.round,
@@ -151,16 +152,24 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -spacing.xxs,
-    right: -spacing.xxs,
-    minWidth: spacing.xl,
-    height: spacing.xl,
-    paddingHorizontal: spacing.xs,
+    top: -spacing.xs,
+    right: -6,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 6,
     borderRadius: radii.pill,
-    backgroundColor: colors.danger,
+    borderWidth: 2,
+    borderColor: colors.background,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: { fontSize: fontSize.caption, fontWeight: '700', color: colors.inkInverse },
-  label: { fontSize: fontSize.caption, fontWeight: '600', color: colors.text, textAlign: 'center' },
+  label: {
+    fontSize: 13,
+    lineHeight: 15,
+    fontWeight: '600',
+    color: colors.text,
+    textAlign: 'center',
+  },
 });

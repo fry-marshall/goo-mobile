@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
 import { Chip } from '@/components/chip';
@@ -18,6 +18,7 @@ import { useUpdateAvailability } from '@/features/vehicles/use-update-availabili
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
 import { AvailabilityCalendar } from './availability-calendar';
+import { Text } from '@/components/text';
 
 export type AvailabilityScreenProps = { vehicleId: string };
 
@@ -105,10 +106,7 @@ export function AvailabilityScreen({ vehicleId }: AvailabilityScreenProps) {
   const vehicle = useOwnerVehicle(vehicleId);
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Quand est-elle libre ?
-      </Text>
+    <Screen title="Quand est-elle libre ?">
       <QueryState query={vehicle} skeleton="card" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(data) => <Availability vehicle={data} />}
       </QueryState>
@@ -117,12 +115,6 @@ export function AvailabilityScreen({ vehicleId }: AvailabilityScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   body: { gap: spacing.lg },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   weekdays: { gap: spacing.sm },

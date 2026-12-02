@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { UserMeResponseDto } from '@/api/generated/model';
 import { getUsersGetMeQueryKey } from '@/api/generated/users/users';
@@ -23,6 +24,7 @@ import {
 } from '@/features/vehicles/new-vehicle-store';
 import { useCreateVehicle } from '@/features/vehicles/use-create-vehicle';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 type Document = 'identity' | 'register';
 
@@ -36,6 +38,8 @@ const TITLES: Record<Document, string> = {
   identity: "Votre pièce d'identité",
   register: 'Votre registre de commerce',
 };
+
+const CAMERA = { ios: 'camera', android: 'photo_camera' } as SymbolViewProps['name'];
 
 function PhotoButton({
   label,
@@ -57,6 +61,9 @@ function PhotoButton({
       }}
       style={[styles.photo, image ? styles.photoTaken : null]}
     >
+      {image ? null : (
+        <SymbolView name={CAMERA} size={24} weight="medium" tintColor={colors.text} />
+      )}
       <Text style={styles.photoLabel}>{label}</Text>
       <Text style={styles.photoState}>{image ? 'Photo prise ✓' : 'Prendre la photo'}</Text>
     </Pressable>
@@ -140,6 +147,7 @@ export function NewVehicleIdentityScreen() {
       {() =>
         document ? (
           <Screen
+            back={false}
             keyboardAware
             footer={
               <>
@@ -222,10 +230,11 @@ const styles = StyleSheet.create({
   photo: {
     minHeight: sizes.skeletonRow * 2,
     padding: spacing.lg,
-    borderRadius: radii.lg,
+    borderRadius: 18,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.border,
+    alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
     backgroundColor: colors.surface,

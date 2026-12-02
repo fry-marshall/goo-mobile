@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import PayRoute from '@/app/(private)/rentals/[id]/pay';
 import { formatAmount } from '@/lib/format';
@@ -9,6 +8,7 @@ import { makePaymentAttempt } from '@/test/factories/payment';
 import { makeApprovedRenterRental, makeRentals } from '@/test/factories/rental';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   'rentals/[id]/pay': PayRoute,

@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
@@ -31,6 +31,7 @@ export function HomeScreen() {
   const freeCars = useFreeVehiclesCount(location, countReady);
   const rentals = useHomeRentals(isSignedIn);
   const me = useMe(isSignedIn);
+  const insets = useSafeAreaInsets();
 
   // Back on the home screen, the count and the rentals are asked again: a car may have gone
   // online, or a request been answered, while another screen was open.
@@ -48,7 +49,7 @@ export function HomeScreen() {
     }, [countReady, isSignedIn, refetchFreeCars, refetchRentals]),
   );
 
-  const { banner, otherRentalsCount } = pickHomeBanner(rentals.data, {
+  const { banner, otherRentalsCount, others } = pickHomeBanner(rentals.data, {
     count: freeCars.data?.total,
     area: freeCars.data?.area ?? null,
   });
@@ -56,11 +57,27 @@ export function HomeScreen() {
   const hasRentals =
     !!groups && groups.toDo.length + groups.upcoming.length + groups.done.length > 0;
   const rentalsLoading = isSignedIn && rentals.isPending;
+  // A rental banner is the white panel of the prototype, edge to edge under the status bar.
+  const showPanel = !rentalsLoading && permission !== 'unknown' && banner.kind !== 'freeCars';
+  const avatar =
+    isSignedIn && me.data ? (
+      <Avatar name={displayName(me.data)} onPress={() => router.push('/account')} />
+    ) : null;
 
   function renderTop() {
     if (rentalsLoading || permission === 'unknown') return <Skeleton variant="header" />;
     if (banner.kind !== 'freeCars') {
-      return <HomeBanner banner={banner} otherRentalsCount={otherRentalsCount} />;
+      return (
+        <View style={styles.panel}>
+          <HomeBanner
+            banner={banner}
+            otherRentalsCount={otherRentalsCount}
+            others={others}
+            avatar={avatar}
+            topInset={insets.top}
+          />
+        </View>
+      );
     }
     return (
       <HomeHeader
@@ -88,13 +105,9 @@ export function HomeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={showPanel ? [] : ['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        {isSignedIn && me.data ? (
-          <View style={styles.topBar}>
-            <Avatar name={displayName(me.data)} onPress={() => router.push('/account')} />
-          </View>
-        ) : null}
+        {avatar && !showPanel ? <View style={styles.topBar}>{avatar}</View> : null}
         {renderTop()}
         {rentalsLoading ? null : (
           <ActionRounds
@@ -114,4 +127,5 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.xl },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
+  panel: { marginHorizontal: -spacing.xl, marginTop: -spacing.xl },
 });

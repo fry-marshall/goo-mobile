@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import PayoutRoute from '@/app/(private)/vehicles/new/payout';
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
@@ -10,6 +9,7 @@ import { api, ok } from '@/test/envelope';
 import { makePayoutAccount, makeUser } from '@/test/factories/user';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

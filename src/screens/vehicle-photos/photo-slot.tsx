@@ -1,10 +1,12 @@
 import { Image } from 'expo-image';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
 import { PHOTO_SLOT_LABELS } from '@/features/vehicles/labels';
 import type { PhotoUploadStatus } from '@/features/vehicles/use-upload-vehicle-photo';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PhotoSlotProps = {
   slot: VehiclePhotoItemDtoSlot;
@@ -21,6 +23,8 @@ const STATUS_TEXT: Record<PhotoUploadStatus, string> = {
   failed: 'Pas envoyée, on réessaie dès que le réseau revient',
 };
 
+const CAMERA = { ios: 'camera', android: 'photo_camera' } as SymbolViewProps['name'];
+
 export function PhotoSlot({ slot, url, status, onPick }: PhotoSlotProps) {
   const label = PHOTO_SLOT_LABELS[slot];
   return (
@@ -34,13 +38,20 @@ export function PhotoSlot({ slot, url, status, onPick }: PhotoSlotProps) {
       {url ? (
         <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" />
       ) : null}
-      <View style={styles.caption}>
-        <Text style={styles.label}>{label}</Text>
-        <View style={styles.state}>
-          {status === 'sending' ? <ActivityIndicator color={colors.ink} /> : null}
-          <Text style={styles.status}>{STATUS_TEXT[status]}</Text>
+      {!url && status === 'empty' ? (
+        <View style={styles.empty}>
+          <SymbolView name={CAMERA} size={24} weight="medium" tintColor={colors.text} />
+          <Text style={styles.emptyLabel}>{label}</Text>
         </View>
-      </View>
+      ) : (
+        <View style={styles.caption}>
+          <Text style={styles.label}>{label}</Text>
+          <View style={styles.state}>
+            {status === 'sending' ? <ActivityIndicator color={colors.ink} /> : null}
+            <Text style={styles.status}>{STATUS_TEXT[status]}</Text>
+          </View>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -50,14 +61,16 @@ const styles = StyleSheet.create({
     flexBasis: '47%',
     flexGrow: 1,
     minHeight: sizes.skeletonCard * 0.75,
-    borderRadius: radii.lg,
+    borderRadius: 18,
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.border,
-    backgroundColor: colors.neutralSoft,
+    backgroundColor: colors.surface,
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  emptyLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
   failed: { borderColor: colors.danger, borderStyle: 'solid' },
   caption: { padding: spacing.sm, gap: spacing.xxs, backgroundColor: colors.surface },
   label: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },

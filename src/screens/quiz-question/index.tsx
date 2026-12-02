@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -8,6 +8,7 @@ import { QUIZ_QUESTIONS, type QuizAnswer } from '@/features/quiz/questions';
 import { useQuizStore } from '@/features/quiz/quiz-store';
 import { QuizIllustrationView } from '@/screens/quiz-question/quiz-illustration';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type AnswerState = 'idle' | 'right' | 'wrong' | 'off';
 

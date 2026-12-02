@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { formatMonth } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type AvailabilityCalendarProps = {
   closedDays: readonly string[];
@@ -213,7 +214,7 @@ const styles = StyleSheet.create({
   past: { backgroundColor: 'transparent' },
   legend: { flexDirection: 'row', gap: spacing.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  dot: { width: spacing.md, height: spacing.md, borderRadius: radii.pill },
+  dot: { width: 14, height: 14, borderRadius: 4 },
   legendText: {
     fontSize: fontSize.caption,
     lineHeight: lineHeight.caption,

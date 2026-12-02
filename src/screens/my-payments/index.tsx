@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { RenterPaymentItemDto, RenterPaymentsResponseDto } from '@/api/generated/model';
 import { Chip } from '@/components/chip';
@@ -11,7 +11,8 @@ import { Screen } from '@/components/screen';
 import { PAYMENT_STATUS_LABELS } from '@/features/payments/payment-labels';
 import { useMyPayments } from '@/features/payments/use-my-payments';
 import { formatAmount, formatMonth, formatShortDate } from '@/lib/format';
-import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { colors, fontSize, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type PaymentPill = 'all' | 'toPay' | 'paid';
 
@@ -86,10 +87,7 @@ export function MyPaymentsScreen() {
   const month = formatMonth(new Date().toISOString());
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes paiements
-      </Text>
+    <Screen title="Mes paiements">
       <QueryState query={payments} skeleton="row">
         {(data) => (
           <View style={styles.list}>
@@ -109,12 +107,6 @@ export function MyPaymentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
   total: { fontSize: fontSize.bodyLarge, fontWeight: '600', color: colors.textSecondary },
   list: { gap: spacing.md },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

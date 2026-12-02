@@ -16,9 +16,14 @@ export type HomeBannerContent =
   | { kind: 'requestSent'; rental: RentalAsRenterItemDto }
   | { kind: 'freeCars'; count: number | undefined; area: string | null };
 
-export type HomeBannerPick = { banner: HomeBannerContent; otherRentalsCount: number };
+export type HomeBannerPick = {
+  banner: HomeBannerContent;
+  otherRentalsCount: number;
+  /** The rentals going on that the banner does not show, for « + N autres locations ». */
+  others: AnyRental[];
+};
 
-type AnyRental = RentalAsRenterItemDto | RentalAsOwnerItemDto;
+export type AnyRental = RentalAsRenterItemDto | RentalAsOwnerItemDto;
 
 // A finished, refused, cancelled or unpaid rental is never in the banner nor counted.
 const GOING_ON = new Set<AnyRental['status']>(['pending', 'approved', 'paid', 'in_progress']);
@@ -73,11 +78,9 @@ export function pickHomeBanner(
 ): HomeBannerPick {
   const picked = rentals ? pickBanner(rentals) : null;
   if (!rentals || !picked) {
-    return { banner: { kind: 'freeCars', ...freeCars }, otherRentalsCount: 0 };
+    return { banner: { kind: 'freeCars', ...freeCars }, otherRentalsCount: 0, others: [] };
   }
   const goingOn: AnyRental[] = [...rentals.as_renter, ...rentals.as_owner].filter(isGoingOn);
-  return {
-    banner: picked.banner,
-    otherRentalsCount: goingOn.filter((rental) => !picked.shown(rental)).length,
-  };
+  const others = goingOn.filter((rental) => !picked.shown(rental));
+  return { banner: picked.banner, otherRentalsCount: others.length, others };
 }

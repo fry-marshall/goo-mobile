@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import PayoutAccountsRoute from '@/app/(private)/account/payout-accounts/index';
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
@@ -12,6 +11,7 @@ import { api, fail, ok } from '@/test/envelope';
 import { makePayoutAccount } from '@/test/factories/user';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   'account/payout-accounts/index': PayoutAccountsRoute,

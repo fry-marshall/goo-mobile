@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { colors, fontSize, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type HomeHeaderProps = {
   area: string | null;
