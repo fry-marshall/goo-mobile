@@ -1,27 +1,21 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import type { CreatePayoutAccountDtoOperator } from '@/api/generated/model';
 import { getUsersFindPayoutAccountsQueryKey } from '@/api/generated/users/users';
 import { Button } from '@/components/button';
-import { Chip } from '@/components/chip';
+import { OperatorChoices } from '@/components/operator-choices';
 import { Screen } from '@/components/screen';
 import { showToast } from '@/components/toast';
 import { ACCOUNT_ERROR_MESSAGES } from '@/features/account/messages';
 import { useMe } from '@/features/account/use-me';
 import { useAddPayoutAccount } from '@/features/account/use-payout-accounts';
 import { getErrorMessage } from '@/features/errors/messages';
-import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { COUNTRIES, isCompleteNumber, toE164 } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 import { Text, TextInput } from '@/components/text';
-
-const OPERATORS = Object.entries(PAYOUT_OPERATOR_LABELS) as [
-  CreatePayoutAccountDtoOperator,
-  string,
-][];
 
 const IVORIAN_DIAL_CODE = COUNTRIES.find((country) => country.code === 'CI')?.dialCode ?? '+225';
 
@@ -82,16 +76,7 @@ export function NewPayoutAccountScreen() {
         </>
       }
     >
-      <View style={styles.choices}>
-        {OPERATORS.map(([value, label]) => (
-          <Chip
-            key={value}
-            label={label}
-            selected={operator === value}
-            onPress={() => setOperator(value)}
-          />
-        ))}
-      </View>
+      <OperatorChoices value={operator} onChange={setOperator} />
       <TextInput
         accessibilityLabel="Numéro"
         placeholder="07 00 00 00 00"
@@ -107,7 +92,6 @@ export function NewPayoutAccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   input: {
     minHeight: sizes.button,
     borderRadius: radii.md,

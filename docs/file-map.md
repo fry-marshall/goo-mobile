@@ -25,6 +25,8 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/chip.tsx`                            | component |
 | `src/components/code-boxes.tsx`                      | component |
 | `src/components/dialog.tsx`                          | component |
+| `src/components/operator-badge.tsx`                  | component |
+| `src/components/operator-choices.tsx`                | component |
 | `src/components/empty-state.tsx`                     | component |
 | `src/components/error-state.tsx`                     | component |
 | `src/components/icon.tsx`                            | component |
