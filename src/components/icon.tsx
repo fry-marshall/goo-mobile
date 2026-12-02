@@ -27,6 +27,9 @@ const ICONS = {
   'menu-id': require('@/assets/icons/menu-id.svg'),
   'menu-shield': require('@/assets/icons/menu-shield.svg'),
   logout: require('@/assets/icons/logout.svg'),
+  check: require('@/assets/icons/check.svg'),
+  camera: require('@/assets/icons/camera.svg'),
+  lock: require('@/assets/icons/lock.svg'),
 } as const;
 
 export type IconName = keyof typeof ICONS;

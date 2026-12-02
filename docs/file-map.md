@@ -43,6 +43,7 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/query-state.test.tsx`                | test      |
 | `src/components/query-state.tsx`                     | component |
 | `src/components/screen.tsx`                          | component |
+| `src/components/shot-tile.tsx`                       | component |
 | `src/components/sheet.test.tsx`                      | test      |
 | `src/components/sheet.tsx`                           | component |
 | `src/components/skeleton.tsx`                        | component |

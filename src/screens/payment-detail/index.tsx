@@ -33,7 +33,7 @@ function PaymentDetail({ payment }: { payment: RenterPaymentItemDto }) {
   return (
     <View style={styles.content}>
       <AmountHeader
-        label={payment.status === 'success' ? 'Vous avez payé' : 'Montant'}
+        label={payment.status === 'success' ? 'Vous avez payé' : 'À payer'}
         amount={formatAmount(payment.amount)}
         tag={PAYMENT_STATUS_LABELS[payment.status]}
         tone={TONES[payment.status]}

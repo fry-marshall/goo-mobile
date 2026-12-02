@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { UpdateUserDto, UserMeResponseDto } from '@/api/generated/model';
 import { getUsersGetMeQueryKey } from '@/api/generated/users/users';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
+import { PrivateNote, ShotTile } from '@/components/shot-tile';
 import { showToast } from '@/components/toast';
 import { ACCOUNT_ERROR_MESSAGES } from '@/features/account/messages';
 import { useMe } from '@/features/account/use-me';
@@ -18,30 +19,12 @@ import { toUploadFile } from '@/features/images/upload-file';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 import { Text, TextInput } from '@/components/text';
 
-function PhotoButton({
-  label,
-  image,
-  onPick,
-}: {
-  label: string;
-  image: PickedImage | null;
-  onPick: (image: PickedImage) => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={image ? `${label}, photo prise` : `${label}, ajouter la photo`}
-      onPress={() => {
-        void pickPhoto().then((picked) => {
-          if (picked) onPick(picked);
-        });
-      }}
-      style={[styles.photo, image ? styles.photoTaken : null]}
-    >
-      <Text style={styles.photoLabel}>{label}</Text>
-      <Text style={styles.photoState}>{image ? 'Photo prise ✓' : 'Prendre la photo'}</Text>
-    </Pressable>
-  );
+function take(onPick: (image: PickedImage) => void) {
+  return () => {
+    void pickPhoto().then((picked) => {
+      if (picked) onPick(picked);
+    });
+  };
 }
 
 /** Front and back of the ID: both are needed. */
@@ -57,8 +40,10 @@ function useIdentityForm() {
       : null;
   const fields = (
     <>
-      <PhotoButton label="Recto" image={front} onPick={setFront} />
-      <PhotoButton label="Verso" image={back} onPick={setBack} />
+      <View style={styles.shots}>
+        <ShotTile label="Recto" uri={front?.uri ?? null} onPress={take(setFront)} />
+        <ShotTile label="Verso" uri={back?.uri ?? null} onPress={take(setBack)} />
+      </View>
     </>
   );
   return { ready: front !== null && back !== null, build, fields };
@@ -87,7 +72,13 @@ function useRegisterForm() {
         onChangeText={setRccm}
         style={styles.input}
       />
-      <PhotoButton label="Photo du registre" image={register} onPick={setRegister} />
+      <View style={styles.shots}>
+        <ShotTile
+          label="Photo du registre"
+          uri={register?.uri ?? null}
+          onPress={take(setRegister)}
+        />
+      </View>
     </>
   );
   return { ready: number !== '' || register !== null, build, fields };
@@ -141,10 +132,17 @@ function DocumentForm({ user, form }: { user: UserMeResponseDto; form: DocumentF
       </Text>
       <Text style={styles.lead}>
         {isCompany
-          ? 'Le numéro RCCM, la photo du registre, ou les deux. Seul GoO les voit. Les clients ne les voient jamais.'
-          : "Recto et verso : carte d'identité, passeport ou permis. Seul GoO la voit. Les clients ne la voient jamais."}
+          ? 'Le numéro RCCM, la photo du registre, ou les deux.'
+          : "Carte d'identité, passeport ou permis. Les deux côtés."}
       </Text>
       <View style={styles.fields}>{form.fields}</View>
+      <PrivateNote
+        text={
+          isCompany
+            ? 'Seul GoO le voit, pour vérifier votre entreprise. Les clients ne le voient jamais. À faire une seule fois.'
+            : 'Seul GoO la voit, pour vérifier votre compte. Les clients ne la voient jamais. À faire une seule fois.'
+        }
+      />
     </Screen>
   );
 }
@@ -169,32 +167,10 @@ export function IdentityScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: fontSize.heading,
-    lineHeight: lineHeight.heading,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
+  title: { fontSize: 30, lineHeight: 36, fontWeight: '700', color: colors.text },
+  lead: { marginTop: -spacing.sm, fontSize: 17, lineHeight: 24, color: colors.textSecondary },
   fields: { gap: spacing.md },
-  photo: {
-    minHeight: sizes.skeletonRow * 2,
-    padding: spacing.lg,
-    borderRadius: radii.lg,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.border,
-    justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.surface,
-  },
-  photoTaken: {
-    borderStyle: 'solid',
-    borderColor: colors.success,
-    backgroundColor: colors.successSoft,
-  },
-  photoLabel: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
-  photoState: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textMuted },
+  shots: { flexDirection: 'row', gap: spacing.md },
   input: {
     minHeight: sizes.button,
     borderRadius: radii.md,
