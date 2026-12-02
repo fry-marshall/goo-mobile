@@ -130,7 +130,7 @@ function RoundButton({
 
 /**
  * As in the prototype, each field shows once the one before is filled: the brand, then the
- * model, then the year, gearbox and seats, the type and the plate.
+ * model, then the year and the gearbox, the seats, the type, and last the plate.
  */
 function CarFields({
   draft,
@@ -168,7 +168,7 @@ function CarFields({
                 />
               </View>
             </View>
-            <View style={[styles.cardRow, styles.cardLine]}>
+            <View style={[styles.cardRow, draft.transmission ? styles.cardLine : null]}>
               <Text style={styles.cardLabel}>Boîte</Text>
               <Segmented
                 options={TRANSMISSIONS}
@@ -176,39 +176,45 @@ function CarFields({
                 onChange={(transmission) => update({ transmission })}
               />
             </View>
-            <View style={styles.cardRow}>
-              <Text style={styles.cardLabel}>Places</Text>
-              <Segmented
-                options={SEATS}
-                value={draft.seats}
-                onChange={(seats) => update({ seats })}
-              />
-            </View>
-          </View>
-          <Section title="Type de voiture">
-            <View style={styles.choices}>
-              {VEHICLE_TYPES.map(([value, label]) => (
-                <Chip
-                  key={value}
-                  label={label}
-                  selected={draft.vehicleType === value}
-                  onPress={() => update({ vehicleType: value })}
+            {draft.transmission ? (
+              <View style={styles.cardRow}>
+                <Text style={styles.cardLabel}>Places</Text>
+                <Segmented
+                  options={SEATS}
+                  value={draft.seats}
+                  onChange={(seats) => update({ seats })}
                 />
-              ))}
-            </View>
-          </Section>
-          <Section title="Plaque d'immatriculation">
-            <TextInput
-              accessibilityLabel="Plaque d'immatriculation"
-              placeholder="Ex. 1234 AB 01"
-              placeholderTextColor={colors.textFaint}
-              value={draft.licensePlate}
-              onChangeText={(licensePlate) => update({ licensePlate })}
-              autoCapitalize="characters"
-              autoCorrect={false}
-              style={styles.input}
-            />
-          </Section>
+              </View>
+            ) : null}
+          </View>
+          {draft.transmission && draft.seats ? (
+            <Section title="Type de voiture">
+              <View style={styles.choices}>
+                {VEHICLE_TYPES.map(([value, label]) => (
+                  <Chip
+                    key={value}
+                    label={label}
+                    selected={draft.vehicleType === value}
+                    onPress={() => update({ vehicleType: value })}
+                  />
+                ))}
+              </View>
+            </Section>
+          ) : null}
+          {draft.transmission && draft.seats && draft.vehicleType ? (
+            <Section title="Plaque d'immatriculation">
+              <TextInput
+                accessibilityLabel="Plaque d'immatriculation"
+                placeholder="Ex. 1234 AB 01"
+                placeholderTextColor={colors.textFaint}
+                value={draft.licensePlate}
+                onChangeText={(licensePlate) => update({ licensePlate })}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                style={styles.input}
+              />
+            </Section>
+          ) : null}
         </>
       ) : null}
     </>
