@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
 import { Linking, Text } from 'react-native';
 
@@ -117,14 +117,15 @@ afterEach(() => {
 
 describe('1. Opening and visitor home — HomeScreen', () => {
   describe('without the location', () => {
-    it('says "Voitures libres à Abidjan" with the count of the API, without an error message', async () => {
+    it('says "Des voitures à Abidjan" without the number of cars nor an error message (Shallmar, 2/12)', async () => {
       mockLocationState.permission = 'denied';
       freeCars(480, 'Plateau');
 
       await renderRoutes(HOME_ROUTES);
 
-      expect(await screen.findByText('Voitures libres à Abidjan')).toBeOnTheScreen();
-      expect(await screen.findByText('480')).toBeOnTheScreen();
+      expect(await screen.findByText('Des voitures à Abidjan')).toBeOnTheScreen();
+      await waitFor(() => expect(countRequests()).not.toHaveLength(0));
+      expect(screen.queryByText('480')).not.toBeOnTheScreen();
       expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
       expect(
         screen.getByRole('button', { name: 'Voir les plus proches de moi' }),
@@ -136,7 +137,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       freeCars(480, 'Plateau');
 
       await renderRoutes(HOME_ROUTES);
-      await screen.findByText('480');
+      await waitFor(() => expect(countRequests()).not.toHaveLength(0));
 
       const [count] = countRequests();
       expect(count?.url.searchParams.get('limit')).toBe('0');
@@ -161,21 +162,23 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       await user.press(await screen.findByRole('button', { name: 'Voir les plus proches de moi' }));
 
       expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalled();
-      expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
-      expect(await screen.findByText('124')).toBeOnTheScreen();
+      expect(await screen.findByText('Des voitures près de vous')).toBeOnTheScreen();
+      expect(await screen.findByText('Cocody')).toBeOnTheScreen();
+      expect(screen.queryByText('124')).not.toBeOnTheScreen();
       expect(screen.getByText('Cocody')).toBeOnTheScreen();
     });
   });
 
   describe('with the location', () => {
-    it('shows the number of free cars from the API (50 km) and the area', async () => {
+    it('shows the area of the cars (50 km), never their number (Shallmar, 2/12)', async () => {
       mockLocationState.permission = 'granted';
       freeCars(124, 'Cocody');
 
       await renderRoutes(HOME_ROUTES);
 
-      expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
-      expect(await screen.findByText('124')).toBeOnTheScreen();
+      expect(await screen.findByText('Des voitures près de vous')).toBeOnTheScreen();
+      expect(await screen.findByText('Cocody')).toBeOnTheScreen();
+      expect(screen.queryByText('124')).not.toBeOnTheScreen();
       expect(screen.getByText('Cocody')).toBeOnTheScreen();
       expect(
         screen.queryByRole('button', { name: 'Voir les plus proches de moi' }),
@@ -187,7 +190,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       freeCars(124, 'Cocody');
 
       await renderRoutes(HOME_ROUTES);
-      await screen.findByText('124');
+      await screen.findByText('Cocody');
 
       const count = countRequests().find((request) => request.url.searchParams.has('lat'));
       expect(count?.url.searchParams.get('lat')).toBe('5.3599');
@@ -303,7 +306,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(await screen.findByText("Remise des clés aujourd'hui")).toBeOnTheScreen();
       expect(screen.getByText('Koffi')).toBeOnTheScreen();
       expect(screen.queryByText(/a dit oui · à payer/)).not.toBeOnTheScreen();
-      expect(screen.queryByText('Voitures libres près de vous')).not.toBeOnTheScreen();
+      expect(screen.queryByText('Des voitures près de vous')).not.toBeOnTheScreen();
     });
 
     it('shows the requests to answer with the most the owner gets, from the API', async () => {
@@ -377,8 +380,9 @@ describe('1. Opening and visitor home — HomeScreen', () => {
 
       await renderRoutes(HOME_ROUTES);
 
-      expect(await screen.findByText('Voitures libres près de vous')).toBeOnTheScreen();
-      expect(await screen.findByText('124')).toBeOnTheScreen();
+      expect(await screen.findByText('Des voitures près de vous')).toBeOnTheScreen();
+      expect(await screen.findByText('Cocody')).toBeOnTheScreen();
+      expect(screen.queryByText('124')).not.toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Trouver une voiture' })).toBeOnTheScreen();
     });
   });

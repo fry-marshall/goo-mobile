@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { UserMeResponseDto, UserMeResponseDtoIdentityStatus } from '@/api/generated/model';
 import { Avatar } from '@/components/avatar';
 import { displayName } from '@/features/account/display-name';
+import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { ListRow } from '@/components/list-row';
@@ -82,12 +83,14 @@ function Account({ user }: { user: UserMeResponseDto }) {
         <ListRow title="Vos données et confidentialité" onPress={go('/privacy')} />
       </View>
 
-      <Button
-        label="Se déconnecter"
-        variant="ghost"
-        loading={isPending}
-        onPress={() => setConfirming(true)}
-      />
+      <BottomActions>
+        <Button
+          label="Se déconnecter"
+          variant="ghost"
+          loading={isPending}
+          onPress={() => setConfirming(true)}
+        />
+      </BottomActions>
 
       <Dialog
         visible={confirming}

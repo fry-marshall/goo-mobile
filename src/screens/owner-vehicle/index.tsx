@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ApiError } from '@/api/fetcher';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
+import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { QueryState } from '@/components/query-state';
@@ -206,13 +207,15 @@ export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
                 onPause={() => setPaused(true)}
               />
             ) : null}
-            <Button
-              label="Supprimer cette voiture"
-              variant="danger"
-              loading={remove.isPending}
-              needsNetwork
-              onPress={() => setConfirming(true)}
-            />
+            <BottomActions>
+              <Button
+                label="Supprimer cette voiture"
+                variant="danger"
+                loading={remove.isPending}
+                needsNetwork
+                onPress={() => setConfirming(true)}
+              />
+            </BottomActions>
           </View>
         )}
       </QueryState>
@@ -231,7 +234,7 @@ export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  body: { gap: spacing.md },
+  body: { flexGrow: 1, gap: spacing.md },
   title: {
     fontSize: fontSize.heading,
     lineHeight: lineHeight.heading,

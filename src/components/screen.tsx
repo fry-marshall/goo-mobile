@@ -53,7 +53,8 @@ export function Screen({
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
-  content: { padding: spacing.xl, gap: spacing.lg },
+  // flexGrow: a page can push its actions to the bottom (BottomActions).
+  content: { flexGrow: 1, padding: spacing.xl, gap: spacing.lg },
   footer: {
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,

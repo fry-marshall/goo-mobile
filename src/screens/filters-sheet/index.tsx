@@ -3,7 +3,6 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type {
-  FacetCountDto,
   VehiclesFindAvailableSeats,
   VehiclesFindAvailableTransmission,
   VehiclesFindAvailableTypesItem,
@@ -28,25 +27,14 @@ const SEATS: readonly { value: VehiclesFindAvailableSeats; label: string }[] = [
   { value: 5, label: '5' },
   { value: 7, label: '7 et +' },
 ];
-// `facet` is the name of the range in the counts of the API (price_ranges).
-const PRICES: readonly { value: PriceRange; facet: string; label: string; detail: string }[] = [
-  { value: 'small', facet: '0-20000', label: 'Petit prix', detail: "jusqu'à 20 000 F" },
-  { value: 'medium', facet: '20000-40000', label: 'Moyen', detail: '20 à 40 000 F' },
-  { value: 'comfort', facet: '40000+', label: 'Confort', detail: '40 000 F et +' },
+const PRICES: readonly { value: PriceRange; label: string; detail: string }[] = [
+  { value: 'small', label: 'Petit prix', detail: "jusqu'à 20 000 F" },
+  { value: 'medium', label: 'Moyen', detail: '20 à 40 000 F' },
+  { value: 'comfort', label: 'Confort', detail: '40 000 F et +' },
 ];
 
 function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-}
-
-/** A choice is greyed when the API counts no car for it, unless it is already chosen. */
-function isEmptyChoice(
-  facets: readonly FacetCountDto[] | undefined,
-  value: string,
-  selected: boolean,
-): boolean {
-  if (!facets || selected) return false;
-  return (facets.find((facet) => facet.value === value)?.count ?? 0) === 0;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -94,7 +82,6 @@ export function FiltersSheetScreen() {
                 key={type}
                 label={VEHICLE_TYPE_LABELS[type]}
                 selected={selected}
-                disabled={isEmptyChoice(facets?.types, type, selected)}
                 onPress={() => update({ types: toggle(draft.types, type) })}
               />
             );
@@ -109,7 +96,6 @@ export function FiltersSheetScreen() {
                   key={brand.value}
                   label={brand.value}
                   selected={selected}
-                  disabled={isEmptyChoice(facets.brands, brand.value, selected)}
                   onPress={() => update({ brands: toggle(draft.brands, brand.value) })}
                 />
               );
@@ -124,7 +110,6 @@ export function FiltersSheetScreen() {
                 key={transmission}
                 label={TRANSMISSION_LABELS[transmission]}
                 selected={selected}
-                disabled={isEmptyChoice(facets?.transmissions, transmission, selected)}
                 onPress={() => update({ transmission: selected ? null : transmission })}
               />
             );
@@ -138,7 +123,6 @@ export function FiltersSheetScreen() {
                 key={seats.value}
                 label={seats.label}
                 selected={selected}
-                disabled={isEmptyChoice(facets?.seats, String(seats.value), selected)}
                 onPress={() => update({ seats: selected ? null : seats.value })}
               />
             );
@@ -153,7 +137,6 @@ export function FiltersSheetScreen() {
                 label={price.label}
                 detail={price.detail}
                 selected={selected}
-                disabled={isEmptyChoice(facets?.price_ranges, price.facet, selected)}
                 onPress={() => update({ priceRange: selected ? null : price.value })}
               />
             );

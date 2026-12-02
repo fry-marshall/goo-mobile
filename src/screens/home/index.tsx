@@ -64,7 +64,6 @@ export function HomeScreen() {
     }
     return (
       <HomeHeader
-        freeCount={banner.count}
         area={banner.area}
         hasLocation={location !== null}
         onAskLocation={() => void request()}

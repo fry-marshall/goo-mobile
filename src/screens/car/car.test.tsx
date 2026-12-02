@@ -68,6 +68,32 @@ afterEach(() => {
 });
 
 describe('2. Find a car — CarScreen', () => {
+  describe('shows the photos, the year, the gearbox, the seats and the price per day (Shallmar, 2/12)', () => {
+    it('shows the 4 photos, swiped sideways, with « 1 / 4 »', async () => {
+      offersOfApi([SELF_CITY]);
+      await openCar();
+
+      expect(screen.getAllByLabelText(/^Photo \d sur 4$/)).toHaveLength(4);
+      expect(screen.getByText('1 / 4')).toBeOnTheScreen();
+    });
+
+    it('shows Année 2018, Boîte Automatique, Places 5, Type Berline', async () => {
+      offersOfApi([SELF_CITY]);
+      await openCar();
+
+      for (const text of ['Année', '2018', 'Boîte', 'Automatique', 'Places', '5', 'Berline']) {
+        expect(screen.getByText(text)).toBeOnTheScreen();
+      }
+    });
+
+    it('shows the price per day of the chosen offer', async () => {
+      offersOfApi([SELF_CITY]);
+      await openCar();
+
+      expect(screen.getByText(`${formatAmount(25000)} / jour`)).toBeOnTheScreen();
+    });
+  });
+
   describe('shows "Qui conduit ?" only when the car has both offers', () => {
     it('asks "Qui conduit ?" with the daily price of each offer', async () => {
       offersOfApi([SELF_CITY, SELF_OUTSIDE, DRIVER_CITY]);
