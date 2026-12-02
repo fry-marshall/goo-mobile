@@ -1,9 +1,11 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
-// GoO's WhatsApp number, E.164 without "+" (public, set per EAS environment).
+// GoO's WhatsApp, +225 01 70 95 99 28 (Shallmar, 2/12). EXPO_PUBLIC_GOO_WHATSAPP may override it.
+export const GOO_WHATSAPP = '2250170959928';
+
 function gooWhatsAppNumber(): string {
-  return (process.env.EXPO_PUBLIC_GOO_WHATSAPP ?? '').replace(/\D/g, '');
+  return (process.env.EXPO_PUBLIC_GOO_WHATSAPP ?? '').replace(/\D/g, '') || GOO_WHATSAPP;
 }
 
 function digits(e164: string): string {
