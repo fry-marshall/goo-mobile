@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { EmptyState } from '@/components/empty-state';
+import { OperatorBadge } from '@/components/operator-badge';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { showToast } from '@/components/toast';
@@ -14,7 +15,7 @@ import { useDeletePayoutAccount, usePayoutAccounts } from '@/features/account/us
 import { getErrorMessage } from '@/features/errors/messages';
 import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { formatPhone } from '@/lib/phone';
-import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 function AccountRow({
@@ -30,18 +31,25 @@ function AccountRow({
   const phone = formatPhone(account.phone);
   return (
     <View style={styles.row}>
+      <OperatorBadge operator={account.operator} />
       <View style={styles.texts}>
-        <Text style={styles.operator}>{operator}</Text>
         <Text style={styles.phone}>{phone}</Text>
+        <Text style={styles.operator}>{operator}</Text>
       </View>
-      <Button
-        label="Supprimer"
+      <Pressable
+        accessibilityRole="button"
         accessibilityLabel={`Supprimer ${operator} ${phone}`}
-        variant="link"
-        loading={deleting}
-        needsNetwork
+        accessibilityState={{ busy: deleting, disabled: deleting }}
+        disabled={deleting}
+        hitSlop={spacing.sm}
         onPress={onDelete}
-      />
+      >
+        {deleting ? (
+          <ActivityIndicator color={colors.textMuted} />
+        ) : (
+          <Text style={styles.delete}>Supprimer</Text>
+        )}
+      </Pressable>
     </View>
   );
 }
@@ -67,8 +75,8 @@ export function PayoutAccountsScreen() {
 
   return (
     <Screen
-      title="Mes numéros pour l'argent"
-      subtitle="GoO envoie vos gains sur ces numéros mobile money."
+      title="Où recevoir mon argent"
+      subtitle="GoO envoie vos gains sur ces numéros."
       footer={<Button label="Ajouter un numéro" onPress={addNumber} />}
     >
       <QueryState
@@ -105,15 +113,20 @@ export function PayoutAccountsScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: {
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
+  list: { gap: spacing.sm },
+  row: {
+    height: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: colors.roundBorder,
     backgroundColor: colors.surface,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  texts: { flex: 1, gap: spacing.xxs },
-  operator: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  phone: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
+  texts: { flex: 1 },
+  phone: { fontSize: 16, lineHeight: 20, fontWeight: '700', color: colors.text },
+  operator: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  delete: { fontSize: 14, fontWeight: '600', color: colors.danger },
 });

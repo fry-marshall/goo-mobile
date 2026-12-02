@@ -10,7 +10,8 @@ import type {
 } from '@/api/generated/model';
 import { getUsersFindPayoutAccountsQueryKey } from '@/api/generated/users/users';
 import { Button } from '@/components/button';
-import { Chip } from '@/components/chip';
+import { OperatorBadge } from '@/components/operator-badge';
+import { OperatorChoices } from '@/components/operator-choices';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { Skeleton } from '@/components/skeleton';
@@ -29,11 +30,6 @@ import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 import { Text, TextInput } from '@/components/text';
 
 export type VehiclePayoutScreenProps = { vehicleId?: string };
-
-const OPERATORS = Object.entries(PAYOUT_OPERATOR_LABELS) as [
-  CreatePayoutAccountDtoOperator,
-  string,
-][];
 
 const IVORIAN_DIAL_CODE = COUNTRIES.find((country) => country.code === 'CI')?.dialCode ?? '+225';
 
@@ -60,16 +56,7 @@ function NewNumber({
 }) {
   return (
     <View style={styles.block}>
-      <View style={styles.choices}>
-        {OPERATORS.map(([value, label]) => (
-          <Chip
-            key={value}
-            label={label}
-            selected={operator === value}
-            onPress={() => onOperator(value)}
-          />
-        ))}
-      </View>
+      <OperatorChoices value={operator} onChange={onOperator} />
       <TextInput
         accessibilityLabel="Numéro"
         placeholder="07 00 00 00 00"
@@ -103,8 +90,12 @@ function AccountChoice({
       onPress={onPress}
       style={[styles.account, selected ? styles.accountSelected : null]}
     >
-      <Text style={styles.accountOperator}>{label}</Text>
-      <Text style={styles.accountPhone}>{phone}</Text>
+      <OperatorBadge operator={account.operator} />
+      <View style={styles.accountTexts}>
+        <Text style={styles.accountPhone}>{phone}</Text>
+        <Text style={styles.accountOperator}>{label}</Text>
+      </View>
+      <View style={[styles.radio, selected ? styles.radioOn : null]} />
     </Pressable>
   );
 }
@@ -285,18 +276,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   account: {
-    minHeight: sizes.button,
+    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
+    gap: spacing.md,
+    paddingHorizontal: 14,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: colors.roundBorder,
     backgroundColor: colors.surface,
   },
-  accountSelected: { borderColor: colors.ink, backgroundColor: colors.primaryTint },
-  accountOperator: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
-  accountPhone: { fontSize: fontSize.body, color: colors.textSecondary },
+  accountSelected: {
+    borderWidth: 2,
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryTint,
+  },
+  accountTexts: { flex: 1 },
+  accountPhone: { fontSize: 16, lineHeight: 20, fontWeight: '700', color: colors.text },
+  accountOperator: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: '#C9C5BE' },
+  radioOn: { borderWidth: 7, borderColor: colors.primary },
   error: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.danger },
 });
