@@ -9,6 +9,6 @@ import type { CreatePayoutAccountDtoOperator } from './createPayoutAccountDtoOpe
 
 export interface CreatePayoutAccountDto {
   operator: CreatePayoutAccountDtoOperator;
-  /** An Ivorian number */
+  /** An Ivorian number (+225), in international format; another country answers 400 PAYOUT_PHONE_NOT_IVORIAN */
   phone: string;
 }

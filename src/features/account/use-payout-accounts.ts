@@ -5,6 +5,7 @@ import {
   useUsersCreatePayoutAccount,
   useUsersDeletePayoutAccount,
   useUsersFindPayoutAccounts,
+  useUsersUpdatePayoutAccount,
 } from '@/api/generated/users/users';
 
 export function usePayoutAccounts() {
@@ -24,4 +25,10 @@ export function useAddPayoutAccount() {
 export function useDeletePayoutAccount() {
   const refresh = useRefreshPayoutAccounts();
   return useUsersDeletePayoutAccount({ mutation: { onSuccess: () => void refresh() } });
+}
+
+/** Same id: the cars paid on this number keep it (PUT /users/me/payout-accounts/:id). */
+export function useUpdatePayoutAccount() {
+  const refresh = useRefreshPayoutAccounts();
+  return useUsersUpdatePayoutAccount({ mutation: { onSuccess: () => void refresh() } });
 }

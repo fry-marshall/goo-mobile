@@ -5,7 +5,6 @@
  * API description
  * OpenAPI spec version: 1.0
  */
-import type { RenterPaymentItemDtoPaidAt } from './renterPaymentItemDtoPaidAt';
 import type { RenterPaymentItemDtoPaymentMethod } from './renterPaymentItemDtoPaymentMethod';
 import type { RenterPaymentItemDtoStatus } from './renterPaymentItemDtoStatus';
 import type { RenterPaymentRentalDto } from './renterPaymentRentalDto';
@@ -17,7 +16,7 @@ export interface RenterPaymentItemDto {
   amount: number;
   status: RenterPaymentItemDtoStatus;
   /** @nullable */
-  paid_at: RenterPaymentItemDtoPaidAt;
+  paid_at: string | null;
   /**
      * Method of the successful attempt, null until paid
      * @nullable

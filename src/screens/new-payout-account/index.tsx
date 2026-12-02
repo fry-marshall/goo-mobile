@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import type { CreatePayoutAccountDtoOperator } from '@/api/generated/model';
+import type { CreatePayoutAccountDtoOperator, PayoutAccountDto } from '@/api/generated/model';
 import { getUsersFindPayoutAccountsQueryKey } from '@/api/generated/users/users';
 import { Button } from '@/components/button';
 import { OperatorChoices } from '@/components/operator-choices';
@@ -11,7 +11,10 @@ import { Screen } from '@/components/screen';
 import { showToast } from '@/components/toast';
 import { ACCOUNT_ERROR_MESSAGES } from '@/features/account/messages';
 import { useMe } from '@/features/account/use-me';
-import { useAddPayoutAccount } from '@/features/account/use-payout-accounts';
+import {
+  useAddPayoutAccount,
+  useUpdatePayoutAccount,
+} from '@/features/account/use-payout-accounts';
 import { getErrorMessage } from '@/features/errors/messages';
 import { COUNTRIES, isCompleteNumber, toE164 } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
@@ -29,26 +32,48 @@ function groupByTwo(digits: string): string {
   return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
 }
 
-export function NewPayoutAccountScreen() {
+function leave() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/account/payout-accounts');
+}
+
+/** Adds a number, or changes `account` when given (Shallmar, 2/12: « modifier le numéro »). */
+export function NewPayoutAccountScreen({ account }: { account?: PayoutAccountDto } = {}) {
   const queryClient = useQueryClient();
   const me = useMe();
   const addAccount = useAddPayoutAccount();
-  const [operator, setOperator] = useState<CreatePayoutAccountDtoOperator | null>(null);
+  const updateAccount = useUpdatePayoutAccount();
+  const saving = account ? updateAccount : addAccount;
+  const [operator, setOperator] = useState<CreatePayoutAccountDtoOperator | null>(
+    account?.operator ?? null,
+  );
   const [digits, setDigits] = useState<string | null>(null);
 
-  const phoneDigits = digits ?? nationalDigits(me.data?.phone);
+  const phoneDigits = digits ?? nationalDigits(account?.phone ?? me.data?.phone);
   const ready = operator !== null && isCompleteNumber('CI', phoneDigits);
 
   function submit() {
-    if (!operator || addAccount.isPending) return;
+    if (!operator || saving.isPending) return;
+    const data = { operator, phone: toE164('CI', phoneDigits) };
+    if (account) {
+      updateAccount.mutate(
+        { id: account.id, data },
+        {
+          onSuccess: () => {
+            showToast('Numéro modifié');
+            leave();
+          },
+        },
+      );
+      return;
+    }
     addAccount.mutate(
-      { data: { operator, phone: toE164('CI', phoneDigits) } },
+      { data },
       {
         onSuccess: () => {
           void queryClient.invalidateQueries({ queryKey: getUsersFindPayoutAccountsQueryKey() });
           showToast('Numéro ajouté');
-          if (router.canGoBack()) router.back();
-          else router.replace('/account/payout-accounts');
+          leave();
         },
       },
     );
@@ -56,20 +81,20 @@ export function NewPayoutAccountScreen() {
 
   return (
     <Screen
-      title="Ajouter un numéro"
+      title={account ? 'Modifier le numéro' : 'Ajouter un numéro'}
       subtitle="Un numéro mobile money de Côte d'Ivoire, pour recevoir vos gains."
       keyboardAware
       footer={
         <>
-          {addAccount.isError ? (
+          {saving.isError ? (
             <Text accessibilityRole="alert" style={styles.error}>
-              {getErrorMessage(addAccount.error, ACCOUNT_ERROR_MESSAGES)}
+              {getErrorMessage(saving.error, ACCOUNT_ERROR_MESSAGES)}
             </Text>
           ) : null}
           <Button
-            label="Ajouter ce numéro"
+            label={account ? 'Enregistrer' : 'Ajouter ce numéro'}
             disabled={!ready}
-            loading={addAccount.isPending}
+            loading={saving.isPending}
             needsNetwork
             onPress={submit}
           />

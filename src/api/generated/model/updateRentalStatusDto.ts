@@ -10,6 +10,6 @@ import type { UpdateRentalStatusDtoStatus } from './updateRentalStatusDtoStatus'
 export interface UpdateRentalStatusDto {
   /** New status for the rental */
   status: UpdateRentalStatusDtoStatus;
-  /** Reason for rejection or cancellation */
+  /** Reason for rejection or cancellation (optional) */
   reason?: string;
 }
