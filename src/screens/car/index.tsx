@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -11,6 +11,7 @@ import { returnDateTime } from '@/features/search/day-choices';
 import { useSearchStore } from '@/features/search/search-store';
 import { useVehiclePage } from '@/features/search/use-vehicle-page';
 import { useSessionStore } from '@/features/session/session-store';
+import { TRANSMISSION_LABELS, VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import { formatAmount, formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
@@ -22,6 +23,49 @@ export type CarScreenProps = { id: string };
 type Choice = { withDriver: boolean; outsideCity: boolean };
 
 const PHOTO_HEIGHT = sizes.skeletonCard * 1.6;
+
+/** All the photos of the car, one per screen width, swiped sideways, with « 2 / 4 ». */
+function Photos({ urls }: { urls: readonly string[] }) {
+  const { width } = useWindowDimensions();
+  const [index, setIndex] = useState(0);
+  if (urls.length === 0) return <View style={styles.photo} />;
+  return (
+    <View>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(event) =>
+          setIndex(Math.round(event.nativeEvent.contentOffset.x / width))
+        }
+      >
+        {urls.map((url, i) => (
+          <Image
+            key={url}
+            accessibilityLabel={`Photo ${i + 1} sur ${urls.length}`}
+            source={url}
+            style={[styles.photo, { width }]}
+            contentFit="cover"
+          />
+        ))}
+      </ScrollView>
+      {urls.length > 1 ? (
+        <View style={styles.counter}>
+          <Text style={styles.counterText}>{`${index + 1} / ${urls.length}`}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function Spec({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.spec}>
+      <Text style={styles.specLabel}>{label}</Text>
+      <Text style={styles.specValue}>{value}</Text>
+    </View>
+  );
+}
 
 export function CarScreen({ id }: CarScreenProps) {
   const startDate = useSearchStore((state) => state.startDate);
@@ -44,7 +88,6 @@ export function CarScreen({ id }: CarScreenProps) {
             findOffer(vehicle.offers, current.withDriver, current.outsideCity) ??
             findOffer(vehicle.offers, current.withDriver, false);
           const total = offer?.total_price;
-          const photo = vehicle.photos[0]?.url;
           const note = vehicle.owner.average_note;
 
           function request() {
@@ -68,11 +111,7 @@ export function CarScreen({ id }: CarScreenProps) {
           return (
             <>
               <ScrollView contentContainerStyle={styles.content}>
-                <View style={styles.photo}>
-                  {photo ? (
-                    <Image source={photo} style={StyleSheet.absoluteFill} contentFit="cover" />
-                  ) : null}
-                </View>
+                <Photos urls={vehicle.photos.map((photo) => photo.url)} />
                 <View style={styles.body}>
                   <View style={styles.titleBlock}>
                     <Text accessibilityRole="header" style={styles.name}>
@@ -82,6 +121,17 @@ export function CarScreen({ id }: CarScreenProps) {
                       {`${vehicle.area} · chez ${vehicle.owner.display_name}`}
                       {note !== null ? <Text style={styles.note}>{` ★ ${note}`}</Text> : null}
                     </Text>
+                    {offer ? (
+                      <Text
+                        style={styles.daily}
+                      >{`${formatAmount(offer.daily_price)} / jour`}</Text>
+                    ) : null}
+                  </View>
+                  <View style={[styles.card, styles.specs]}>
+                    <Spec label="Année" value={String(vehicle.year)} />
+                    <Spec label="Boîte" value={TRANSMISSION_LABELS[vehicle.transmission]} />
+                    <Spec label="Places" value={String(vehicle.nb_seats)} />
+                    <Spec label="Type" value={VEHICLE_TYPE_LABELS[vehicle.vehicle_type]} />
                   </View>
                   <View style={styles.card}>
                     {startDate ? (
@@ -151,6 +201,31 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
   note: { color: colors.primaryStrong, fontWeight: '700' },
+  daily: {
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  counter: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+  },
+  counterText: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
+  specs: { flexDirection: 'row', justifyContent: 'space-between' },
+  spec: { flex: 1, alignItems: 'center', gap: spacing.xxs },
+  specLabel: { fontSize: fontSize.caption, color: colors.textMuted },
+  specValue: {
+    fontSize: fontSize.body,
+    fontWeight: '700',
+    color: colors.text,
+    textAlign: 'center',
+  },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.xl,

@@ -138,6 +138,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/app/(private)/biometrics.tsx`                       | route     |
 | `src/app/unlock.tsx`                                     | route     |
 | `src/components/back-button.tsx`                         | component |
+| `src/components/bottom-actions.tsx`                      | component |
 | `src/features/auth/auth-flow-store.ts`                   | feature   |
 | `src/features/auth/biometrics.ts`                        | feature   |
 | `src/features/auth/messages.ts`                          | feature   |
@@ -341,6 +342,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/app/(private)/account/payout-accounts/new.tsx`          | route   |
 | `src/app/(private)/account/pin.tsx`                          | route   |
 | `src/app/(public)/privacy.tsx`                               | route   |
+| `src/features/account/display-name.ts`                       | feature |
 | `src/features/account/messages.ts`                           | feature |
 | `src/features/account/use-change-pin.ts`                     | feature |
 | `src/features/account/use-me.ts`                             | feature |

@@ -34,40 +34,69 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
   ];
 }
 
+/** Up to 5 rounds on one line; more go on two even lines (3 + 3), never one alone. */
+function lines(list: Round[]): Round[][] {
+  if (list.length <= 5) return [list];
+  const half = Math.ceil(list.length / 2);
+  return [list.slice(0, half), list.slice(half)];
+}
+
 export function ActionRounds(props: ActionRoundsProps) {
+  const all = lines(rounds(props));
+  const perLine = all[0]?.length ?? 0;
   return (
-    <View style={styles.row}>
-      {rounds(props).map((round) => {
-        const count = round.count ?? 0;
-        return (
-          <Pressable
-            key={round.label}
-            accessibilityRole="button"
-            accessibilityLabel={count > 0 ? `${round.label}, ${count} à faire` : round.label}
-            onPress={round.onPress}
-            style={styles.round}
-          >
-            <View style={styles.circle}>
-              <Text style={styles.icon}>{round.icon}</Text>
-              {count > 0 ? (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{String(count)}</Text>
-                </View>
-              ) : null}
-            </View>
-            <Text style={styles.label} numberOfLines={2}>
-              {round.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+    <View style={styles.card}>
+      {all.map((line, index) => (
+        <View key={index} style={styles.row}>
+          {line.map((round) => (
+            <RoundButton key={round.label} round={round} />
+          ))}
+          {/* Empty places keep the rounds of a shorter line under those above. */}
+          {Array.from({ length: perLine - line.length }, (_, i) => (
+            <View key={`empty-${i}`} style={styles.round} />
+          ))}
+        </View>
+      ))}
     </View>
   );
 }
 
+function RoundButton({ round }: { round: Round }) {
+  const count = round.count ?? 0;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={count > 0 ? `${round.label}, ${count} à faire` : round.label}
+      onPress={round.onPress}
+      style={styles.round}
+    >
+      <View style={styles.circle}>
+        <Text style={styles.icon}>{round.icon}</Text>
+        {count > 0 ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{String(count)}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={styles.label} numberOfLines={2}>
+        {round.label}
+      </Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'center' },
-  round: { width: sizes.round + spacing.xxl, alignItems: 'center', gap: spacing.xs },
+  card: {
+    gap: spacing.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
+  row: { flexDirection: 'row' },
+  round: { flex: 1, alignItems: 'center', gap: spacing.xs },
   circle: {
     width: sizes.round,
     height: sizes.round,

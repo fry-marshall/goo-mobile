@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RentalAsRenterItemDto } from '@/api/generated/model';
+import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { Money } from '@/components/money';
@@ -103,22 +104,24 @@ function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
           <Line label="Son numéro" value={formatPhone(owner.phone)} />
         ) : null}
       </View>
-      {stepButton()}
-      {isPaid && payment ? (
-        <Button
-          label="Voir le reçu"
-          variant="ghost"
-          onPress={() => router.push(`/payments/${payment.id}` as Href)}
-        />
-      ) : null}
-      {canCancel ? (
-        <Button
-          label="Annuler ma demande"
-          variant="link"
-          onPress={() => setConfirming(true)}
-          loading={cancel.isPending}
-        />
-      ) : null}
+      <BottomActions>
+        {stepButton()}
+        {isPaid && payment ? (
+          <Button
+            label="Voir le reçu"
+            variant="ghost"
+            onPress={() => router.push(`/payments/${payment.id}` as Href)}
+          />
+        ) : null}
+        {canCancel ? (
+          <Button
+            label="Annuler ma demande"
+            variant="link"
+            onPress={() => setConfirming(true)}
+            loading={cancel.isPending}
+          />
+        ) : null}
+      </BottomActions>
       {confirming ? (
         <Sheet
           title={`Annuler votre demande ? ${owner.display_name} sera prévenu.`}
@@ -173,7 +176,7 @@ export function RentalDetailScreen({ id }: RentalDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.lg },
+  content: { flexGrow: 1, gap: spacing.lg },
   photo: {
     width: '100%',
     height: sizes.skeletonCard,

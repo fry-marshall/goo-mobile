@@ -2,6 +2,7 @@ import { router, type Href } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto } from '@/api/generated/model';
+import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { Money } from '@/components/money';
@@ -90,23 +91,27 @@ function OwnerRental({ rental }: { rental: RentalAsOwnerItemDto }) {
         </View>
       </View>
       {showsContact && renter.phone ? <RenterContact name={name} phone={renter.phone} /> : null}
-      {rental.status === 'paid' ? (
-        <Button
-          label="Le client est là"
-          onPress={() => router.push(`/owner-rentals/${rental.id}/handover` as Href)}
-        />
-      ) : null}
-      {isInProgress ? (
-        <>
-          <Text style={styles.detail}>{`Quand ${name} vous rend les clés, touchez le bouton`}</Text>
+      <BottomActions>
+        {rental.status === 'paid' ? (
           <Button
-            label="La voiture est rendue"
-            onPress={confirmReturn.confirmReturn}
-            loading={confirmReturn.isPending}
-            needsNetwork
+            label="Le client est là"
+            onPress={() => router.push(`/owner-rentals/${rental.id}/handover` as Href)}
           />
-        </>
-      ) : null}
+        ) : null}
+        {isInProgress ? (
+          <>
+            <Text
+              style={styles.detail}
+            >{`Quand ${name} vous rend les clés, touchez le bouton`}</Text>
+            <Button
+              label="La voiture est rendue"
+              onPress={confirmReturn.confirmReturn}
+              loading={confirmReturn.isPending}
+              needsNetwork
+            />
+          </>
+        ) : null}
+      </BottomActions>
     </View>
   );
 }
@@ -135,7 +140,7 @@ export function OwnerRentalScreen({ id }: OwnerRentalScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: spacing.lg },
+  content: { flexGrow: 1, gap: spacing.lg },
   title: {
     fontSize: fontSize.heading,
     lineHeight: lineHeight.heading,

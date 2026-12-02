@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RenterPaymentItemDto } from '@/api/generated/model';
+import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
@@ -46,20 +47,22 @@ function PaymentDetail({ payment }: { payment: RenterPaymentItemDto }) {
         {/* The receipt number is the payment reference (D-017). */}
         <Line label="N° de reçu" value={payment.reference} />
       </View>
-      {payment.status === 'success' ? (
-        <Button
-          label="Télécharger le reçu"
-          onPress={download}
-          loading={receipt.isDownloading}
-          needsNetwork
-        />
-      ) : null}
-      {receipt.error && !receipt.isDownloading ? (
-        <ErrorState
-          message={getErrorMessage(receipt.error, RECEIPT_ERROR_MESSAGES)}
-          onRetry={download}
-        />
-      ) : null}
+      <BottomActions>
+        {payment.status === 'success' ? (
+          <Button
+            label="Télécharger le reçu"
+            onPress={download}
+            loading={receipt.isDownloading}
+            needsNetwork
+          />
+        ) : null}
+        {receipt.error && !receipt.isDownloading ? (
+          <ErrorState
+            message={getErrorMessage(receipt.error, RECEIPT_ERROR_MESSAGES)}
+            onRetry={download}
+          />
+        ) : null}
+      </BottomActions>
     </View>
   );
 }
@@ -97,7 +100,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
   },
-  content: { gap: spacing.lg },
+  content: { flexGrow: 1, gap: spacing.lg },
   state: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
   lines: { gap: spacing.md },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.lg },

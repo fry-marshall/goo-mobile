@@ -118,11 +118,11 @@ describe('2. Find a car — FiltersSheetScreen', () => {
     });
   });
 
-  describe('greys a choice that gives no car, from the API facets', () => {
-    it('disables "Camion", which gives no car', async () => {
+  describe('never greys a choice (Shallmar, 2/12)', () => {
+    it('keeps "Camion" pressable even when the API counts no car', async () => {
       await openSheet();
 
-      expect(screen.getByRole('button', { name: /^Camion/ })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /^Camion/ })).toBeEnabled();
       expect(screen.getByRole('button', { name: /^SUV/ })).toBeEnabled();
     });
   });
