@@ -26,7 +26,7 @@ const ROUTES = {
   'account/index': () => <Text>Mon compte</Text>,
 };
 
-const ONLY_GOO = 'Seul GoO la voit. Les clients ne la voient jamais.';
+const ONLY_GOO = 'Seul GoO la voit, pour vérifier votre compte. Les clients ne la voient jamais.';
 
 type SentForm = { fields: string[]; rccm: string | null };
 
