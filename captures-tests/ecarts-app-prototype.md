@@ -52,3 +52,11 @@ Instrument Sans est déclarée dans src/theme/tokens.ts mais jamais chargée (au
 
 ## Captures demandées par le coordinateur (main 2f29328)
 cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.png, cap-prix-chauffeur.png, cap-adresse-voiture.png, cap-code-route-question.png, cap-code-route-resultat.png, cap-compte.png, cap-fiche-voiture.png.
+
+## Lot du 2/12, 23 h (main 85c25ef)
+- ✅ Écran « Payer X avec » au prototype : lignes de 70 px, pastille de couleur, chevron (lot3-payer.png). Les vrais logos attendent le « oui logos » de Shallmar.
+- ✅ Pendant les 20 à 30 s de Jeko : « Connexion à Wave… » à la place de la liste (testé ; sur le simulateur Jeko a répondu trop vite pour la capture).
+- ✅ BUG : « Payer » sur la fenêtre « Koffi a dit oui ! » ouvrait le choix du paiement en dessous de la fenêtre, qui restait affichée. La fenêtre se ferme maintenant d'abord.
+- ✅ Temps réel côté app : le socket se reconnecte au retour dans l'app et recharge ce qui a changé pendant la coupure.
+- ⏳ Temps réel côté API : l'API ne poussait rien hors prod, pas même le WebSocket. Correctif dans la PR goo-api #11, à merger par Shallmar.
+- Captures demandées par le coordinateur : lot3-fiche-voiture.png, lot3-ajout-voiture.png, lot3-ajout-voiture-modele.png, lot3-quiz-intro.png, lot3-quiz-question.png.
