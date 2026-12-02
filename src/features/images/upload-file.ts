@@ -1,6 +1,12 @@
+import { File } from 'expo-file-system';
+
 import type { PickedImage } from '@/features/images/compress-image';
 
-/** React Native's FormData takes { uri, name, type } where the generated client types a Blob. */
+/**
+ * The photo as a file part of a multipart body. Expo's fetch only takes Blob parts, never the
+ * old React Native { uri, name, type } object ("Unsupported FormDataPart implementation"):
+ * expo-file-system's File is a Blob that streams the file from the phone.
+ */
 export function toUploadFile(image: PickedImage): Blob {
-  return image as unknown as Blob;
+  return new File(image.uri);
 }
