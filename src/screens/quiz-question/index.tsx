@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -52,6 +52,16 @@ function useReaction(questionId: string | undefined, result: 'right' | 'wrong' |
   return { transform: [{ scale }, { translateX: shift }] };
 }
 
+/** The answers in a new order at each game, so the right one is never always at the same place. */
+function shuffled<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j] as T, result[i] as T];
+  }
+  return result;
+}
+
 const CHEERS = ['Bravo !', 'Bravo ! Bien vu.', 'Bravo ! Parfait.'];
 
 export function QuizQuestionScreen() {
@@ -67,6 +77,12 @@ export function QuizQuestionScreen() {
   const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
   const chosenId = question ? answers[question.id] : undefined;
   const chosen = question?.answers.find((item) => item.id === chosenId);
+  // Drawn again for each question of each game (a new game gives a new order of ids).
+  const shownAnswers = useMemo(
+    () => shuffled(question?.answers ?? []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new draw per question and game
+    [question?.id, order],
+  );
   const reaction = useReaction(question?.id, chosen ? (chosen.correct ? 'right' : 'wrong') : null);
   if (!question) return null;
 
@@ -113,7 +129,7 @@ export function QuizQuestionScreen() {
           {question.question}
         </Text>
         <View style={styles.answers}>
-          {question.answers.map((item) => {
+          {shownAnswers.map((item) => {
             const state = stateOf(item);
             const value = ANSWER_VALUES[state];
             return (
