@@ -67,6 +67,7 @@ export function PendingReminderScreen() {
                 <View style={styles.actions}>
                   <Button
                     label={reminder.actionLabel}
+                    pulse
                     onPress={() => router.replace(reminder.href)}
                   />
                   <Button label="Plus tard" variant="link" onPress={later} />

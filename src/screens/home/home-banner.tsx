@@ -159,7 +159,13 @@ export function HomeBanner({
         ))}
         {view.note ? <Text style={[styles.line, styles.note]}>{view.note}</Text> : null}
       </View>
-      {action ? <Button label={action.label} onPress={() => router.push(action.href)} /> : null}
+      {action ? (
+        <Button
+          label={action.label}
+          pulse={action.label === 'Payer' || action.label === 'Répondre'}
+          onPress={() => router.push(action.href)}
+        />
+      ) : null}
       {view.returnCarId ? <ReturnCarButton rentalId={view.returnCarId} /> : null}
       {otherRentalsCount > 0 ? (
         <Pressable
