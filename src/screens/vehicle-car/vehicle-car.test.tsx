@@ -46,9 +46,9 @@ async function fillCar(user: User) {
   await user.press(await screen.findByRole(CHOICE, { name: 'Toyota' }));
   await user.type(await screen.findByPlaceholderText('Cherchez le modèle'), 'Coro');
   await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
-  await user.press(choice('SUV'));
   await user.press(choice('Automatique'));
   await user.press(choice('5'));
+  await user.press(choice('SUV'));
   await user.type(screen.getByLabelText(/plaque/i), '1234 AB 01');
 }
 
@@ -56,6 +56,12 @@ async function fillCar(user: User) {
 async function pickCorolla(user: User) {
   await user.press(choice('Toyota'));
   await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
+}
+
+/** The gearbox, then the seats: the type of car shows after them. */
+async function pickGearAndSeats(user: User) {
+  await user.press(choice('Automatique'));
+  await user.press(choice('5'));
 }
 
 function continueButton() {
@@ -93,9 +99,9 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
       await user.press(await screen.findByRole(CHOICE, { name: 'Toyota' }));
       await user.type(await screen.findByPlaceholderText('Cherchez le modèle'), 'Coro');
       await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
-      await user.press(choice('SUV'));
       await user.press(choice('Automatique'));
       await user.press(choice('5'));
+      await user.press(choice('SUV'));
 
       expect(continueButton()).toBeDisabled();
     });
@@ -107,8 +113,8 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
       await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
       await user.press(choice('Automatique'));
       await user.press(choice('5'));
-      await user.type(screen.getByLabelText(/plaque/i), '1234 AB 01');
 
+      expect(screen.queryByLabelText(/plaque/i)).not.toBeOnTheScreen();
       expect(continueButton()).toBeDisabled();
     });
 
@@ -154,6 +160,17 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
       expect(await screen.findByRole(CHOICE, { name: 'Mitsubishi' })).toBeOnTheScreen();
     });
 
+    it('shows the seats only after the gearbox, as the prototype', async () => {
+      const { user } = await openCar();
+      await pickCorolla(user);
+
+      expect(choice('Automatique')).toBeOnTheScreen();
+      expect(screen.queryByRole(CHOICE, { name: '5' })).not.toBeOnTheScreen();
+      await user.press(choice('Manuelle'));
+      expect(choice('5')).toBeOnTheScreen();
+      expect(screen.queryByRole(CHOICE, { name: 'SUV' })).not.toBeOnTheScreen();
+    });
+
     it('offers "Utiliser « Lada »" for a brand that is not in the list', async () => {
       const { user } = await openCar();
 
@@ -187,6 +204,8 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
       expect(screen.queryByLabelText(/plaque/i)).not.toBeOnTheScreen();
 
       await pickCorolla(user);
+      await pickGearAndSeats(user);
+      await user.press(choice('Berline'));
 
       expect(screen.getByLabelText(/plaque/i)).toBeOnTheScreen();
     });
@@ -213,6 +232,7 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
     it('offers the 7 types of the API', async () => {
       const { user } = await openCar();
       await pickCorolla(user);
+      await pickGearAndSeats(user);
 
       for (const type of VEHICLE_TYPES) {
         expect(choice(type)).toBeOnTheScreen();
