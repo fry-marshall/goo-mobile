@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type {
   CreateVehicleDtoTransmission,
@@ -13,7 +13,6 @@ import { Chip } from '@/components/chip';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { StepHeader } from '@/components/step-header';
-import { Stepper } from '@/components/stepper';
 import { VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import {
@@ -23,7 +22,7 @@ import {
 } from '@/features/vehicles/new-vehicle-store';
 import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
 import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, sizes, spacing } from '@/theme';
 
 import { BrandModelPicker } from './brand-model-picker';
 import { Text, TextInput } from '@/components/text';
@@ -72,6 +71,67 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
+/** Two or three choices side by side (prototype « .seg »). */
+function Segmented<T extends string | number>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <View style={styles.seg}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={String(option.value)}
+            accessibilityRole="button"
+            accessibilityLabel={option.label}
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            style={[styles.segItem, selected ? styles.segItemOn : null]}
+          >
+            <Text style={[styles.segText, selected ? styles.segTextOn : null]}>{option.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function RoundButton({
+  label,
+  sign,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  sign: '−' | '+';
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      hitSlop={6}
+      onPress={onPress}
+      style={[styles.round, disabled ? styles.roundOff : null]}
+    >
+      <Text style={styles.roundSign}>{sign}</Text>
+    </Pressable>
+  );
+}
+
+/**
+ * As in the prototype, each field shows once the one before is filled: the brand, then the
+ * model, then the year, gearbox and seats, the type and the plate.
+ */
 function CarFields({
   draft,
   update,
@@ -80,75 +140,77 @@ function CarFields({
   update: (patch: Partial<CarDraft>) => void;
 }) {
   const lastYear = new Date().getFullYear() + 1;
-
   return (
     <>
-      <Section title="Marque et modèle">
-        <BrandModelPicker
-          brand={draft.brand}
-          model={draft.model}
-          onChange={({ brand, model }) => update({ brand, model })}
-        />
-      </Section>
-      <Section title="Type de voiture">
-        <View style={styles.choices}>
-          {VEHICLE_TYPES.map(([value, label]) => (
-            <Chip
-              key={value}
-              label={label}
-              selected={draft.vehicleType === value}
-              onPress={() => update({ vehicleType: value })}
+      <BrandModelPicker
+        brand={draft.brand}
+        model={draft.model}
+        onChange={({ brand, model }) => update({ brand, model })}
+      />
+      {draft.brand && draft.model ? (
+        <>
+          <View style={styles.card}>
+            <View style={[styles.cardRow, styles.cardLine]}>
+              <Text style={styles.cardLabel}>Année</Text>
+              <View style={styles.year}>
+                <RoundButton
+                  label="Année d'avant"
+                  sign="−"
+                  disabled={draft.year <= OLDEST_YEAR}
+                  onPress={() => update({ year: draft.year - 1 })}
+                />
+                <Text style={styles.yearText}>{String(draft.year)}</Text>
+                <RoundButton
+                  label="Année d'après"
+                  sign="+"
+                  disabled={draft.year >= lastYear}
+                  onPress={() => update({ year: draft.year + 1 })}
+                />
+              </View>
+            </View>
+            <View style={[styles.cardRow, styles.cardLine]}>
+              <Text style={styles.cardLabel}>Boîte</Text>
+              <Segmented
+                options={TRANSMISSIONS}
+                value={draft.transmission}
+                onChange={(transmission) => update({ transmission })}
+              />
+            </View>
+            <View style={styles.cardRow}>
+              <Text style={styles.cardLabel}>Places</Text>
+              <Segmented
+                options={SEATS}
+                value={draft.seats}
+                onChange={(seats) => update({ seats })}
+              />
+            </View>
+          </View>
+          <Section title="Type de voiture">
+            <View style={styles.choices}>
+              {VEHICLE_TYPES.map(([value, label]) => (
+                <Chip
+                  key={value}
+                  label={label}
+                  selected={draft.vehicleType === value}
+                  onPress={() => update({ vehicleType: value })}
+                />
+              ))}
+            </View>
+          </Section>
+          <Section title="Plaque d'immatriculation">
+            <TextInput
+              accessibilityLabel="Plaque d'immatriculation"
+              placeholder="Ex. 1234 AB 01"
+              placeholderTextColor={colors.textFaint}
+              value={draft.licensePlate}
+              onChangeText={(licensePlate) => update({ licensePlate })}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              style={styles.input}
             />
-          ))}
-        </View>
-      </Section>
-      <Section title="Année">
-        <Stepper
-          value={draft.year}
-          min={OLDEST_YEAR}
-          max={lastYear}
-          label={String(draft.year)}
-          decrementLabel="Année d'avant"
-          incrementLabel="Année d'après"
-          onChange={(year) => update({ year })}
-        />
-      </Section>
-      <Section title="Boîte">
-        <View style={styles.choices}>
-          {TRANSMISSIONS.map(({ value, label }) => (
-            <Chip
-              key={value}
-              label={label}
-              selected={draft.transmission === value}
-              onPress={() => update({ transmission: value })}
-            />
-          ))}
-        </View>
-      </Section>
-      <Section title="Places">
-        <View style={styles.choices}>
-          {SEATS.map(({ value, label }) => (
-            <Chip
-              key={value}
-              label={label}
-              selected={draft.seats === value}
-              onPress={() => update({ seats: value })}
-            />
-          ))}
-        </View>
-      </Section>
-      <Section title="Plaque d'immatriculation">
-        <TextInput
-          accessibilityLabel="Plaque d'immatriculation"
-          placeholder="Ex. 1234 AB 01"
-          placeholderTextColor={colors.textFaint}
-          value={draft.licensePlate}
-          onChangeText={(licensePlate) => update({ licensePlate })}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          style={styles.input}
-        />
-      </Section>
+          </Section>
+        </>
+      ) : null}
     </>
   );
 }
@@ -168,7 +230,7 @@ function NewVehicleCar() {
         />
       }
     >
-      <StepHeader step={1} total={NEW_VEHICLE_STEPS.length} title="La voiture" />
+      <StepHeader step={1} total={NEW_VEHICLE_STEPS.length} title="Quelle voiture ?" />
       <CarFields draft={draft} update={draft.update} />
     </Screen>
   );
@@ -228,20 +290,64 @@ export function VehicleCarScreen({ vehicleId }: VehicleCarScreenProps) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  label: {
-    fontSize: fontSize.small,
-    lineHeight: lineHeight.small,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.textSecondary },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  card: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 2,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: colors.surface,
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+  },
+  cardLine: { borderBottomWidth: 1, borderBottomColor: colors.borderSoft },
+  cardLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
+  year: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  yearText: { width: 48, textAlign: 'center', fontSize: 17, fontWeight: '700', color: colors.text },
+  round: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.roundBorder,
+    backgroundColor: colors.surface,
+  },
+  roundOff: { opacity: 0.4 },
+  roundSign: { fontSize: 18, lineHeight: 20, fontWeight: '700', color: colors.text },
+  seg: {
+    flexDirection: 'row',
+    gap: 2,
+    padding: 3,
+    borderRadius: 10,
+    backgroundColor: colors.roundBorder,
+  },
+  segItem: { height: 32, justifyContent: 'center', paddingHorizontal: spacing.md, borderRadius: 8 },
+  segItemOn: {
+    backgroundColor: colors.surface,
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  segText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
+  segTextOn: { color: colors.text },
   input: {
-    minHeight: sizes.button,
-    borderRadius: radii.md,
+    height: sizes.button,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: colors.border,
     paddingHorizontal: spacing.lg,
-    fontSize: fontSize.bodyLarge,
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.text,
     backgroundColor: colors.surface,
   },

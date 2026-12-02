@@ -52,6 +52,12 @@ async function fillCar(user: User) {
   await user.type(screen.getByLabelText(/plaque/i), '1234 AB 01');
 }
 
+/** The other fields appear once the brand and the model are picked. */
+async function pickCorolla(user: User) {
+  await user.press(choice('Toyota'));
+  await user.press(await screen.findByRole(CHOICE, { name: 'Corolla' }));
+}
+
 function continueButton() {
   return screen.getByRole('button', { name: 'Continuer' });
 }
@@ -176,8 +182,11 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
       expect(await screen.findByRole('button', { name: 'Utiliser « Vitz »' })).toBeOnTheScreen();
     });
 
-    it('asks for the plate', async () => {
-      await openCar();
+    it('asks for the plate once the car is picked', async () => {
+      const { user } = await openCar();
+      expect(screen.queryByLabelText(/plaque/i)).not.toBeOnTheScreen();
+
+      await pickCorolla(user);
 
       expect(screen.getByLabelText(/plaque/i)).toBeOnTheScreen();
     });
@@ -202,7 +211,8 @@ describe('6. Put your car on GoO — VehicleCarScreen', () => {
 
   describe('asks for the type of car, with the types of the API in pills (decision of 30/11)', () => {
     it('offers the 7 types of the API', async () => {
-      await openCar();
+      const { user } = await openCar();
+      await pickCorolla(user);
 
       for (const type of VEHICLE_TYPES) {
         expect(choice(type)).toBeOnTheScreen();

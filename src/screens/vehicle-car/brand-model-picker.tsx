@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
+import { Icon } from '@/components/icon';
 import { BRAND_MODELS, BRAND_SHORTCUTS, SHORTCUTS_COUNT } from '@/features/vehicles/brands';
-import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { colors, sizes, spacing } from '@/theme';
 import { Text, TextInput } from '@/components/text';
 
 export type BrandModelPickerProps = {
@@ -29,10 +30,14 @@ type SearchProps = {
   placeholder: string;
   names: readonly string[];
   shortcuts: readonly string[];
+  /** « Les plus courantes » / « Les plus courants » above the shortcuts. */
+  hint: string;
+  /** Brands in tiles three by three; models in chips. */
+  tiles?: boolean;
   onPick: (name: string) => void;
 };
 
-function NameSearch({ placeholder, names, shortcuts, onPick }: SearchProps) {
+function NameSearch({ placeholder, names, shortcuts, hint, tiles = false, onPick }: SearchProps) {
   const [text, setText] = useState('');
   const typed = text.trim();
   const found = matches(names, shortcuts, text);
@@ -40,19 +45,39 @@ function NameSearch({ placeholder, names, shortcuts, onPick }: SearchProps) {
 
   return (
     <View style={styles.search}>
-      <TextInput
-        accessibilityLabel={placeholder}
-        placeholder={placeholder}
-        placeholderTextColor={colors.textFaint}
-        value={text}
-        onChangeText={setText}
-        autoCorrect={false}
-        style={styles.input}
-      />
-      <View style={styles.choices}>
-        {found.map((name) => (
-          <Chip key={name} label={name} onPress={() => onPick(name)} />
-        ))}
+      <View style={styles.field}>
+        <View style={styles.searchIcon}>
+          <Icon name="search-grey" size={20} />
+        </View>
+        <TextInput
+          accessibilityLabel={placeholder}
+          placeholder={placeholder}
+          placeholderTextColor={colors.textFaint}
+          value={text}
+          onChangeText={setText}
+          autoCorrect={false}
+          style={styles.input}
+        />
+      </View>
+      {typed ? null : <Text style={styles.hint}>{hint}</Text>}
+      <View style={tiles ? styles.tiles : styles.choices}>
+        {found.map((name) =>
+          tiles ? (
+            <Pressable
+              key={name}
+              accessibilityRole="button"
+              accessibilityLabel={name}
+              onPress={() => onPick(name)}
+              style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+            >
+              <Text style={styles.tileText} numberOfLines={1}>
+                {name}
+              </Text>
+            </Pressable>
+          ) : (
+            <Chip key={name} label={name} onPress={() => onPick(name)} />
+          ),
+        )}
       </View>
       {typed && !exact ? (
         <Pressable
@@ -61,26 +86,27 @@ function NameSearch({ placeholder, names, shortcuts, onPick }: SearchProps) {
           onPress={() => onPick(typed)}
           style={styles.use}
         >
-          <Text style={styles.useText}>{`Utiliser « ${typed} »`}</Text>
+          <Text style={styles.useLabel}>{`Utiliser « ${typed} »`}</Text>
         </Pressable>
       ) : null}
     </View>
   );
 }
 
-function Picked({ label, onChange }: { label: string; onChange: () => void }) {
+function Picked({ kind, label, onChange }: { kind: string; label: string; onChange: () => void }) {
   return (
-    <View style={styles.picked}>
-      <Text style={styles.pickedText}>{label}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Changer ${label}`}
-        onPress={onChange}
-        style={styles.change}
-      >
-        <Text style={styles.useText}>Changer</Text>
-      </Pressable>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Changer ${label}`}
+      onPress={onChange}
+      style={styles.picked}
+    >
+      <Text style={styles.pickedKind}>
+        {`${kind}  `}
+        <Text style={styles.pickedText}>{label}</Text>
+      </Text>
+      <Text style={styles.changeText}>Changer</Text>
+    </Pressable>
   );
 }
 
@@ -92,6 +118,8 @@ export function BrandModelPicker({ brand, model, onChange }: BrandModelPickerPro
         placeholder="Cherchez la marque"
         names={Object.keys(BRAND_MODELS)}
         shortcuts={BRAND_SHORTCUTS.slice(0, SHORTCUTS_COUNT)}
+        hint="Les plus courantes"
+        tiles
         onPick={(name) => onChange({ brand: name, model: '' })}
       />
     );
@@ -100,14 +128,15 @@ export function BrandModelPicker({ brand, model, onChange }: BrandModelPickerPro
   const models = BRAND_MODELS[brand] ?? [];
   return (
     <View style={styles.search}>
-      <Picked label={brand} onChange={() => onChange({ brand: '', model: '' })} />
+      <Picked kind="Marque" label={brand} onChange={() => onChange({ brand: '', model: '' })} />
       {model ? (
-        <Picked label={model} onChange={() => onChange({ brand, model: '' })} />
+        <Picked kind="Modèle" label={model} onChange={() => onChange({ brand, model: '' })} />
       ) : (
         <NameSearch
           placeholder="Cherchez le modèle"
           names={models}
           shortcuts={models.slice(0, SHORTCUTS_COUNT)}
+          hint="Les plus courants"
           onPick={(name) => onChange({ brand, model: name })}
         />
       )}
@@ -117,28 +146,58 @@ export function BrandModelPicker({ brand, model, onChange }: BrandModelPickerPro
 
 const styles = StyleSheet.create({
   search: { gap: spacing.md },
+  field: { justifyContent: 'center' },
+  searchIcon: { position: 'absolute', left: 14, zIndex: 1 },
   input: {
-    minHeight: sizes.button,
-    borderRadius: radii.md,
+    height: sizes.button,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    fontSize: fontSize.bodyLarge,
+    paddingLeft: 42,
+    paddingRight: spacing.lg,
+    fontSize: 18,
+    fontWeight: '600',
     color: colors.text,
     backgroundColor: colors.surface,
   },
+  hint: { marginBottom: -6, fontSize: 14, color: colors.textMuted },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  tile: {
+    flexBasis: '31%',
+    flexGrow: 1,
+    height: sizes.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  tileText: { fontSize: 16, fontWeight: '700', color: colors.text },
+  pressed: { opacity: 0.6 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  use: { minHeight: sizes.touchTarget, justifyContent: 'center' },
-  useText: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
+  use: {
+    height: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  useLabel: { fontSize: 17, fontWeight: '600', color: colors.text },
   picked: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: sizes.button,
+    height: sizes.button,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
-    backgroundColor: colors.neutralSoft,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  pickedText: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
-  change: { minHeight: sizes.touchTarget, justifyContent: 'center' },
+  pickedKind: { fontSize: 15, color: colors.textMuted },
+  pickedText: { fontSize: 17, fontWeight: '700', color: colors.text },
+  changeText: { fontSize: 15, fontWeight: '700', color: colors.link },
 });

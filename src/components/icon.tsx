@@ -32,6 +32,7 @@ const ICONS = {
   'menu-camera': require('@/assets/icons/menu-camera.svg'),
   'menu-pin': require('@/assets/icons/menu-pin.svg'),
   clock: require('@/assets/icons/clock.svg'),
+  'search-grey': require('@/assets/icons/search-grey.svg'),
   check: require('@/assets/icons/check.svg'),
   camera: require('@/assets/icons/camera.svg'),
   lock: require('@/assets/icons/lock.svg'),
