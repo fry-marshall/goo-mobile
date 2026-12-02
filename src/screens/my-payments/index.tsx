@@ -87,10 +87,7 @@ export function MyPaymentsScreen() {
   const month = formatMonth(new Date().toISOString());
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes paiements
-      </Text>
+    <Screen title="Mes paiements">
       <QueryState query={payments} skeleton="row">
         {(data) => (
           <View style={styles.list}>

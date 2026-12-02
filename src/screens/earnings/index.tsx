@@ -94,10 +94,7 @@ export function EarningsScreen() {
   const month = formatMonth(new Date().toISOString());
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes gains
-      </Text>
+    <Screen title="Mes gains">
       <QueryState query={earnings} skeleton="row">
         {(data) => (
           <View style={styles.list}>

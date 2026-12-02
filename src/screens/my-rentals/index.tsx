@@ -115,10 +115,7 @@ export function MyRentalsScreen() {
   const rentals = useMyRentals();
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes locations
-      </Text>
+    <Screen title="Mes locations">
       <QueryState
         query={rentals}
         skeleton="row"

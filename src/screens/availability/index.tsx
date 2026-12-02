@@ -106,10 +106,7 @@ export function AvailabilityScreen({ vehicleId }: AvailabilityScreenProps) {
   const vehicle = useOwnerVehicle(vehicleId);
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Quand est-elle libre ?
-      </Text>
+    <Screen title="Quand est-elle libre ?">
       <QueryState query={vehicle} skeleton="card" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(data) => <Availability vehicle={data} />}
       </QueryState>

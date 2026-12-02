@@ -1,20 +1,28 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, fontSize, lineHeight, radii, sizes } from '@/theme';
+import { colors, radii, sizes } from '@/theme';
 import { Text } from '@/components/text';
 
-export type AvatarProps = { name: string; onPress?: () => void };
+export type AvatarProps = {
+  name: string;
+  onPress?: () => void;
+  /** The big orange one on top of « Mon compte ». */
+  large?: boolean;
+};
 
 function initialOf(name: string): string {
   return name.trim().charAt(0).toLocaleUpperCase('fr-FR');
 }
 
-/** The first letter of the first name (or company name) in an orange circle. */
-export function Avatar({ name, onPress }: AvatarProps) {
-  const initial = <Text style={styles.initial}>{initialOf(name)}</Text>;
+/** The first letter of the first name (or company name) in a grey circle. */
+export function Avatar({ name, onPress, large = false }: AvatarProps) {
+  const initial = (
+    <Text style={[styles.initial, large ? styles.largeInitial : null]}>{initialOf(name)}</Text>
+  );
+  const circle = [styles.circle, large ? styles.large : null];
   if (!onPress) {
     return (
-      <View accessible={false} style={styles.circle}>
+      <View accessible={false} style={circle}>
         {initial}
       </View>
     );
@@ -24,7 +32,7 @@ export function Avatar({ name, onPress }: AvatarProps) {
       accessibilityRole="button"
       accessibilityLabel="Mon compte"
       onPress={onPress}
-      style={styles.circle}
+      style={circle}
     >
       {initial}
     </Pressable>
@@ -33,16 +41,18 @@ export function Avatar({ name, onPress }: AvatarProps) {
 
 const styles = StyleSheet.create({
   circle: {
-    width: sizes.round,
-    height: sizes.round,
+    width: sizes.touchTarget,
+    height: sizes.touchTarget,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.avatar,
   },
+  large: { width: 72, height: 72, backgroundColor: colors.avatarLarge },
+  largeInitial: { fontSize: 30, lineHeight: 36 },
   initial: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: '700',
     color: colors.text,
   },

@@ -94,10 +94,7 @@ export function EarningDetailScreen({ id }: EarningDetailScreenProps) {
   const earning = useEarning(id);
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Détail du gain
-      </Text>
+    <Screen title="Détail du gain">
       <QueryState
         query={earning}
         skeleton="card"

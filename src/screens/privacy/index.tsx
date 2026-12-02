@@ -39,11 +39,7 @@ function open(url: string) {
 
 export function PrivacyScreen() {
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Vos données et votre vie privée
-      </Text>
-      <Text style={styles.lead}>L&apos;essentiel en 4 points.</Text>
+    <Screen title="Vos données et votre vie privée" subtitle="L'essentiel en 4 points.">
       {POINTS.map((point) => (
         <View key={point.title} style={styles.card}>
           <Text style={styles.pointTitle}>{point.title}</Text>

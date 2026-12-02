@@ -79,10 +79,6 @@ function VehicleList({ vehicles }: { vehicles: VehicleMyListItemResponseDto[] })
 
   const header = (
     <View style={styles.header}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes voitures
-      </Text>
-      <Text style={styles.summary}>{summary(vehicles)}</Text>
       {withFilters ? (
         <>
           <TextInput
@@ -120,6 +116,8 @@ export function MyVehiclesScreen() {
   return (
     <Screen
       scroll={false}
+      title={hasVehicles ? 'Mes voitures' : undefined}
+      subtitle={hasVehicles && vehicles.data ? summary(vehicles.data) : undefined}
       footer={
         hasVehicles ? <Button label="+ Ajouter une voiture" onPress={addVehicle} /> : undefined
       }
@@ -138,7 +136,7 @@ export function MyVehiclesScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.xs, paddingBottom: spacing.lg },
+  list: { gap: spacing.md, paddingBottom: spacing.lg },
   header: { gap: spacing.md, paddingBottom: spacing.sm },
   title: {
     fontSize: fontSize.heading,

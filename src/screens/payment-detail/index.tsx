@@ -72,10 +72,7 @@ export function PaymentDetailScreen({ id }: PaymentDetailScreenProps) {
   const payment = useMyPayment(id);
 
   return (
-    <Screen>
-      <Text accessibilityRole="header" style={styles.title}>
-        Détail du paiement
-      </Text>
+    <Screen title="Détail du paiement">
       <QueryState
         query={payment}
         skeleton="card"

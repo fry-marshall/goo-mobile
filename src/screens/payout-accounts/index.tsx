@@ -66,11 +66,11 @@ export function PayoutAccountsScreen() {
   }
 
   return (
-    <Screen footer={<Button label="Ajouter un numéro" onPress={addNumber} />}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Mes numéros pour l&apos;argent
-      </Text>
-      <Text style={styles.lead}>GoO envoie vos gains sur ces numéros mobile money.</Text>
+    <Screen
+      title="Mes numéros pour l'argent"
+      subtitle="GoO envoie vos gains sur ces numéros mobile money."
+      footer={<Button label="Ajouter un numéro" onPress={addNumber} />}
+    >
       <QueryState
         query={accounts}
         skeleton="row"

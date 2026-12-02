@@ -52,7 +52,7 @@ function Account({ user }: { user: UserMeResponseDto }) {
   return (
     <>
       <View style={styles.header}>
-        <Avatar name={name} />
+        <Avatar name={name} large />
         <View style={styles.identity}>
           <Text accessibilityRole="header" style={styles.name}>
             {name}

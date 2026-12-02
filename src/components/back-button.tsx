@@ -1,9 +1,11 @@
 import { useCanGoBack, useRouter } from 'expo-router';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
-import { Text } from '@/components/text';
+import { colors, radii, sizes, spacing } from '@/theme';
+
+const CHEVRON = { ios: 'chevron.left', android: 'chevron_left' } as SymbolViewProps['name'];
 
 export type BackButtonProps = {
   /** Over a full-width photo: stays at the top left, below the status bar. */
@@ -24,7 +26,7 @@ export function BackButton({ floating = false }: BackButtonProps) {
       onPress={() => router.back()}
       style={[styles.button, floating ? [styles.floating, { top: insets.top + spacing.sm }] : null]}
     >
-      <Text style={styles.icon}>‹</Text>
+      <SymbolView name={CHEVRON} size={20} weight="semibold" tintColor={colors.text} />
     </Pressable>
   );
 }
@@ -34,10 +36,11 @@ const styles = StyleSheet.create({
     width: sizes.touchTarget,
     height: sizes.touchTarget,
     borderRadius: radii.pill,
-    backgroundColor: colors.neutralSoft,
+    borderWidth: 1,
+    borderColor: colors.roundBorder,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  floating: { position: 'absolute', left: spacing.lg, zIndex: 1, backgroundColor: colors.surface },
-  icon: { fontSize: fontSize.heading, lineHeight: lineHeight.heading, color: colors.text },
+  floating: { position: 'absolute', left: spacing.lg, zIndex: 1, borderWidth: 0 },
 });

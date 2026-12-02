@@ -62,6 +62,8 @@ export function NewPayoutAccountScreen() {
 
   return (
     <Screen
+      title="Ajouter un numéro"
+      subtitle="Un numéro mobile money de Côte d'Ivoire, pour recevoir vos gains."
       keyboardAware
       footer={
         <>
@@ -80,12 +82,6 @@ export function NewPayoutAccountScreen() {
         </>
       }
     >
-      <Text accessibilityRole="header" style={styles.title}>
-        Ajouter un numéro
-      </Text>
-      <Text style={styles.lead}>
-        Un numéro mobile money de Côte d&apos;Ivoire, pour recevoir vos gains.
-      </Text>
       <View style={styles.choices}>
         {OPERATORS.map(([value, label]) => (
           <Chip
