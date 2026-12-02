@@ -1,9 +1,12 @@
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/skeleton';
+import { displayName } from '@/features/account/display-name';
 import { useMe } from '@/features/account/use-me';
 import { getErrorMessage } from '@/features/errors/messages';
 import { pickHomeBanner } from '@/features/home/home-banner';
@@ -70,6 +73,11 @@ export function HomeScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
+        {isSignedIn && me.data ? (
+          <View style={styles.topBar}>
+            <Avatar name={displayName(me.data)} onPress={() => router.push('/account')} />
+          </View>
+        ) : null}
         {renderTop()}
         {rentalsLoading ? null : (
           <ActionRounds
@@ -88,4 +96,5 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.xl },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
 });

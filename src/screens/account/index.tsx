@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { UserMeResponseDto, UserMeResponseDtoIdentityStatus } from '@/api/generated/model';
 import { Avatar } from '@/components/avatar';
+import { displayName } from '@/features/account/display-name';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { ListRow } from '@/components/list-row';
@@ -23,10 +24,6 @@ const DOCUMENT_STATE_LABELS: Record<UserMeResponseDtoIdentityStatus, string> = {
   sent: 'Envoyée',
   verified: 'Vérifiée',
 };
-
-function displayName(user: UserMeResponseDto): string {
-  return (user.role === 'professional' ? user.company_name : user.first_name) ?? '';
-}
 
 function documentOf(user: UserMeResponseDto) {
   return user.role === 'professional'
@@ -95,7 +92,7 @@ function Account({ user }: { user: UserMeResponseDto }) {
       <Dialog
         visible={confirming}
         title="Se déconnecter de GoO ?"
-        message="Pour revenir, il faudra votre numéro et le code reçu par SMS."
+        message="Pour revenir, il faudra votre numéro et votre code secret."
         confirmLabel="Oui, me déconnecter"
         cancelLabel="Annuler"
         destructive

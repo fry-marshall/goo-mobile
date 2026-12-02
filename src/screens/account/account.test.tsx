@@ -243,7 +243,7 @@ describe('10. My account — AccountScreen', () => {
       const dialog = await screen.findByRole('alert');
       expect(within(dialog).getByText('Se déconnecter de GoO ?')).toBeOnTheScreen();
       expect(
-        within(dialog).getByText('Pour revenir, il faudra votre numéro et le code reçu par SMS.'),
+        within(dialog).getByText('Pour revenir, il faudra votre numéro et votre code secret.'),
       ).toBeOnTheScreen();
       expect(within(dialog).getByRole('button', { name: 'Annuler' })).toBeOnTheScreen();
     });
