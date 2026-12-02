@@ -1,0 +1,1238 @@
+[
+  {
+    "category": "Danger",
+    "signs": [
+      {
+        "code": "A1",
+        "description": "Virage à droite",
+        "details": "Annonce un virage dangereux à droite, réduire la vitesse et maintenir la trajectoire.",
+        "image": "assets/signs/A1.png"
+      },
+      {
+        "code": "A2",
+        "description": "Virage à gauche",
+        "details": "Annonce un virage dangereux à gauche, réduire la vitesse et prendre la bonne trajectoire.",
+        "image": "assets/signs/A2.png"
+      },
+      {
+        "code": "A3",
+        "description": "Virages successifs premier à droite",
+        "details": "Plusieurs virages rapprochés commencent par la droite, adapter la vitesse.",
+        "image": "assets/signs/A3.png"
+      },
+      {
+        "code": "A4",
+        "description": "Virages successifs premier à gauche",
+        "details": "Plusieurs virages rapprochés commencent par la gauche, adapter la vitesse.",
+        "image": "assets/signs/A4.png"
+      },
+      {
+        "code": "A5",
+        "description": "Descente dangereuse",
+        "details": "Pente raide annoncée, freiner prudemment et contrôler la vitesse.",
+        "image": "assets/signs/A5.png"
+      },
+      {
+        "code": "A6",
+        "description": "Montée dangereuse",
+        "details": "Côte abrupte, réduire la vitesse et choisir le bon rapport.",
+        "image": "assets/signs/A6.png"
+      },
+      {
+        "code": "A7",
+        "description": "Chaussée glissante",
+        "details": "Risque de perte d'adhérence (huile, pluie), réduire la vitesse.",
+        "image": "assets/signs/A7.png"
+      },
+      {
+        "code": "A9",
+        "description": "Travaux",
+        "details": "Zone de travaux, réduire la vitesse et respecter la signalisation temporaire.",
+        "image": "assets/signs/A9.png"
+      },
+      {
+        "code": "A10",
+        "description": "Passage pour piétons",
+        "details": "Avertit d'un passage piéton à proximité, ralentir et céder le passage aux piétons.",
+        "image": "assets/signs/A10.png"
+      },
+      {
+        "code": "A11",
+        "description": "École",
+        "details": "Présence d'enfants, réduire la vitesse.",
+        "image": "assets/signs/A11.png"
+      },
+      {
+        "code": "A12",
+        "description": "Traversée d'animaux domestiques",
+        "details": "Ralentir et rester attentif aux animaux sur la route.",
+        "image": "assets/signs/A12.png"
+      },
+      {
+        "code": "A13",
+        "description": "Passage à niveau sans barrières",
+        "details": "S'arrêter si nécessaire et vérifier la voie avant de traverser.",
+        "image": "assets/signs/A13.png"
+      },
+      {
+        "code": "A14",
+        "description": "Bifurcation",
+        "details": "La route se divise, adapter la trajectoire en fonction de la destination.",
+        "image": "assets/signs/A14.png"
+      },
+      {
+        "code": "A15",
+        "description": "Intersection avec priorité à droite",
+        "details": "Ralentir et céder la priorité aux véhicules venant de droite.",
+        "image": "assets/signs/A15.png"
+      },
+      {
+        "code": "A16",
+        "description": "Rétrécissement de la route",
+        "details": "La chaussée se rétrécit, se préparer à céder le passage si indiqué.",
+        "image": "assets/signs/A16.png"
+      },
+      {
+        "code": "A18",
+        "description": "Chaussée pour piétons",
+        "details": "Voie fréquentée par des piétons, adapter la vitesse et céder le passage.",
+        "image": "assets/signs/A18.png"
+      },
+      {
+        "code": "A19",
+        "description": "Traversée d'animaux sauvages",
+        "details": "Risque de passage d'animaux sauvages, prudence surtout la nuit.",
+        "image": "assets/signs/A19.png"
+      },
+      {
+        "code": "A21",
+        "description": "Feux tricolores à proximité",
+        "details": "Préparer à s'arrêter selon le signal des feux.",
+        "image": "assets/signs/A21.png"
+      },
+      {
+        "code": "A27",
+        "description": "Rond-point",
+        "details": "Approcher avec prudence, céder le passage aux véhicules déjà engagés.",
+        "image": "assets/signs/A27.png"
+      },
+      {
+        "code": "A30",
+        "description": "Signal de brouillard",
+        "details": "Visibilité réduite, réduire la vitesse et utiliser les feux adaptés.",
+        "image": "assets/signs/A30.png"
+      },
+      {
+        "code": "A32",
+        "description": "Zone de tunnel",
+        "details": "Ralentir et allumer les feux de croisement.",
+        "image": "assets/signs/A32.png"
+      },
+      {
+        "code": "A35",
+        "description": "Dévers dangereux",
+        "details": "Route en dévers, ajuster la trajectoire et la vitesse.",
+        "image": "assets/signs/A35.png"
+      },
+      {
+        "code": "A36",
+        "description": "Route étroite à double sens",
+        "details": "Risque de croisement difficile, ralentir et rester centré.",
+        "image": "assets/signs/A36.png"
+      },
+      {
+        "code": "A38",
+        "description": "Bande rugueuse",
+        "details": "Bande sonore ou rugueuse pour signaler danger, ne pas changer brusquement de voie.",
+        "image": "assets/signs/A38.png"
+      },
+      {
+        "code": "A39",
+        "description": "Intersection avec priorité aux véhicules venant de gauche",
+        "details": "Adapter la vitesse et céder la priorité.",
+        "image": "assets/signs/A39.png"
+      },
+      {
+        "code": "A40",
+        "description": "Signal d’arrêt d’urgence",
+        "details": "Prévenir d'une zone où l'arrêt d'urgence peut être nécessaire.",
+        "image": "assets/signs/A40.png"
+      },
+      {
+        "code": "A45",
+        "description": "Zone inondable",
+        "details": "Ralentir et ne pas s'engager si l'eau est trop haute.",
+        "image": "assets/signs/A45.png"
+      },
+      {
+        "code": "A46",
+        "description": "Chaussée rétrécie à droite",
+        "details": "Risque de collision, adapter la vitesse et la position sur la chaussée.",
+        "image": "assets/signs/A46.png"
+      },
+      {
+        "code": "A47",
+        "description": "Chaussée rétrécie à gauche",
+        "details": "Même principe mais rétrécissement à gauche.",
+        "image": "assets/signs/A47.png"
+      },
+      {
+        "code": "A52",
+        "description": "Travaux temporaires dangereux",
+        "details": "Zone de travaux ponctuels, réduire la vitesse et suivre les instructions.",
+        "image": "assets/signs/A52.png"
+      }
+    ]
+  },
+  {
+    "category": "Interdiction",
+    "signs": [
+      {
+        "code": "B1",
+        "description": "Sens interdit",
+        "details": "Accès interdit dans cette direction, ne pas entrer.",
+        "image": "assets/signs/B1.png"
+      },
+      {
+        "code": "B2",
+        "description": "Interdiction de tourner à droite",
+        "details": "Interdit de tourner à droite, respecter la direction autorisée.",
+        "image": "assets/signs/B2.png"
+      },
+      {
+        "code": "B3",
+        "description": "Interdiction de tourner à gauche",
+        "details": "Interdit de tourner à gauche, respecter la direction autorisée.",
+        "image": "assets/signs/B3.png"
+      },
+      {
+        "code": "B4",
+        "description": "Interdiction de demi-tour",
+        "details": "Il est interdit de faire demi-tour à cet endroit.",
+        "image": "assets/signs/B4.png"
+      },
+      {
+        "code": "B5",
+        "description": "Interdiction de dépasser",
+        "details": "Défense de dépasser les véhicules, respecter la voie.",
+        "image": "assets/signs/B5.png"
+      },
+      {
+        "code": "B6",
+        "description": "Fin d'interdiction de dépasser",
+        "details": "Autorisation de dépasser après cette signalisation.",
+        "image": "assets/signs/B6.png"
+      },
+      {
+        "code": "B7",
+        "description": "Vitesse maximale",
+        "details": "Vitesse maximale autorisée indiquée sur le panneau.",
+        "image": "assets/signs/B7.png"
+      },
+      {
+        "code": "B8",
+        "description": "Fin de limitation de vitesse",
+        "details": "Fin de la limitation de vitesse indiquée.",
+        "image": "assets/signs/B8.png"
+      },
+      {
+        "code": "B9",
+        "description": "Stationnement interdit",
+        "details": "Il est interdit de stationner sur la zone indiquée.",
+        "image": "assets/signs/B9.png"
+      },
+      {
+        "code": "B10",
+        "description": "Arrêt interdit",
+        "details": "Il est interdit de s'arrêter sur la zone indiquée.",
+        "image": "assets/signs/B10.png"
+      },
+      {
+        "code": "B11",
+        "description": "Interdiction aux poids lourds",
+        "details": "Accès interdit aux véhicules poids lourds.",
+        "image": "assets/signs/B11.png"
+      },
+      {
+        "code": "B12",
+        "description": "Interdiction aux cycles",
+        "details": "Accès interdit aux vélos et cycles."
+      },
+      {
+        "code": "B13",
+        "description": "Interdiction aux piétons",
+        "details": "Accès interdit aux piétons sur la route."
+      },
+      {
+        "code": "B14",
+        "description": "Interdiction aux motos",
+        "details": "Accès interdit aux motocyclettes."
+      },
+      {
+        "code": "B15",
+        "description": "Poids limité",
+        "details": "Interdiction aux véhicules dépassant le poids indiqué."
+      },
+      {
+        "code": "B16",
+        "description": "Hauteur limitée",
+        "details": "Interdiction aux véhicules dépassant la hauteur indiquée."
+      },
+      {
+        "code": "B17",
+        "description": "Largeur limitée",
+        "details": "Interdiction aux véhicules dépassant la largeur indiquée."
+      },
+      {
+        "code": "B18",
+        "description": "Interdiction de klaxonner",
+        "details": "Il est interdit de klaxonner dans cette zone."
+      },
+      {
+        "code": "B19",
+        "description": "Fin d'interdiction de klaxonner",
+        "details": "La zone de silence se termine ici."
+      },
+      {
+        "code": "B20",
+        "description": "Interdiction de dépasser pour camions",
+        "details": "Camions ne peuvent pas dépasser dans cette zone."
+      },
+      {
+        "code": "B21",
+        "description": "Fin d'interdiction pour camions",
+        "details": "Camions peuvent reprendre le dépassement."
+      },
+      {
+        "code": "B22",
+        "description": "Interdiction de circuler",
+        "details": "Route fermée à tout véhicule."
+      },
+      {
+        "code": "B23",
+        "description": "Interdiction de tourner à droite aux camions",
+        "details": "Camions ne peuvent pas tourner à droite."
+      },
+      {
+        "code": "B24",
+        "description": "Interdiction de tourner à gauche aux camions",
+        "details": "Camions ne peuvent pas tourner à gauche."
+      },
+      {
+        "code": "B25",
+        "description": "Interdiction de stationner pour camions",
+        "details": "Camions ne peuvent pas stationner dans cette zone."
+      },
+      {
+        "code": "B26",
+        "description": "Fin d'interdiction de stationner pour camions",
+        "details": "Camions peuvent stationner à nouveau."
+      },
+      {
+        "code": "B27",
+        "description": "Interdiction de circuler aux piétons",
+        "details": "Piétons ne peuvent pas emprunter la route."
+      },
+      {
+        "code": "B28",
+        "description": "Fin d'interdiction aux piétons",
+        "details": "Accès aux piétons autorisé à nouveau."
+      },
+      {
+        "code": "B31",
+        "description": "Interdiction de transport de matières dangereuses",
+        "details": "Interdiction aux véhicules transportant matières dangereuses."
+      },
+      {
+        "code": "B32",
+        "description": "Fin d'interdiction de transport de matières dangereuses",
+        "details": "Autorisation de circuler pour ces véhicules."
+      },
+      {
+        "code": "B33",
+        "description": "Interdiction de circulation pour véhicules motorisés",
+        "details": "Route interdite aux véhicules motorisés."
+      },
+      {
+        "code": "B34",
+        "description": "Fin d'interdiction pour véhicules motorisés",
+        "details": "Autorisation de circuler pour véhicules motorisés."
+      },
+      {
+        "code": "B35",
+        "description": "Interdiction de tourner à droite pour tous",
+        "details": "Tous véhicules interdits de tourner à droite."
+      },
+      {
+        "code": "B36",
+        "description": "Interdiction de tourner à gauche pour tous",
+        "details": "Tous véhicules interdits de tourner à gauche."
+      },
+      {
+        "code": "B41",
+        "description": "Interdiction de stationner côté gauche",
+        "details": "Stationnement interdit sur le côté gauche de la chaussée."
+      },
+      {
+        "code": "B42",
+        "description": "Interdiction de stationner côté droit",
+        "details": "Stationnement interdit sur le côté droit de la chaussée."
+      },
+      {
+        "code": "B43",
+        "description": "Interdiction de stationner côté pair",
+        "details": "Stationnement interdit côté numéros pairs."
+      },
+      {
+        "code": "B44",
+        "description": "Interdiction de stationner côté impair",
+        "details": "Stationnement interdit côté numéros impairs."
+      },
+      {
+        "code": "B49",
+        "description": "Interdiction de dépassement pour véhicules lourds",
+        "details": "Véhicules lourds interdits de dépasser."
+      },
+      {
+        "code": "B50",
+        "description": "Fin d'interdiction de dépassement pour véhicules lourds",
+        "details": "Véhicules lourds peuvent dépasser."
+      },
+      {
+        "code": "B55",
+        "description": "Interdiction de transport de matières inflammables",
+        "details": "Véhicules transportant matières inflammables interdits."
+      },
+      {
+        "code": "B56",
+        "description": "Fin d'interdiction de matières inflammables",
+        "details": "Autorisation de circuler pour ces véhicules."
+      },
+      {
+        "code": "B57",
+        "description": "Interdiction d'accès aux poids lourds sur pont",
+        "details": "Poids lourds interdits de traverser le pont."
+      },
+      {
+        "code": "B58",
+        "description": "Fin d'interdiction d'accès aux poids lourds sur pont",
+        "details": "Poids lourds peuvent traverser le pont."
+      },
+      {
+        "code": "B59",
+        "description": "Interdiction de circulation aux véhicules à moteur légers",
+        "details": "Véhicules légers motorisés interdits."
+      },
+      {
+        "code": "B60",
+        "description": "Fin d'interdiction véhicules légers",
+        "details": "Véhicules légers motorisés peuvent circuler."
+      }
+    ]
+  },
+  {
+    "category": "Obligation",
+    "signs": [
+      {
+        "code": "C1",
+        "description": "Obligation de tourner à droite",
+        "details": "Le conducteur doit obligatoirement tourner à droite."
+      },
+      {
+        "code": "C2",
+        "description": "Obligation de tourner à gauche",
+        "details": "Le conducteur doit obligatoirement tourner à gauche."
+      },
+      {
+        "code": "C3",
+        "description": "Obligation de continuer tout droit",
+        "details": "Le conducteur doit continuer sa route tout droit."
+      },
+      {
+        "code": "C4",
+        "description": "Obligation de contourner par la droite",
+        "details": "Le conducteur doit contourner l'obstacle par la droite."
+      },
+      {
+        "code": "C5",
+        "description": "Obligation de contourner par la gauche",
+        "details": "Le conducteur doit contourner l'obstacle par la gauche."
+      },
+      {
+        "code": "C6",
+        "description": "Piste cyclable obligatoire",
+        "details": "Les cyclistes doivent emprunter la piste indiquée."
+      },
+      {
+        "code": "C7",
+        "description": "Voie réservée aux bus",
+        "details": "Seuls les bus peuvent circuler sur cette voie."
+      },
+      {
+        "code": "C8",
+        "description": "Voie obligatoire pour véhicules légers",
+        "details": "Les véhicules légers doivent utiliser cette voie."
+      },
+      {
+        "code": "C9",
+        "description": "Obligation de port de ceinture",
+        "details": "Le port de la ceinture de sécurité est obligatoire."
+      },
+      {
+        "code": "C10",
+        "description": "Obligation de vitesse minimale",
+        "details": "Le conducteur doit respecter la vitesse minimale indiquée."
+      },
+      {
+        "code": "C11",
+        "description": "Fin d'obligation de vitesse minimale",
+        "details": "La limite de vitesse minimale prend fin."
+      },
+      {
+        "code": "C12",
+        "description": "Obligation d'allumer les feux",
+        "details": "Allumer les feux lorsque le panneau est affiché."
+      },
+      {
+        "code": "C13",
+        "description": "Fin d'obligation d'allumer les feux",
+        "details": "L'obligation d'allumer les feux prend fin."
+      },
+      {
+        "code": "C14",
+        "description": "Obligation de suivre direction indiquée",
+        "details": "Le conducteur doit suivre la direction fléchée."
+      },
+      {
+        "code": "C15",
+        "description": "Obligation de suivre rond-point",
+        "details": "Le conducteur doit circuler dans le sens indiqué dans le rond-point."
+      },
+      {
+        "code": "C17",
+        "description": "Obligation de stationner sur côté indiqué",
+        "details": "Le stationnement est obligatoire sur le côté spécifié."
+      },
+      {
+        "code": "C18",
+        "description": "Obligation de céder le passage",
+        "details": "Le conducteur doit céder le passage aux autres véhicules."
+      },
+      {
+        "code": "C21",
+        "description": "Piste piétonne obligatoire",
+        "details": "Les piétons doivent emprunter la piste indiquée."
+      },
+      {
+        "code": "C22",
+        "description": "Voie obligatoire pour cyclistes",
+        "details": "Les cyclistes doivent emprunter la voie indiquée."
+      },
+      {
+        "code": "C23",
+        "description": "Obligation de respecter signal sonore",
+        "details": "Respecter les avertissements sonores lorsqu'ils sont affichés."
+      },
+      {
+        "code": "C24",
+        "description": "Obligation de passage par péage",
+        "details": "Les véhicules doivent passer par le péage indiqué."
+      },
+      {
+        "code": "C25",
+        "description": "Obligation d’arrêt au feu rouge",
+        "details": "S'arrêter à l'intersection au feu rouge."
+      },
+      {
+        "code": "C28",
+        "description": "Obligation de suivre signalisation temporaire",
+        "details": "Suivre les panneaux temporaires sur la route."
+      },
+      {
+        "code": "C29",
+        "description": "Obligation de suivre voies spéciales",
+        "details": "Les véhicules doivent utiliser les voies spéciales indiquées."
+      },
+      {
+        "code": "C30",
+        "description": "Obligation de circulation à droite",
+        "details": "Les véhicules doivent circuler à droite de l’obstacle."
+      },
+      {
+        "code": "C31",
+        "description": "Obligation de circulation à gauche",
+        "details": "Les véhicules doivent circuler à gauche de l’obstacle."
+      },
+      {
+        "code": "C32",
+        "description": "Obligation d’utiliser voie pour transports publics",
+        "details": "Les bus et taxis doivent utiliser cette voie."
+      },
+      {
+        "code": "C33",
+        "description": "Obligation d’allumer feux de brouillard",
+        "details": "Allumer les feux de brouillard lorsque nécessaire."
+      },
+      {
+        "code": "C34",
+        "description": "Obligation de respecter distance minimale",
+        "details": "Maintenir la distance de sécurité indiquée avec le véhicule précédent."
+      },
+      {
+        "code": "C35",
+        "description": "Obligation de port des lunettes de sécurité",
+        "details": "Port des lunettes obligatoire pour certains véhicules de travail."
+      },
+      {
+        "code": "C36",
+        "description": "Obligation de suivre voie bus-cyclistes",
+        "details": "Véhicules bus et cyclistes doivent suivre cette voie."
+      },
+      {
+        "code": "C37",
+        "description": "Obligation de suivre direction obligatoire au carrefour",
+        "details": "Respecter la direction indiquée au carrefour."
+      },
+      {
+        "code": "C38",
+        "description": "Obligation de tourner uniquement à droite",
+        "details": "Aucun autre choix de direction n’est autorisé."
+      },
+      {
+        "code": "C39",
+        "description": "Obligation de tourner uniquement à gauche",
+        "details": "Aucun autre choix de direction n’est autorisé."
+      },
+      {
+        "code": "C41",
+        "description": "Obligation d’utiliser voie de dépassement",
+        "details": "Les véhicules doivent utiliser la voie de dépassement indiquée."
+      },
+      {
+        "code": "C42",
+        "description": "Obligation de respecter sens unique",
+        "details": "Respecter le sens unique indiqué."
+      },
+      {
+        "code": "C43",
+        "description": "Obligation de stationner à droite",
+        "details": "Stationnement obligatoire à droite."
+      },
+      {
+        "code": "C44",
+        "description": "Obligation de stationner à gauche",
+        "details": "Stationnement obligatoire à gauche."
+      },
+      {
+        "code": "C45",
+        "description": "Obligation d’utiliser les bandes cyclables",
+        "details": "Cyclistes doivent suivre les bandes indiquées."
+      },
+      {
+        "code": "C46",
+        "description": "Obligation de ralentir",
+        "details": "Ralentir la vitesse comme indiqué par le panneau."
+      },
+      {
+        "code": "C47",
+        "description": "Obligation de porter un casque pour enfants",
+        "details": "Enfants à vélo doivent porter un casque."
+      },
+      {
+        "code": "C48",
+        "description": "Obligation de port des équipements de sécurité",
+        "details": "Port obligatoire d’équipements de sécurité sur chantier ou zone spéciale."
+      },
+      {
+        "code": "C49",
+        "description": "Obligation de suivre les instructions d’un agent",
+        "details": "Respecter les directives données par les agents de la circulation."
+      },
+      {
+        "code": "C50",
+        "description": "Obligation de suivre voie obligatoire pour véhicules spéciaux",
+        "details": "Véhicules spéciaux doivent emprunter la voie indiquée."
+      }
+    ]
+  },
+  {
+    "category": "Indication",
+    "signs": [
+      {
+        "code": "D1",
+        "description": "Route nationale",
+        "details": "Indique que la route fait partie du réseau national."
+      },
+      {
+        "code": "D2",
+        "description": "Route départementale",
+        "details": "Indique une route secondaire ou départementale."
+      },
+      {
+        "code": "D3",
+        "description": "Autoroute",
+        "details": "Signale l’entrée sur une autoroute."
+      },
+      {
+        "code": "D4",
+        "description": "Fin d’autoroute",
+        "details": "Annonce la sortie du réseau autoroutier."
+      },
+      {
+        "code": "D5",
+        "description": "Aire de repos",
+        "details": "Indique une aire de repos ou de services à proximité."
+      },
+      {
+        "code": "D6",
+        "description": "Station-service",
+        "details": "Présence d’une station d’essence à proximité."
+      },
+      {
+        "code": "D7",
+        "description": "Téléphone d’urgence",
+        "details": "Indique la présence d’un poste d’appel d’urgence."
+      },
+      {
+        "code": "D8",
+        "description": "Hôpital",
+        "details": "Signale la proximité d’un établissement hospitalier."
+      },
+      {
+        "code": "D9",
+        "description": "Parking",
+        "details": "Indique un emplacement prévu pour le stationnement des véhicules."
+      },
+      {
+        "code": "D10",
+        "description": "Camping",
+        "details": "Présence d’un camping ou aire pour caravanes."
+      },
+      {
+        "code": "D11",
+        "description": "Restaurant",
+        "details": "Indique la présence d’un restaurant ou d’un point de restauration."
+      },
+      {
+        "code": "D12",
+        "description": "Hôtel",
+        "details": "Indique la présence d’un établissement hôtelier."
+      },
+      {
+        "code": "D13",
+        "description": "Poste de police",
+        "details": "Signale la présence d’un poste de police ou gendarmerie."
+      },
+      {
+        "code": "D14",
+        "description": "Poste de secours",
+        "details": "Présence d’un centre de premiers secours."
+      },
+      {
+        "code": "D15",
+        "description": "Toilettes publiques",
+        "details": "Indique l’emplacement de sanitaires accessibles au public."
+      },
+      {
+        "code": "D16",
+        "description": "Gare",
+        "details": "Signale la présence d’une gare ferroviaire ou routière."
+      },
+      {
+        "code": "D17",
+        "description": "Aéroport",
+        "details": "Indique la proximité d’un aéroport ou aérodrome."
+      },
+      {
+        "code": "D18",
+        "description": "Port",
+        "details": "Indique la proximité d’un port maritime ou fluvial."
+      },
+      {
+        "code": "D19",
+        "description": "Zone industrielle",
+        "details": "Signale une zone industrielle à proximité."
+      },
+      {
+        "code": "D20",
+        "description": "Centre-ville",
+        "details": "Indique la direction du centre-ville."
+      },
+      {
+        "code": "D21",
+        "description": "Entrée d’agglomération",
+        "details": "Annonce l’entrée dans une localité où s’applique le code de la route urbain."
+      },
+      {
+        "code": "D22",
+        "description": "Sortie d’agglomération",
+        "details": "Annonce la sortie d’une localité, fin des limitations urbaines."
+      },
+      {
+        "code": "D23",
+        "description": "Route à accès réglementé",
+        "details": "Signale une voie à accès limité pour certains véhicules."
+      },
+      {
+        "code": "D24",
+        "description": "Déviation",
+        "details": "Indique un itinéraire de déviation temporaire ou permanent."
+      },
+      {
+        "code": "D25",
+        "description": "Fin de déviation",
+        "details": "Annonce la fin de la déviation et le retour sur l’itinéraire normal."
+      },
+      {
+        "code": "D26",
+        "description": "Itinéraire conseillé",
+        "details": "Indique une route conseillée pour éviter les encombrements ou dangers."
+      },
+      {
+        "code": "D27",
+        "description": "Route barrée",
+        "details": "Indique qu’une route est temporairement fermée à la circulation."
+      },
+      {
+        "code": "D28",
+        "description": "Fin de route barrée",
+        "details": "Signale la fin de la zone fermée à la circulation."
+      },
+      {
+        "code": "D29",
+        "description": "Route prioritaire",
+        "details": "Indique que la route bénéficie de la priorité aux intersections."
+      },
+      {
+        "code": "D30",
+        "description": "Fin de route prioritaire",
+        "details": "Annonce la fin du régime de priorité sur cette route."
+      },
+      {
+        "code": "D31",
+        "description": "Sens unique",
+        "details": "Indique que la circulation s’effectue dans un seul sens."
+      },
+      {
+        "code": "D32",
+        "description": "Double sens",
+        "details": "Signale une portion de route à double sens de circulation."
+      },
+      {
+        "code": "D33",
+        "description": "Voie sans issue",
+        "details": "Annonce que la voie ne débouche pas sur une autre route."
+      },
+      {
+        "code": "D34",
+        "description": "Zone de stationnement payant",
+        "details": "Indique un stationnement soumis à redevance."
+      },
+      {
+        "code": "D35",
+        "description": "Zone de stationnement gratuit",
+        "details": "Stationnement autorisé sans frais."
+      },
+      {
+        "code": "D36",
+        "description": "Stationnement réservé",
+        "details": "Indique un emplacement réservé à un type de véhicule (PMR, taxi, etc.)."
+      },
+      {
+        "code": "D37",
+        "description": "Passage piéton",
+        "details": "Signale la présence d’un passage pour piétons à proximité."
+      },
+      {
+        "code": "D38",
+        "description": "Piste cyclable",
+        "details": "Indique la présence d’une piste réservée aux cyclistes."
+      },
+      {
+        "code": "D39",
+        "description": "Voie verte",
+        "details": "Signale un itinéraire réservé aux circulations non motorisées."
+      },
+      {
+        "code": "D40",
+        "description": "Zone 30",
+        "details": "Indique une zone où la vitesse maximale est limitée à 30 km/h."
+      },
+      {
+        "code": "D41",
+        "description": "Fin de zone 30",
+        "details": "Annonce la fin de la zone à vitesse limitée à 30 km/h."
+      },
+      {
+        "code": "D42",
+        "description": "Zone piétonne",
+        "details": "Indique une zone réservée à la circulation des piétons."
+      },
+      {
+        "code": "D43",
+        "description": "Fin de zone piétonne",
+        "details": "Annonce la fin de la zone piétonne."
+      },
+      {
+        "code": "D44",
+        "description": "Zone de rencontre",
+        "details": "Indique une zone où piétons et véhicules partagent la chaussée à faible vitesse."
+      },
+      {
+        "code": "D45",
+        "description": "Fin de zone de rencontre",
+        "details": "Annonce la fin de la zone de rencontre."
+      },
+      {
+        "code": "D46",
+        "description": "Sortie de secours",
+        "details": "Indique un accès ou une issue de secours sur autoroute ou tunnel."
+      },
+      {
+        "code": "D47",
+        "description": "Point d’eau",
+        "details": "Présence d’un point d’eau potable ou non potable."
+      },
+      {
+        "code": "D48",
+        "description": "Musée ou site touristique",
+        "details": "Signale un lieu culturel ou touristique à proximité."
+      },
+      {
+        "code": "D49",
+        "description": "Église ou lieu de culte",
+        "details": "Indique la proximité d’un lieu de culte."
+      },
+      {
+        "code": "D50",
+        "description": "Centre commercial",
+        "details": "Indique la présence d’un centre commercial ou zone marchande."
+      },
+      {
+        "code": "D51",
+        "description": "Station de lavage",
+        "details": "Indique une station de lavage automobile."
+      },
+      {
+        "code": "D52",
+        "description": "Point de contrôle technique",
+        "details": "Signale un centre agréé de contrôle technique."
+      },
+      {
+        "code": "D53",
+        "description": "Station de recharge électrique",
+        "details": "Indique un point de recharge pour véhicules électriques."
+      },
+      {
+        "code": "D54",
+        "description": "Panneau directionnel",
+        "details": "Indique les directions principales ou secondaires vers les localités."
+      },
+      {
+        "code": "D55",
+        "description": "Fin de limitation de vitesse",
+        "details": "Annonce la fin d’une zone à vitesse limitée."
+      },
+      {
+        "code": "D56",
+        "description": "Itinéraire touristique",
+        "details": "Signale un itinéraire à vocation touristique."
+      },
+      {
+        "code": "D57",
+        "description": "Stationnement pour personnes handicapées",
+        "details": "Emplacement réservé aux personnes à mobilité réduite."
+      },
+      {
+        "code": "D58",
+        "description": "Arrêt de bus",
+        "details": "Indique un arrêt pour bus ou transport en commun."
+      },
+      {
+        "code": "D59",
+        "description": "Taxi",
+        "details": "Signale une station ou un emplacement réservé aux taxis."
+      },
+      {
+        "code": "D60",
+        "description": "Zone de contrôle radar",
+        "details": "Indique la présence d’un radar automatique ou zone de contrôle de vitesse."
+      },
+      {
+        "code": "D61",
+        "description": "Zone de vidange camping-car",
+        "details": "Indique un point de service pour camping-cars."
+      },
+      {
+        "code": "D62",
+        "description": "Panneau d'information routière",
+        "details": "Affiche des informations en temps réel sur la circulation."
+      },
+      {
+        "code": "D63",
+        "description": "Point panoramique",
+        "details": "Indique un belvédère ou un point de vue panoramique."
+      },
+      {
+        "code": "D65",
+        "description": "Passage souterrain",
+        "details": "Indique la présence d’un tunnel ou passage souterrain."
+      },
+      {
+        "code": "D66",
+        "description": "Passerelle piétonne",
+        "details": "Indique une passerelle piétonne au-dessus de la route."
+      },
+      {
+        "code": "D67",
+        "description": "Point de contrôle police",
+        "details": "Annonce un contrôle routier permanent ou temporaire."
+      },
+      {
+        "code": "D70",
+        "description": "Fin de toutes restrictions",
+        "details": "Annonce la fin de toutes les restrictions précédemment signalées."
+      }
+    ]
+  },
+  {
+    "category": "Travaux",
+    "signs": [
+      {
+        "code": "E1",
+        "description": "Travaux sur route",
+        "details": "Annonce des travaux en cours sur la route."
+      },
+      {
+        "code": "E2",
+        "description": "Travaux sur chaussée rétrécie",
+        "details": "La chaussée est rétrécie à cause des travaux."
+      },
+      {
+        "code": "E3",
+        "description": "Présence d’ouvriers",
+        "details": "Signalisation indiquant la présence de personnel sur la route."
+      },
+      {
+        "code": "E4",
+        "description": "Travaux sur voie de gauche",
+        "details": "Travaux limités à la voie de gauche de la route."
+      },
+      {
+        "code": "E5",
+        "description": "Travaux sur voie de droite",
+        "details": "Travaux limités à la voie de droite de la route."
+      },
+      {
+        "code": "E6",
+        "description": "Route glissante à cause des travaux",
+        "details": "Attention à la chaussée glissante liée aux travaux."
+      },
+      {
+        "code": "E7",
+        "description": "Déviation obligatoire",
+        "details": "Indique une déviation imposée par les travaux."
+      },
+      {
+        "code": "E8",
+        "description": "Fin de déviation",
+        "details": "Annonce la fin de la déviation due aux travaux."
+      },
+      {
+        "code": "E9",
+        "description": "Limitation de vitesse temporaire",
+        "details": "Limitation de vitesse imposée temporairement par les travaux."
+      },
+      {
+        "code": "E10",
+        "description": "Fin de limitation temporaire",
+        "details": "Fin de la limitation de vitesse temporaire."
+      },
+      {
+        "code": "E11",
+        "description": "Balisage de chantier",
+        "details": "Indique la présence de balises et cônes de chantier."
+      },
+      {
+        "code": "E12",
+        "description": "Travaux de nuit",
+        "details": "Annonce des travaux réalisés la nuit, prudence recommandée."
+      },
+      {
+        "code": "E13",
+        "description": "Zone de travaux prolongée",
+        "details": "Indique que la zone de travaux s’étend sur une certaine distance."
+      },
+      {
+        "code": "E14",
+        "description": "Fin de zone de travaux",
+        "details": "Annonce la fin de la zone de travaux."
+      },
+      {
+        "code": "E15",
+        "description": "Changement de direction temporaire",
+        "details": "Indique un changement de direction dû aux travaux."
+      },
+      {
+        "code": "E16",
+        "description": "Présence de matériel roulant",
+        "details": "Attention à la présence de matériel roulant ou engins de chantier."
+      },
+      {
+        "code": "E17",
+        "description": "Route en sens unique temporaire",
+        "details": "La circulation se fait temporairement en sens unique à cause des travaux."
+      },
+      {
+        "code": "E18",
+        "description": "Fin de sens unique temporaire",
+        "details": "Annonce la fin de la circulation en sens unique temporaire."
+      },
+      {
+        "code": "E19",
+        "description": "Travaux sur pont",
+        "details": "Indique la présence de travaux sur un pont."
+      },
+      {
+        "code": "E20",
+        "description": "Travaux sur tunnel",
+        "details": "Annonce des travaux en cours dans un tunnel."
+      },
+      {
+        "code": "E21",
+        "description": "Travaux d’entretien",
+        "details": "Travaux légers d’entretien sur la chaussée."
+      },
+      {
+        "code": "E22",
+        "description": "Travaux de voirie",
+        "details": "Travaux d’aménagement ou de réparation de la voirie."
+      },
+      {
+        "code": "E23",
+        "description": "Signalisation temporaire",
+        "details": "Présence de panneaux temporaires liés aux travaux."
+      },
+      {
+        "code": "E24",
+        "description": "Circulation alternée",
+        "details": "La circulation se fait en alternance à cause des travaux."
+      },
+      {
+        "code": "E25",
+        "description": "Fin de circulation alternée",
+        "details": "Annonce la fin de la circulation alternée."
+      },
+      {
+        "code": "E26",
+        "description": "Travaux sur chaussée humide",
+        "details": "Attention à la chaussée humide à cause des travaux."
+      },
+      {
+        "code": "E27",
+        "description": "Travaux sur chaussée déformée",
+        "details": "Attention à la chaussée irrégulière ou déformée."
+      },
+      {
+        "code": "E30",
+        "description": "Travaux sur chaussée boueuse",
+        "details": "Attention à la présence de boue sur la chaussée."
+      },
+      {
+        "code": "E31",
+        "description": "Présence d’obstacles",
+        "details": "Attention à des obstacles ou barricades sur la route."
+      },
+      {
+        "code": "E32",
+        "description": "Travaux de signalisation",
+        "details": "Indique que la signalisation elle-même est en travaux."
+      },
+      {
+        "code": "E34",
+        "description": "Travaux d’éclairage",
+        "details": "Indique la présence de travaux liés à l’éclairage public."
+      },
+      {
+        "code": "E35",
+        "description": "Travaux de peinture routière",
+        "details": "Indique la réalisation ou le séchage de peinture au sol."
+      },
+      {
+        "code": "E36",
+        "description": "Travaux de réfection de trottoir",
+        "details": "Attention aux travaux sur les trottoirs adjacents."
+      },
+      {
+        "code": "E37",
+        "description": "Travaux de drainage",
+        "details": "Indique des travaux liés au drainage ou aux canalisations."
+      },
+      {
+        "code": "E38",
+        "description": "Travaux de pose de câbles",
+        "details": "Indique la présence de câbles posés ou enterrés."
+      },
+      {
+        "code": "E39",
+        "description": "Travaux de voirie temporaire",
+        "details": "Indique des modifications temporaires de la voirie."
+      },
+      {
+        "code": "E40",
+        "description": "Travaux de creusement",
+        "details": "Indique des travaux de creusement sur la route."
+      },
+      {
+        "code": "E41",
+        "description": "Travaux sur accotement",
+        "details": "Attention aux travaux effectués sur l’accotement."
+      },
+      {
+        "code": "E42",
+        "description": "Fin de travaux sur route",
+        "details": "Annonce la fin de la zone de travaux."
+      },
+      {
+        "code": "E43",
+        "description": "Balisage de détour",
+        "details": "Indique un itinéraire de détour balisé."
+      },
+      {
+        "code": "E44",
+        "description": "Signalisation mobile",
+        "details": "Panneaux mobiles ou temporaires pour travaux."
+      },
+      {
+        "code": "E45",
+        "description": "Travaux sur pont temporaire",
+        "details": "Indique des travaux temporaires sur un pont."
+      },
+      {
+        "code": "E46",
+        "description": "Travaux de démolition",
+        "details": "Attention aux travaux de démolition à proximité."
+      },
+      {
+        "code": "E47",
+        "description": "Travaux d’asphaltage",
+        "details": "Indique que la route est en cours d’asphaltage."
+      },
+      {
+        "code": "E48",
+        "description": "Travaux de réfection de chaussée",
+        "details": "La route est en travaux de réfection."
+      },
+      {
+        "code": "E49",
+        "description": "Travaux sur voie rapide",
+        "details": "Indique la présence de travaux sur une route rapide ou express."
+      },
+      {
+        "code": "E50",
+        "description": "Fin de zone de travaux et retour à la normale",
+        "details": "Annonce la fin de la zone de travaux et le retour à la circulation normale."
+      }
+    ]
+  }
+]
