@@ -62,6 +62,10 @@ module.exports = {
       '@react-native-async-storage/async-storage/jest/async-storage-mock',
     '^@react-native-firebase/messaging$':
       '<rootDir>/src/test/mocks/react-native-firebase-messaging.ts',
+    '^@react-native-firebase/analytics$':
+      '<rootDir>/src/test/mocks/react-native-firebase-analytics.ts',
+    '^@react-native-firebase/crashlytics$':
+      '<rootDir>/src/test/mocks/react-native-firebase-crashlytics.ts',
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },

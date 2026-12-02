@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { trackEvent } from '@/features/monitoring/monitoring';
 import { quizResultMessage, quizScore, quizStars, useQuizStore } from '@/features/quiz/quiz-store';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 import { Text } from '@/components/text';
@@ -19,6 +21,10 @@ export function QuizResultScreen() {
   const message = quizResultMessage(score, total);
   const good = message === quizResultMessage(total, total);
   const stars = quizStars(score, total);
+
+  useEffect(() => {
+    trackEvent('quiz_finished', { score, total });
+  }, [score, total]);
 
   return (
     <SafeAreaView style={styles.container}>
