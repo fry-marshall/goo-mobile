@@ -8,6 +8,13 @@ const OVER_LIST = {
   contentStyle: { backgroundColor: 'transparent' },
 } as const;
 
+// The reminder at opening is drawn over the home screen, darkened, as in the prototype.
+const OVER_HOME = {
+  presentation: 'transparentModal',
+  animation: 'none',
+  contentStyle: { backgroundColor: 'transparent' },
+} as const;
+
 export default function PublicLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -15,6 +22,7 @@ export default function PublicLayout() {
       <Stack.Screen name="search/when" options={OVER_LIST} />
       <Stack.Screen name="search/where" options={OVER_LIST} />
       <Stack.Screen name="search/filters" options={OVER_LIST} />
+      <Stack.Screen name="reminder" options={OVER_HOME} />
     </Stack>
   );
 }

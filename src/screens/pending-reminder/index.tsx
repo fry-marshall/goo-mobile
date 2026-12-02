@@ -3,36 +3,58 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { UserRentalsResponseDto } from '@/api/generated/model';
-import { Button } from '@/components/button';
-import { QueryState } from '@/components/query-state';
+import { Nudge } from '@/components/nudge';
 import { useMyRentals } from '@/features/rentals/use-my-rentals';
 import { formatAmount } from '@/lib/format';
-import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
-import { Text } from '@/components/text';
 
-type Reminder = { title: string; message: string; actionLabel: string; href: Href };
+type Reminder = {
+  icon: 'bell' | 'card';
+  count: number;
+  title: string;
+  text: string;
+  actionLabel: string;
+  href: Href;
+};
+
+/** « votre Corolla » when every request is for the same car, else « vos voitures ». */
+function whichCar(models: string[]): string {
+  const unique = [...new Set(models)];
+  return unique.length === 1 ? `votre ${unique[0]}` : 'vos voitures';
+}
 
 // Same order as the home banner: requests to answer before a rental to pay.
-function pickReminder({ as_renter: renter, summary }: UserRentalsResponseDto): Reminder | null {
+// Wording of the prototype's in-app notification.
+function pickReminder(rentals: UserRentalsResponseDto): Reminder | null {
+  const { as_renter: renter, as_owner: owner, summary } = rentals;
   const { to_answer: toAnswer, to_pay: toPay } = summary;
   if (toAnswer.count > 0) {
+    const car = whichCar(
+      owner.filter((item) => item.status === 'pending').map((item) => item.vehicle.model),
+    );
     return {
+      icon: 'bell',
+      count: toAnswer.count,
       title:
         toAnswer.count === 1
-          ? 'Une demande attend votre réponse'
-          : `${toAnswer.count} demandes attendent votre réponse`,
-      message: `Jusqu'à ${formatAmount(toAnswer.owner_amount_total)} pour vous`,
-      actionLabel: 'Répondre',
+          ? `Quelqu'un veut ${car}`
+          : `${toAnswer.count} personnes veulent ${car}`,
+      text: 'Répondez vite, sinon ils iront ailleurs.',
+      actionLabel: 'Voir les demandes',
       href: '/requests',
     };
   }
   if (toPay.count > 0) {
     const rental = renter.find((item) => item.status === 'approved');
+    const single = rental && toPay.count === 1;
     return {
-      title: toPay.count === 1 ? 'Une location à payer' : `${toPay.count} locations à payer`,
-      message: `Payez ${formatAmount(toPay.total)} pour garder la voiture`,
+      icon: 'card',
+      count: toPay.count,
+      title: single
+        ? `${rental.owner.display_name} a dit oui !`
+        : `${toPay.count} locations à payer`,
+      text: `Payez ${formatAmount(toPay.total)} maintenant pour garder ${single ? 'la voiture' : 'les voitures'}.`,
       actionLabel: 'Payer',
-      href: rental && toPay.count === 1 ? (`/rentals/${rental.id}/pay` as Href) : '/rentals',
+      href: single ? (`/rentals/${rental.id}/pay` as Href) : '/rentals',
     };
   }
   return null;
@@ -53,53 +75,18 @@ export function PendingReminderScreen() {
     if (isDone) later();
   }, [isDone]);
 
+  if (!reminder) return <View style={styles.empty} />;
   return (
-    <View style={styles.backdrop}>
-      <View style={styles.card}>
-        <QueryState query={rentals} skeleton="header">
-          {() =>
-            reminder ? (
-              <>
-                <Text accessibilityRole="header" style={styles.title}>
-                  {reminder.title}
-                </Text>
-                <Text style={styles.message}>{reminder.message}</Text>
-                <View style={styles.actions}>
-                  <Button
-                    label={reminder.actionLabel}
-                    pulse
-                    onPress={() => router.replace(reminder.href)}
-                  />
-                  <Button label="Plus tard" variant="link" onPress={later} />
-                </View>
-              </>
-            ) : null
-          }
-        </QueryState>
-      </View>
-    </View>
+    <Nudge
+      icon={reminder.icon}
+      count={reminder.count}
+      title={reminder.title}
+      text={reminder.text}
+      actionLabel={reminder.actionLabel}
+      onAction={() => router.replace(reminder.href)}
+      onLater={later}
+    />
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-    backgroundColor: colors.overlay,
-  },
-  card: {
-    gap: spacing.lg,
-    padding: spacing.xxl,
-    borderRadius: radii.xl,
-    backgroundColor: colors.surface,
-  },
-  title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  message: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
-  actions: { gap: spacing.sm },
-});
+const styles = StyleSheet.create({ empty: { flex: 1 } });
