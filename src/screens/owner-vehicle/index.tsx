@@ -302,7 +302,7 @@ export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
       <BackButton floating />
       <QueryState query={vehicle} skeleton="vehicle" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(data) => (
-          <ScrollView contentContainerStyle={styles.scroll}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
             <Image
               source={data.photos[0]?.url}
               style={styles.photo}

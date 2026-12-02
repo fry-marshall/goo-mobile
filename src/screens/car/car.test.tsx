@@ -52,7 +52,7 @@ function offersOfApi(offers: VehicleOfferDto[]) {
 async function openCar() {
   const user = userEvent.setup();
   const router = await renderRoutes(ROUTES, { initialUrl: '/cars/vehicle-corolla' });
-  await screen.findByRole('button', { name: /^Demander pour/ });
+  await screen.findByRole('button', { name: /^Demander/ });
   return { user, router };
 }
 
@@ -157,14 +157,25 @@ describe('2. Find a car — CarScreen', () => {
       expect(page?.url.searchParams.get('days')).toBe('2');
     });
 
-    it('starts with the price without a driver, in the city, without "Rien à payer maintenant" (Shallmar, 2/12)', async () => {
+    it('chooses nothing for the person: "Demander" stays grey until they say who drives (Shallmar, 2/12)', async () => {
       offersOfApi([SELF_CITY, SELF_OUTSIDE, DRIVER_CITY]);
-      await openCar();
+      const { user } = await openCar();
 
+      expect(screen.getByRole(CHOICE, { name: /Je conduis/ })).not.toBeChecked();
+      expect(screen.getByRole(CHOICE, { name: /Avec chauffeur/ })).not.toBeChecked();
+      expect(screen.getByRole('button', { name: 'Demander' })).toBeDisabled();
+      expect(screen.getByText('Choisissez qui conduit')).toBeOnTheScreen();
+      expect(screen.queryByText("Vous sortez d'Abidjan ?")).not.toBeOnTheScreen();
+      expect(screen.queryByText(/Rien à payer maintenant/)).not.toBeOnTheScreen();
+
+      await user.press(screen.getByRole(CHOICE, { name: /Je conduis/ }));
+      expect(screen.getByRole(CHOICE, { name: /^Non/ })).not.toBeChecked();
+      expect(screen.getByRole('button', { name: 'Demander' })).toBeDisabled();
+
+      await user.press(screen.getByRole(CHOICE, { name: /^Non/ }));
       expect(
         screen.getByRole('button', { name: `Demander pour ${formatAmount(50000)}` }),
-      ).toBeOnTheScreen();
-      expect(screen.queryByText(/Rien à payer maintenant/)).not.toBeOnTheScreen();
+      ).toBeEnabled();
     });
 
     it('follows "Avec chauffeur" with the total of that offer', async () => {
@@ -182,6 +193,7 @@ describe('2. Find a car — CarScreen', () => {
       offersOfApi([SELF_CITY, SELF_OUTSIDE, DRIVER_CITY]);
       const { user } = await openCar();
 
+      await user.press(screen.getByRole(CHOICE, { name: /Je conduis/ }));
       await user.press(screen.getByRole(CHOICE, { name: /^Oui/ }));
 
       expect(
