@@ -19,9 +19,10 @@ Instrument Sans est déclarée dans src/theme/tokens.ts mais jamais chargée (au
 - Pièce d'identité : tuiles Recto/Verso en pointillés, note avec cadenas, « Envoyer ma demande » + « Plus tard, envoyer ma demande ».
 - Demande envoyée / Mes locations : bandeau voiture en grand + dates + statut orange, lignes avec vignette et badge. L'app ne nomme pas la voiture, ordre « À venir » / « À faire » inversé.
 - Ma location : ✅ lignes séparatrices, libellés et valeurs en 15, total en 18, pastille « À payer » aux couleurs et tailles du prototype (main 4950bd7, capture apres-ma-location.png).
-- Accueil propriétaire : bandeau « Demandes de location / Jusqu'à … pour vous / Répondre », 6 ronds, « À répondre » en rouge.
-- Demandes reçues : fond gris, lignes compactes, montant vert, « Nom · dates » sur une ligne, × et « Oui » NOIR. L'app : cartes hautes, « Oui » orange, « Awa accepté ».
-- Mes voitures : le plus fidèle. L'app ajoute recherche + filtres par état (utile pour un pro).
+- Accueil propriétaire : bandeau « Demandes de location / Jusqu'à … pour vous / Répondre », 6 ronds, « À répondre » en rouge. ✅ Sans demande à traiter, l'en-tête « Des voitures près de vous » est maintenant le panneau blanc du prototype (pleine largeur, coins bas arrondis, ombre, avatar dedans) ; 5 ronds comme le prototype (« Louer » s'efface quand « Trouver une voiture » est affiché) (main cf6dad5, capture apres-accueil-proprio.png). Le bandeau « Demandes de location » n'a pas pu être vu à l'écran : Koffi n'a aucune demande en attente.
+- Demandes reçues : (non vérifiable à l'écran aujourd'hui : « Tout est répondu », aucune demande en attente) fond gris, lignes compactes, montant vert, « Nom · dates » sur une ligne, × et « Oui » NOIR. L'app : cartes hautes, « Oui » orange, « Awa accepté ».
+- Mes voitures : le plus fidèle. L'app ajoute recherche + filtres par état (utile pour un pro). Vérifié à l'écran : liste, prix, pastilles d'état et « + Ajouter une voiture » conformes.
+- Photos (voiture › Photos) : ✅ tuiles de 170 px, coins 20, pointillés 2 px #D3CEC6, icône appareil 34, libellé 16 ; bouton « Enregistrer » au lieu de « Terminé » (main 23607a2, capture apres-photos.png).
 - Téléphone, code, PIN : même structure ; écart = police + retour seul en haut. ✅ Code SMS : « Il se remplit tout seul quand le SMS arrive » retiré (main 4950bd7, vérifié par les tests, pas à l'écran : il faudrait envoyer un vrai SMS).
 - Vie privée : ✅ « Vos données et confidentialité » et le lien de l'inscription ouvrent https://goo.rentals/terms-and-conditions ; la page interne est supprimée (main 4950bd7, capture apres-vie-privee.png).
 
