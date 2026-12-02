@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { useAuthFlowStore, type SignupProfile } from '@/features/auth/auth-flow-store';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 import { Text, TextInput } from '@/components/text';
+import { openTerms } from '@/lib/links';
 
 type Role = SignupProfile['role'];
 
@@ -121,11 +122,7 @@ export function ProfileTypeScreen() {
           />
           <Text style={styles.legal}>
             En continuant, vous acceptez{' '}
-            <Text
-              accessibilityRole="link"
-              onPress={() => router.push('/privacy')}
-              style={styles.legalLink}
-            >
+            <Text accessibilityRole="link" onPress={openTerms} style={styles.legalLink}>
               nos règles et la confidentialité
             </Text>
             .

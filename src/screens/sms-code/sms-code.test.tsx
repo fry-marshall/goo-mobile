@@ -115,6 +115,14 @@ describe('3. Sign in, create an account — SmsCodeScreen', () => {
     });
   });
 
+  describe('has no « Il se remplit tout seul quand le SMS arrive » (Shallmar, 2/12)', () => {
+    it('does not show the hint under the code', async () => {
+      await openSmsCode();
+
+      expect(screen.queryByText(/Il se remplit tout seul/)).not.toBeOnTheScreen();
+    });
+  });
+
   describe('shows where the code was sent ("Envoyé au +225 07 07 12 34 56")', () => {
     it('shows the number the API sent the code to', async () => {
       await openSmsCode();

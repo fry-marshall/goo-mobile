@@ -42,6 +42,10 @@ jest.mock('@/api/socket', () => ({
   onRealtimeEvent: jest.fn(() => () => undefined),
 }));
 
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => undefined) }));
+
+const WebBrowser = jest.requireMock<{ openBrowserAsync: jest.Mock }>('expo-web-browser');
+
 const SecureStore = jest.requireMock<SecureStoreMock>('expo-secure-store');
 const Push = jest.requireMock<PushMock>('@/features/notifications/push');
 const Socket = jest.requireMock<SocketMock>('@/api/socket');
@@ -57,7 +61,6 @@ const ROUTES = {
   'earnings/index': () => <Text>Liste des gains</Text>,
   'rentals/index': () => <Text>Liste des locations</Text>,
   'payments/index': () => <Text>Liste des paiements</Text>,
-  privacy: () => <Text>Confidentialité</Text>,
   phone: () => <Text>Votre numéro</Text>,
   index: () => <Text>Accueil</Text>,
 };
@@ -166,6 +169,20 @@ describe('10. My account — AccountScreen', () => {
       await openAccount();
 
       expect(screen.getByText(label)).toBeOnTheScreen();
+    });
+  });
+
+  describe('opens the conditions on goo.rentals from « Vos données et confidentialité » (Shallmar, 2/12)', () => {
+    it('opens https://goo.rentals/terms-and-conditions, with no page inside the app', async () => {
+      meOfApi(makeUser());
+      const user = userEvent.setup();
+      await openAccount();
+
+      await user.press(screen.getByText('Vos données et confidentialité'));
+
+      expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
+        'https://goo.rentals/terms-and-conditions',
+      );
     });
   });
 

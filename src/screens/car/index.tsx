@@ -168,7 +168,6 @@ export function CarScreen({ id }: CarScreenProps) {
                     outsideCity={current.outsideCity}
                     onChange={setChoice}
                   />
-                  <Text style={styles.nothingNow}>Rien à payer maintenant.</Text>
                 </View>
               </ScrollView>
               <View style={styles.footer}>
@@ -250,5 +249,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.borderSoft,
     backgroundColor: colors.surface,
   },
-  nothingNow: { fontSize: fontSize.small, color: colors.textMuted },
 });

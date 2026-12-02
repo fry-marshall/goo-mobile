@@ -27,6 +27,10 @@ type BiometricsMock = {
 type SecureStoreMock = { values: Map<string, string> };
 
 // The keychain / keystore of the phone, in memory.
+jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => undefined) }));
+
+const WebBrowser = jest.requireMock<{ openBrowserAsync: jest.Mock }>('expo-web-browser');
+
 jest.mock('expo-secure-store', () => {
   const values = new Map<string, string>();
   return {
@@ -195,6 +199,17 @@ describe('3. Sign in, create an account — ProfileTypeScreen', () => {
       expect(
         screen.getByText(/En continuant, vous acceptez nos règles et la confidentialité/),
       ).toBeOnTheScreen();
+    });
+
+    it('opens https://goo.rentals/terms-and-conditions from the link (Shallmar, 2/12)', async () => {
+      const user = userEvent.setup();
+      await openProfile();
+
+      await user.press(screen.getByText('nos règles et la confidentialité'));
+
+      expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
+        'https://goo.rentals/terms-and-conditions',
+      );
     });
   });
 });
