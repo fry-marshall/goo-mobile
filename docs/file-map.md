@@ -85,6 +85,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/home/action-rounds.tsx`                 | screen  |
 | `src/screens/home/home-banner.tsx`                   | screen  |
 | `src/screens/home/home-header.tsx`                   | screen  |
+| `src/screens/home/home-panel.tsx`                    | screen  |
 | `src/screens/home/home.test.tsx`                     | test    |
 | `src/screens/home/index.tsx`                         | screen  |
 | `src/screens/home/rental-sections.tsx`               | screen  |
