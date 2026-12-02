@@ -1,11 +1,12 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { Slot } from 'expo-router';
+import { Slot, Stack } from 'expo-router';
 import { http } from 'msw';
 
 import ReminderRoute from '@/app/(private)/reminder';
 import { getRentalsFindUserRentalsQueryKey } from '@/api/generated/rentals/rentals';
 import type { UserRentalsResponseDto } from '@/api/generated/model';
 import { usePendingReminder } from '@/features/notifications/use-pending-reminder';
+import { useSessionStore } from '@/features/session/session-store';
 import { api, ok } from '@/test/envelope';
 import { makeApprovedRenterRental, makeOwnerRental, makeRentals } from '@/test/factories/rental';
 import { renderRoutes, setSignedIn, setSignedOut } from '@/test/routes';
@@ -153,5 +154,23 @@ describe('12. Notifications and badge — PendingReminderScreen', () => {
       expect(await screen.findByText('Demandes')).toBeOnTheScreen();
       expect(app).toHavePathname('/requests');
     });
+  });
+
+  it('closes when the app locks, so nothing stays over the PIN screen', async () => {
+    setSignedIn();
+    rentalsOfApi(TO_PAY);
+    // As in the app: the reminder is a window pushed on a stack.
+    function StackLayout() {
+      usePendingReminder();
+      return <Stack screenOptions={{ headerShown: false }} />;
+    }
+    const app = await renderRoutes({ ...ROUTES, _layout: StackLayout }, { initialUrl: '/' });
+    await later();
+    expect(app).toHavePathname('/reminder');
+
+    await act(async () => useSessionStore.getState().lock());
+
+    expect(await screen.findByText('Accueil')).toBeOnTheScreen();
+    expect(app).toHavePathname('/');
   });
 });
