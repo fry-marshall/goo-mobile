@@ -563,11 +563,11 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       await renderRoutes(HOME_ROUTES);
 
       const toPay = await screen.findByRole('button', { name: /Vous louez la Toyota Corolla/ });
-      expect(within(toPay).getByText('À payer')).toBeOnTheScreen();
+      expect(within(toPay).getByText('À payer')).toHaveStyle({ color: '#B3261E' });
       expect(within(toPay).getByText(formatSignedAmount(-25000))).toBeOnTheScreen();
 
       const paid = screen.getByRole('button', { name: /Vous louez la Suzuki Swift/ });
-      expect(within(paid).getByText(/^Payée/)).toBeOnTheScreen();
+      expect(within(paid).getByText(/^Payée/)).toHaveStyle({ color: '#0A6B26' });
       expect(within(paid).getByText(formatSignedAmount(-36000))).toBeOnTheScreen();
 
       const rented = screen.getByRole('button', { name: /Koffi loue votre Prado/ });
@@ -589,7 +589,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       await renderRoutes(HOME_ROUTES);
 
       const request = await screen.findByRole('button', { name: /1 demande pour votre Corolla/ });
-      expect(within(request).getByText('À répondre')).toBeOnTheScreen();
+      expect(within(request).getByText('À répondre')).toHaveStyle({ color: '#B3261E' });
     });
 
     it('says "Vos locations s\'afficheront ici." without any rental', async () => {

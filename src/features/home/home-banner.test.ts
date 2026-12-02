@@ -147,6 +147,20 @@ describe('1. Opening and visitor home — home banner', () => {
       expect(pickHomeBanner(rentals, FREE_CARS).otherRentalsCount).toBe(1);
     });
 
+    it.each(['toAnswer', 'keysToday'] as const)(
+      'shows no other rentals with the owner banner "%s", as in the prototype',
+      (kind) => {
+        const { banner, otherRentalsCount, others } = pickHomeBanner(
+          rentalsFrom([kind, 'toPay', 'paid']),
+          FREE_CARS,
+        );
+
+        expect(banner.kind).toBe(kind);
+        expect(otherRentalsCount).toBe(0);
+        expect(others).toEqual([]);
+      },
+    );
+
     it('counts nothing when the banner shows the only rental', () => {
       expect(pickHomeBanner(rentalsFrom(['paid']), FREE_CARS).otherRentalsCount).toBe(0);
     });

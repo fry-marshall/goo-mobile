@@ -7,7 +7,6 @@ import { Screen } from '@/components/screen';
 import { useAnswerRequest } from '@/features/rentals/use-answer-request';
 import { useMyRentals } from '@/features/rentals/use-my-rentals';
 import { RequestRow } from '@/screens/requests/request-row';
-import { spacing } from '@/theme';
 
 // Biggest owner_amount (from the API) first: the owner sees what pays the most first.
 function requestsToAnswer(rentals: readonly RentalAsOwnerItemDto[]): RentalAsOwnerItemDto[] {
@@ -53,5 +52,6 @@ export function RequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.md },
+  // Prototype: 10 px between the rows.
+  list: { gap: 10 },
 });
