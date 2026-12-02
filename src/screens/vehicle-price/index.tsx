@@ -101,6 +101,7 @@ function Checkbox({
 }) {
   return (
     <Pressable
+      accessible
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ checked }}
@@ -194,7 +195,12 @@ function PriceOffers({ prices, form }: { prices: VehiclePrices; form: PriceForm 
           <Checkbox
             label={offer.title}
             checked={checked[offer.city]}
-            onPress={() => toggle([offer.city, offer.outside], !checked[offer.city])}
+            onPress={() =>
+              // Ticking an offer never ticks its price outside the city; unticking clears both.
+              checked[offer.city]
+                ? toggle([offer.city, offer.outside], false)
+                : toggle([offer.city], true)
+            }
           />
           {checked[offer.city] ? (
             <>

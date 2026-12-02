@@ -145,6 +145,23 @@ describe('2. Find a car — WhenSheetScreen', () => {
     });
   });
 
+  describe('on a car page, never keeps the car over a blocked day (recette 2/12, s11)', () => {
+    it('stops the days the day before a closed day', async () => {
+      server.use(
+        http.get(api('/vehicles/:id'), () =>
+          ok(makeVehicleDetail({ blocked_days: ['2026-12-03'] })),
+        ),
+      );
+      const { user } = await openSheet('car');
+      await user.press(await screen.findByRole('button', { name: dayName('2026-12-01') }));
+
+      await user.press(await screen.findByRole('button', { name: PLUS }));
+
+      expect(screen.getByText('2 jours')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: PLUS })).toBeDisabled();
+    });
+  });
+
   describe('starts the counter at 1 day and follows it with "Vous la rendez le …"', () => {
     it('asks for the number of days, 1 by default, with the return day', async () => {
       const { user } = await openSheet();
