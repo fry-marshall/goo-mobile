@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
 import { PHOTO_SLOT_LABELS } from '@/features/vehicles/labels';
 import type { PhotoUploadStatus } from '@/features/vehicles/use-upload-vehicle-photo';
-import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 export type PhotoSlotProps = {
@@ -22,6 +22,8 @@ const STATUS_TEXT: Record<PhotoUploadStatus, string> = {
   sent: 'Envoyée',
   failed: 'Pas envoyée, on réessaie dès que le réseau revient',
 };
+
+const SHOT_BORDER = '#D3CEC6';
 
 const CAMERA = { ios: 'camera', android: 'photo_camera' } as SymbolViewProps['name'];
 
@@ -40,7 +42,7 @@ export function PhotoSlot({ slot, url, status, onPick }: PhotoSlotProps) {
       ) : null}
       {!url && status === 'empty' ? (
         <View style={styles.empty}>
-          <SymbolView name={CAMERA} size={24} weight="medium" tintColor={colors.text} />
+          <SymbolView name={CAMERA} size={34} weight="regular" tintColor={colors.textSecondary} />
           <Text style={styles.emptyLabel}>{label}</Text>
         </View>
       ) : (
@@ -57,20 +59,21 @@ export function PhotoSlot({ slot, url, status, onPick }: PhotoSlotProps) {
 }
 
 const styles = StyleSheet.create({
+  // Prototype « .shot »: 170 px high, radius 20, 2 px dashes #D3CEC6, icon 34, label 16.
   slot: {
     flexBasis: '47%',
     flexGrow: 1,
-    minHeight: sizes.skeletonCard * 0.75,
-    borderRadius: 18,
-    borderWidth: 1.5,
+    height: 170,
+    borderRadius: 20,
+    borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: colors.border,
+    borderColor: SHOT_BORDER,
     backgroundColor: colors.surface,
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  emptyLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  emptyLabel: { fontSize: fontSize.body, fontWeight: '600', color: colors.textSecondary },
   failed: { borderColor: colors.danger, borderStyle: 'solid' },
   caption: { padding: spacing.sm, gap: spacing.xxs, backgroundColor: colors.surface },
   label: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },

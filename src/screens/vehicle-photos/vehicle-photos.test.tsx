@@ -3,6 +3,7 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
 
 import PhotosRoute from '@/app/(private)/vehicles/new/photos';
+import EditPhotosRoute from '@/app/(private)/vehicles/[id]/photos';
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
 import { useToastStore } from '@/components/toast';
 import type { PickedImage } from '@/features/images/compress-image';
@@ -27,6 +28,7 @@ const requests = trackRequests();
 
 const ROUTES = {
   'vehicles/new/photos': PhotosRoute,
+  'vehicles/[id]/photos': EditPhotosRoute,
   'vehicles/[id]/index': () => <Text>Fiche voiture</Text>,
 };
 
@@ -192,6 +194,16 @@ describe('6. Put your car on GoO — VehiclePhotosScreen', () => {
       await waitFor(() => expect(app.getPathname()).toBe('/vehicles/vehicle-new'));
       expect(sent).toEqual([]);
       expect(useToastStore.getState().message).not.toBe('Envoyée ! GoO la vérifie');
+    });
+  });
+
+  describe('from the car page, the photos are saved with "Enregistrer", as in the prototype', () => {
+    it('says "Enregistrer", grey until the 4 photos are sent', async () => {
+      await renderRoutes(ROUTES, { initialUrl: '/vehicles/vehicle-new/photos' });
+      await screen.findByRole('button', { name: /^Devant/ });
+
+      expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Terminé' })).not.toBeOnTheScreen();
     });
   });
 });

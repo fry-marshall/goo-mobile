@@ -47,7 +47,7 @@ export function VehiclePhotosScreen({ vehicleId, mode }: VehiclePhotosScreenProp
             <Button label="Plus tard" variant="link" onPress={openCar} />
           </>
         ) : (
-          <Button label="Terminé" disabled={!allSent} onPress={() => router.back()} />
+          <Button label="Enregistrer" disabled={!allSent} onPress={() => router.back()} />
         )
       }
     >
