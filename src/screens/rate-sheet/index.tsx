@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -74,6 +74,9 @@ export function RateSheetScreen({ rentalId }: RateSheetScreenProps) {
                   </Pressable>
                 ))}
               </View>
+              {rate.isPending ? (
+                <ActivityIndicator accessibilityLabel="Envoi de la note…" color={colors.link} />
+              ) : null}
               <Button label="Plus tard" variant="link" onPress={close} />
             </View>
           ) : null

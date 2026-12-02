@@ -115,7 +115,13 @@ export function RequestIdentityScreen({ request }: RequestIdentityScreenProps) {
                   <Text accessibilityRole="alert" style={styles.error}>
                     {error}
                   </Text>
-                  <Button label="Réessayer" variant="ghost" needsNetwork onPress={send} />
+                  <Button
+                    label="Réessayer"
+                    variant="ghost"
+                    needsNetwork
+                    loading={requestRental.isPending}
+                    onPress={send}
+                  />
                   <Button label="Retour" variant="link" onPress={() => router.back()} />
                 </>
               ) : (

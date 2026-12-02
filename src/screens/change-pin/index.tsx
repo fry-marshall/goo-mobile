@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -116,6 +116,13 @@ export function ChangePinScreen() {
           state={error ? 'error' : 'idle'}
           shake={!!error}
         />
+        {changePin.isPending ? (
+          <ActivityIndicator
+            accessibilityLabel="Vérification…"
+            color={colors.link}
+            style={styles.checking}
+          />
+        ) : null}
         {error ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
@@ -147,5 +154,6 @@ const styles = StyleSheet.create({
   },
   lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   error: { fontSize: fontSize.body, color: colors.danger, fontWeight: '600', textAlign: 'center' },
+  checking: { alignSelf: 'center' },
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
 });
