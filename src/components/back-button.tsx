@@ -1,11 +1,9 @@
 import { useCanGoBack, useRouter } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import { colors, radii, sizes, spacing } from '@/theme';
-
-const CHEVRON = { ios: 'chevron.left', android: 'chevron_left' } as SymbolViewProps['name'];
 
 export type BackButtonProps = {
   /** Over a full-width photo: stays at the top left, below the status bar. */
@@ -26,7 +24,7 @@ export function BackButton({ floating = false }: BackButtonProps) {
       onPress={() => router.back()}
       style={[styles.button, floating ? [styles.floating, { top: insets.top + spacing.sm }] : null]}
     >
-      <SymbolView name={CHEVRON} size={20} weight="semibold" tintColor={colors.text} />
+      <Icon name="back" size={22} />
     </Pressable>
   );
 }

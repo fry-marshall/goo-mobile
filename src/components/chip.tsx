@@ -1,6 +1,6 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
@@ -14,7 +14,7 @@ export type ChipProps = {
   /** What the choice shows is loading: said to screen readers. */
   busy?: boolean;
   /** A small icon before the label (« Filtres »). */
-  icon?: SymbolViewProps['name'];
+  icon?: 'sliders';
   onPress: () => void;
 };
 
@@ -29,7 +29,6 @@ export function Chip({
   onPress,
 }: ChipProps) {
   const title = count ? `${label} · ${count}` : label;
-  const ink = selected ? colors.inkInverse : colors.text;
   const name = detail ? `${title}, ${detail}` : title;
   return (
     <Pressable
@@ -42,7 +41,7 @@ export function Chip({
     >
       {icon ? (
         <View style={styles.line}>
-          <SymbolView name={icon} size={16} weight="semibold" tintColor={ink} />
+          <Icon name={selected ? `${icon}-white` : icon} size={18} />
           <Text style={[styles.label, selected ? styles.labelSelected : null]}>{label}</Text>
           {count ? (
             <View style={styles.count}>

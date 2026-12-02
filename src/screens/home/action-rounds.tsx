@@ -1,7 +1,7 @@
 import { router, type Href } from 'expo-router';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon, type IconName } from '@/components/icon';
 import { openGooWhatsApp } from '@/lib/links';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
@@ -16,7 +16,7 @@ export type ActionRoundsProps = {
 
 type Round = {
   label: string;
-  icon: SymbolViewProps['name'];
+  icon: IconName;
   count?: number;
   onPress: () => void;
 };
@@ -26,17 +26,17 @@ const go = (href: Href) => () => router.push(href);
 function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRoundsProps): Round[] {
   const rent: Round = {
     label: 'Louer',
-    icon: { ios: 'magnifyingglass', android: 'search' } as SymbolViewProps['name'],
+    icon: 'search' as IconName,
     onPress: go('/search/when'),
   };
   const quiz: Round = {
     label: 'Code de la route',
-    icon: { ios: 'exclamationmark.triangle', android: 'warning' } as SymbolViewProps['name'],
+    icon: 'road' as IconName,
     onPress: go('/quiz'),
   };
   const help: Round = {
     label: 'Aide',
-    icon: { ios: 'bubble.left', android: 'chat_bubble' } as SymbolViewProps['name'],
+    icon: 'help' as IconName,
     onPress: () => void openGooWhatsApp(),
   };
   const list: Round[] = showRent ? [rent] : [];
@@ -45,7 +45,7 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
       ...list,
       {
         label: 'Se connecter',
-        icon: { ios: 'person', android: 'person' } as SymbolViewProps['name'],
+        icon: 'user' as IconName,
         onPress: go('/phone'),
       },
       quiz,
@@ -56,12 +56,12 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
     ...list,
     {
       label: 'Mes voitures',
-      icon: { ios: 'car', android: 'directions_car' } as SymbolViewProps['name'],
+      icon: 'car' as IconName,
       onPress: go('/vehicles'),
     },
     {
       label: 'Locations',
-      icon: { ios: 'list.bullet', android: 'list' } as SymbolViewProps['name'],
+      icon: 'list' as IconName,
       count: rentalsCount,
       onPress: go('/rentals'),
     },
@@ -69,7 +69,7 @@ function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRound
       ? [
           {
             label: 'Mes gains',
-            icon: { ios: 'creditcard', android: 'credit_card' } as SymbolViewProps['name'],
+            icon: 'wallet' as IconName,
             onPress: go('/earnings'),
           },
         ]
@@ -116,7 +116,7 @@ function RoundButton({ round }: { round: Round }) {
       style={styles.round}
     >
       <View style={styles.circle}>
-        <SymbolView name={round.icon} size={30} weight="medium" tintColor={colors.primaryStrong} />
+        <Icon name={round.icon} size={30} />
         {count > 0 ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{String(count)}</Text>

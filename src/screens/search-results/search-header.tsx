@@ -1,7 +1,7 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BackButton } from '@/components/back-button';
+import { Icon } from '@/components/icon';
 import { Text } from '@/components/text';
 import { colors, radii, sizes, spacing } from '@/theme';
 
@@ -12,9 +12,6 @@ export type SearchHeaderProps = {
   onChangePlace: () => void;
   onChangeDays: () => void;
 };
-
-const PIN = { ios: 'mappin.and.ellipse', android: 'location_on' } as SymbolViewProps['name'];
-const CALENDAR = { ios: 'calendar', android: 'calendar_month' } as SymbolViewProps['name'];
 
 /** Back + place pill on one line, then the days pill with « Changer », as in the prototype. */
 export function SearchHeader({
@@ -33,7 +30,7 @@ export function SearchHeader({
           onPress={onChangePlace}
           style={[styles.pill, styles.place]}
         >
-          <SymbolView name={PIN} size={18} weight="medium" tintColor={colors.primaryStrong} />
+          <Icon name="pin" size={18} />
           <Text style={styles.label} numberOfLines={1}>
             {placeLabel}
           </Text>
@@ -45,7 +42,7 @@ export function SearchHeader({
         onPress={onChangeDays}
         style={styles.pill}
       >
-        <SymbolView name={CALENDAR} size={18} weight="medium" tintColor={colors.text} />
+        <Icon name="calendar" size={18} />
         <Text style={[styles.label, styles.days]} numberOfLines={1}>
           {daysLabel}
         </Text>

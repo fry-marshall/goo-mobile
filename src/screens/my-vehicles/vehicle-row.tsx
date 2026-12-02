@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { VehicleMyListItemResponseDto } from '@/api/generated/model';
+import { Icon } from '@/components/icon';
 import { LISTING_STATE_LABELS } from '@/features/vehicles/labels';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
@@ -23,8 +23,6 @@ const STATE_COLORS: Record<
   paused: { color: colors.textMuted, backgroundColor: colors.neutralSoft },
   photos_missing: { color: colors.danger, backgroundColor: colors.dangerSoft },
 };
-
-const CHEVRON = { ios: 'chevron.right', android: 'chevron_right' } as SymbolViewProps['name'];
 
 /** The price shown on the row: in the city, without a driver when the car is offered so. */
 function dailyPrice(vehicle: VehicleMyListItemResponseDto): number | null {
@@ -56,7 +54,7 @@ export function VehicleRow({ vehicle, onPress }: VehicleRowProps) {
         )}
         <Text style={[styles.state, STATE_COLORS[vehicle.listing_state]]}>{state}</Text>
       </View>
-      <SymbolView name={CHEVRON} size={16} weight="semibold" tintColor={colors.textFaint} />
+      <Icon name="chevron" size={20} />
     </Pressable>
   );
 }

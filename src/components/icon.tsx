@@ -1,0 +1,35 @@
+import { Image } from 'expo-image';
+import { StyleSheet } from 'react-native';
+
+/** The line icons of the prototype, drawn with their own colors (SVG files in assets/icons). */
+const ICONS = {
+  search: require('@/assets/icons/search.svg'),
+  car: require('@/assets/icons/car.svg'),
+  list: require('@/assets/icons/list.svg'),
+  wallet: require('@/assets/icons/wallet.svg'),
+  help: require('@/assets/icons/help.svg'),
+  plus: require('@/assets/icons/plus.svg'),
+  user: require('@/assets/icons/user.svg'),
+  road: require('@/assets/icons/road.svg'),
+  back: require('@/assets/icons/back.svg'),
+  pin: require('@/assets/icons/pin.svg'),
+  calendar: require('@/assets/icons/calendar.svg'),
+  sliders: require('@/assets/icons/sliders.svg'),
+  'sliders-white': require('@/assets/icons/sliders-white.svg'),
+  chevron: require('@/assets/icons/chevron.svg'),
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
+  return (
+    <Image
+      source={ICONS[name]}
+      style={[styles.icon, { width: size, height: size }]}
+      contentFit="contain"
+      accessible={false}
+    />
+  );
+}
+
+const styles = StyleSheet.create({ icon: { flexShrink: 0 } });
