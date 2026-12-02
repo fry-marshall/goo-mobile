@@ -27,6 +27,7 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/dialog.tsx`                          | component |
 | `src/components/empty-state.tsx`                     | component |
 | `src/components/error-state.tsx`                     | component |
+| `src/components/icon.tsx`                            | component |
 | `src/components/list-row.tsx`                        | component |
 | `src/components/money.tsx`                           | component |
 | `src/components/number-pad.tsx`                      | component |
