@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
-import type { UserMeResponseDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { Skeleton } from '@/components/skeleton';
@@ -12,20 +11,20 @@ import { useMe } from '@/features/account/use-me';
 import { getErrorMessage } from '@/features/errors/messages';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
-import { toCreateRentalDto, type RentalRequestDraft } from '@/features/rentals/rental-request';
+import {
+  missingDocument,
+  toCreateRentalDto,
+  type RentalRequestDraft,
+  type RequestDocument,
+} from '@/features/rentals/rental-request';
+import { showToast } from '@/components/toast';
 import { useRequestRental } from '@/features/rentals/use-request-rental';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 export type RequestIdentityScreenProps = { request: RentalRequestDraft };
 
-type Document = 'identity' | 'register';
-
-/** The document this user has not sent yet: the trade register for a company (Q16). */
-function missingDocument(user: UserMeResponseDto): Document | null {
-  if (user.role === 'professional') return user.rccm_status === 'missing' ? 'register' : null;
-  return user.identity_status === 'missing' ? 'identity' : null;
-}
+type Document = RequestDocument;
 
 const DOCUMENT_TEXT: Record<Document, { title: string; detail: string }> = {
   identity: {
@@ -54,7 +53,12 @@ export function RequestIdentityScreen({ request }: RequestIdentityScreenProps) {
     if (requestRental.isPending) return;
     requestRental.mutate(
       { data: toCreateRentalDto(request) },
-      { onSuccess: () => router.dismissTo('/') },
+      {
+        onSuccess: () => {
+          showToast('Demande envoyée');
+          router.dismissTo('/');
+        },
+      },
     );
   }
 

@@ -7,6 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
+import { showToast } from '@/components/toast';
+import { useMe } from '@/features/account/use-me';
+import { getErrorMessage } from '@/features/errors/messages';
+import { usePreferencesStore } from '@/features/preferences/preferences-store';
+import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
+import { missingDocument, toCreateRentalDto } from '@/features/rentals/rental-request';
+import { useRequestRental } from '@/features/rentals/use-request-rental';
 import { returnDateTime } from '@/features/search/day-choices';
 import { useSearchStore } from '@/features/search/search-store';
 import { useVehiclePage } from '@/features/search/use-vehicle-page';
@@ -76,6 +83,9 @@ export function CarScreen({ id }: CarScreenProps) {
   const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
   const page = useVehiclePage(id, startDate ? { startDate, days } : undefined);
   const [choice, setChoice] = useState<Choice | null>(null);
+  const me = useMe(isSignedIn);
+  const identityOffered = usePreferencesStore((state) => state.identityOffered);
+  const requestRental = useRequestRental();
 
   function changeDays() {
     router.push({ pathname: '/search/when', params: { vehicleId: id } });
@@ -99,6 +109,26 @@ export function CarScreen({ id }: CarScreenProps) {
               router.push({ pathname: '/phone', params: { returnTo: `/cars/${id}` } });
               return;
             }
+            const draft = {
+              vehicleId: id,
+              startDate,
+              days,
+              withDriver: offer.with_driver,
+              outsideCity: offer.is_outside_city,
+            };
+            // No document to offer: the request leaves from here, the button turning.
+            if (me.data && (identityOffered || missingDocument(me.data) === null)) {
+              requestRental.mutate(
+                { data: toCreateRentalDto(draft) },
+                {
+                  onSuccess: () => {
+                    showToast('Demande envoyée');
+                    router.dismissTo('/');
+                  },
+                },
+              );
+              return;
+            }
             router.push({
               pathname: '/request/identity',
               params: {
@@ -110,6 +140,10 @@ export function CarScreen({ id }: CarScreenProps) {
               },
             });
           }
+
+          const error = requestRental.isError
+            ? getErrorMessage(requestRental.error, RENTAL_ERROR_MESSAGES)
+            : null;
 
           return (
             <>
@@ -153,12 +187,12 @@ export function CarScreen({ id }: CarScreenProps) {
                     ) : null}
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={startDate ? 'Changer les jours' : 'Choisir les jours'}
+                      accessibilityLabel={startDate ? 'Changer les dates' : 'Choisir les jours'}
                       onPress={changeDays}
                       style={styles.change}
                     >
                       <Text style={styles.changeText}>
-                        {startDate ? 'Changer' : 'Choisir les jours'}
+                        {startDate ? 'Changer les dates' : 'Choisir les jours'}
                       </Text>
                     </Pressable>
                   </View>
@@ -171,8 +205,18 @@ export function CarScreen({ id }: CarScreenProps) {
                 </View>
               </ScrollView>
               <View style={styles.footer}>
+                {error ? (
+                  <Text accessibilityRole="alert" style={styles.error}>
+                    {error}
+                  </Text>
+                ) : null}
                 {total !== undefined ? (
-                  <Button label={`Demander pour ${formatAmount(total)}`} onPress={request} />
+                  <Button
+                    label={`Demander pour ${formatAmount(total)}`}
+                    loading={requestRental.isPending}
+                    needsNetwork={isSignedIn}
+                    onPress={request}
+                  />
                 ) : (
                   <Button label="Choisir les jours" onPress={changeDays} />
                 )}
@@ -241,6 +285,7 @@ const styles = StyleSheet.create({
   rowValue: { fontSize: fontSize.body, fontWeight: '700', color: colors.text },
   change: { alignSelf: 'flex-start', minHeight: sizes.touchTarget, justifyContent: 'center' },
   changeText: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
+  error: { fontSize: fontSize.small, color: colors.danger, textAlign: 'center' },
   footer: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,

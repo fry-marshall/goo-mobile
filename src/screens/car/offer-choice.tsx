@@ -114,7 +114,16 @@ export function OfferChoice({ offers, withDriver, outsideCity, onChange }: Offer
             />
           </View>
         </View>
-      ) : null}
+      ) : (
+        <View style={styles.cityOnly}>
+          <Text style={styles.cityOnlyTitle}>{"Pas de sortie d'Abidjan"}</Text>
+          <Text style={styles.cityOnlyText}>
+            {withDriver
+              ? 'Avec chauffeur, cette voiture reste dans Abidjan.'
+              : "Le propriétaire ne laisse pas cette voiture sortir d'Abidjan."}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }
@@ -122,6 +131,15 @@ export function OfferChoice({ offers, withDriver, outsideCity, onChange }: Offer
 const styles = StyleSheet.create({
   container: { gap: spacing.lg },
   question: { gap: spacing.sm },
+  // Said at the time of renting (Shallmar, 2/12): the car cannot leave the city.
+  cityOnly: {
+    gap: spacing.xxs,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.primaryTint,
+  },
+  cityOnlyTitle: { fontSize: fontSize.body, fontWeight: '700', color: colors.link },
+  cityOnlyText: { fontSize: fontSize.small, color: colors.textSecondary },
   title: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
   options: { flexDirection: 'row', gap: spacing.sm },
   option: {

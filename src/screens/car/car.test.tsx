@@ -7,7 +7,9 @@ import type { VehicleOfferDto } from '@/api/generated/model';
 import { EMPTY_FILTERS, useSearchStore } from '@/features/search/search-store';
 import { formatAmount } from '@/lib/format';
 import { api, ok } from '@/test/envelope';
+import { makeUser } from '@/test/factories/user';
 import { makeVehicleDetail } from '@/test/factories/vehicle';
+import { useToastStore } from '@/components/toast';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
 import { Text } from '@/components/text';
@@ -19,6 +21,7 @@ const ROUTES = {
   'search/when': WhenRoute,
   phone: () => <Text>Votre numéro</Text>,
   'request/identity': () => <Text>Votre demande</Text>,
+  index: () => <Text>Accueil</Text>,
 };
 
 const SELF_CITY: VehicleOfferDto = {
@@ -211,6 +214,22 @@ describe('2. Find a car — CarScreen', () => {
       );
     });
 
+    it('sends the request from the car page when no document is missing, then says "Demande envoyée"', async () => {
+      setSignedIn();
+      server.use(http.get(api('/users/me'), () => ok(makeUser({ identity_status: 'sent' }))));
+      offersOfApi([SELF_CITY]);
+      const { user, router } = await openCar();
+
+      await user.press(
+        screen.getByRole('button', { name: `Demander pour ${formatAmount(50000)}` }),
+      );
+
+      expect(await screen.findByText('Accueil')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/');
+      expect(requestsTo(requests, 'POST', '/rentals')).toHaveLength(1);
+      expect(useToastStore.getState().message).toBe('Demande envoyée');
+    });
+
     it('asks a visitor to sign in, then comes back to the car page', async () => {
       offersOfApi([SELF_CITY]);
       const { user, router } = await openCar();
@@ -225,6 +244,21 @@ describe('2. Find a car — CarScreen', () => {
         expect.objectContaining({ returnTo: '/cars/vehicle-corolla' }),
       );
     });
+  });
+
+  it('says when the car cannot leave Abidjan', async () => {
+    offersOfApi([SELF_CITY]);
+    await openCar();
+
+    expect(screen.getByText("Pas de sortie d'Abidjan")).toBeOnTheScreen();
+    expect(screen.queryByText("Vous sortez d'Abidjan ?")).not.toBeOnTheScreen();
+  });
+
+  it('names the button "Changer les dates"', async () => {
+    offersOfApi([SELF_CITY]);
+    await openCar();
+
+    expect(screen.getByRole('button', { name: 'Changer les dates' })).toBeOnTheScreen();
   });
 
   describe('opens the days sheet over the page with "Changer"; the page changes only after validation', () => {

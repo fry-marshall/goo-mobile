@@ -1,4 +1,4 @@
-import type { CreateRentalDto } from '@/api/generated/model';
+import type { CreateRentalDto, UserMeResponseDto } from '@/api/generated/model';
 
 export type RentalRequestDraft = {
   vehicleId: string;
@@ -34,4 +34,12 @@ export function toCreateRentalDto(draft: RentalRequestDraft): CreateRentalDto {
     with_driver: draft.withDriver,
     is_outside_city: draft.outsideCity,
   };
+}
+
+export type RequestDocument = 'identity' | 'register';
+
+/** The document this user has not sent yet: the trade register for a company (Q16). */
+export function missingDocument(user: UserMeResponseDto): RequestDocument | null {
+  if (user.role === 'professional') return user.rccm_status === 'missing' ? 'register' : null;
+  return user.identity_status === 'missing' ? 'identity' : null;
 }
