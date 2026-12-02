@@ -33,7 +33,7 @@ export function PricePreview({ preview, rate, driverPart }: PricePreviewProps) {
       <Line label="Vous recevez" value={formatAmount(preview.owner_receives)} strong />
       {driverPart && driverPart > 0 ? (
         <Text style={styles.note}>
-          {`Les ${formatAmount(driverPart)} du chauffeur sont pour vous en entier`}
+          {`Nous ne prenons pas de pourcentage sur le gain du chauffeur : les ${formatAmount(driverPart)} sont pour vous en entier.`}
         </Text>
       ) : null}
     </View>
@@ -51,5 +51,10 @@ const styles = StyleSheet.create({
   label: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textSecondary },
   value: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.text },
   strong: { fontWeight: '700', color: colors.success },
-  note: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.success },
+  note: {
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    fontWeight: '600',
+    color: colors.danger,
+  },
 });

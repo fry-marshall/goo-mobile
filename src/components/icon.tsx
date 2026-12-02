@@ -13,6 +13,7 @@ const ICONS = {
   road: require('@/assets/icons/road.svg'),
   back: require('@/assets/icons/back.svg'),
   pin: require('@/assets/icons/pin.svg'),
+  'locate-blue': require('@/assets/icons/locate-blue.svg'),
   calendar: require('@/assets/icons/calendar.svg'),
   sliders: require('@/assets/icons/sliders.svg'),
   'sliders-white': require('@/assets/icons/sliders-white.svg'),

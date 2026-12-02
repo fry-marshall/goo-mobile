@@ -9,6 +9,7 @@ import type {
   VehicleDetailResponseDto,
 } from '@/api/generated/model';
 import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { StepHeader } from '@/components/step-header';
@@ -105,10 +106,14 @@ function LocationPicker({
         accessibilityState={{ busy: current.status === 'locating' }}
         disabled={current.status === 'locating'}
         onPress={() => void pickCurrent()}
-        style={styles.row}
+        style={({ pressed }) => [styles.currentRow, pressed ? styles.pressed : null]}
       >
-        <Text style={styles.current}>Là où je suis maintenant</Text>
-        {current.status === 'locating' ? <ActivityIndicator color={colors.link} /> : null}
+        <Icon name="locate-blue" size={24} />
+        <View style={styles.texts}>
+          <Text style={styles.current}>Là où je suis maintenant</Text>
+          <Text style={styles.currentDetail}>Utiliser ma position</Text>
+        </View>
+        {current.status === 'locating' ? <ActivityIndicator color={colors.info} /> : null}
       </Pressable>
       {current.status === 'denied' ? (
         <Text style={styles.message}>
@@ -245,7 +250,21 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.borderSoft,
     paddingVertical: spacing.sm,
   },
-  current: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
+  currentRow: {
+    minHeight: sizes.button,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 1.5,
+    borderColor: colors.infoBorder,
+    backgroundColor: colors.infoSoft,
+  },
+  pressed: { opacity: 0.7 },
+  current: { fontSize: fontSize.body, fontWeight: '700', color: colors.info },
+  currentDetail: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.info },
   texts: { flex: 1, gap: spacing.xxs },
   title: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
   description: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textMuted },

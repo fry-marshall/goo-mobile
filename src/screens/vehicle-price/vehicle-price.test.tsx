@@ -126,14 +126,16 @@ describe('6. Put your car on GoO — VehiclePriceScreen', () => {
     });
   });
 
-  describe('with a driver, says "Les 10 000 F du chauffeur sont pour vous en entier"', () => {
+  describe('with a driver, says "Nous ne prenons pas de pourcentage sur le gain du chauffeur"', () => {
     it('shows what the owner receives with a driver, from the API (D-039)', async () => {
       previewOfApi(D039_PREVIEW);
       await openPrice({ dailyPrice: 30000, dailyPriceDriver: 40000 });
 
       expect(await screen.findByText(amount(35500))).toBeOnTheScreen();
       expect(
-        screen.getByText(/Les 10\s000 F du chauffeur sont pour vous en entier/),
+        screen.getByText(
+          /pourcentage sur le gain du chauffeur : les 10\s000 F sont pour vous en entier/,
+        ),
       ).toBeOnTheScreen();
     });
 
@@ -152,7 +154,7 @@ describe('6. Put your car on GoO — VehiclePriceScreen', () => {
       await openPrice({ dailyPrice: 30000 });
 
       await screen.findByText(amount(25501));
-      expect(screen.queryByText(/du chauffeur sont pour vous/)).not.toBeOnTheScreen();
+      expect(screen.queryByText(/gain du chauffeur/)).not.toBeOnTheScreen();
     });
   });
 
