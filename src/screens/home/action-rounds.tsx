@@ -1,4 +1,5 @@
 import { router, type Href } from 'expo-router';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { openGooWhatsApp } from '@/lib/links';
@@ -12,23 +13,66 @@ export type ActionRoundsProps = {
   hasVehicles?: boolean;
 };
 
-type Round = { label: string; icon: string; count?: number; onPress: () => void };
+type Round = {
+  label: string;
+  icon: SymbolViewProps['name'];
+  count?: number;
+  onPress: () => void;
+};
 
 const go = (href: Href) => () => router.push(href);
 
 function rounds({ isSignedIn, rentalsCount, showRent, hasVehicles }: ActionRoundsProps): Round[] {
-  const rent: Round = { label: 'Louer', icon: '⌕', onPress: go('/search/when') };
-  const quiz: Round = { label: 'Code de la route', icon: '⚠', onPress: go('/quiz') };
-  const help: Round = { label: 'Aide', icon: '?', onPress: () => void openGooWhatsApp() };
+  const rent: Round = {
+    label: 'Louer',
+    icon: { ios: 'magnifyingglass', android: 'search' } as SymbolViewProps['name'],
+    onPress: go('/search/when'),
+  };
+  const quiz: Round = {
+    label: 'Code de la route',
+    icon: { ios: 'exclamationmark.triangle.fill', android: 'warning' } as SymbolViewProps['name'],
+    onPress: go('/quiz'),
+  };
+  const help: Round = {
+    label: 'Aide',
+    icon: { ios: 'questionmark.bubble.fill', android: 'help' } as SymbolViewProps['name'],
+    onPress: () => void openGooWhatsApp(),
+  };
   const list: Round[] = showRent ? [rent] : [];
   if (!isSignedIn) {
-    return [...list, { label: 'Se connecter', icon: '☺', onPress: go('/phone') }, quiz, help];
+    return [
+      ...list,
+      {
+        label: 'Se connecter',
+        icon: { ios: 'person.fill', android: 'person' } as SymbolViewProps['name'],
+        onPress: go('/phone'),
+      },
+      quiz,
+      help,
+    ];
   }
   return [
     ...list,
-    { label: 'Locations', icon: '☰', count: rentalsCount, onPress: go('/rentals') },
-    { label: 'Mes voitures', icon: '⛟', onPress: go('/vehicles') },
-    ...(hasVehicles ? [{ label: 'Mes gains', icon: '₣', onPress: go('/earnings') }] : []),
+    {
+      label: 'Locations',
+      icon: { ios: 'calendar', android: 'calendar_month' } as SymbolViewProps['name'],
+      count: rentalsCount,
+      onPress: go('/rentals'),
+    },
+    {
+      label: 'Mes voitures',
+      icon: { ios: 'car.fill', android: 'directions_car' } as SymbolViewProps['name'],
+      onPress: go('/vehicles'),
+    },
+    ...(hasVehicles
+      ? [
+          {
+            label: 'Mes gains',
+            icon: { ios: 'banknote.fill', android: 'payments' } as SymbolViewProps['name'],
+            onPress: go('/earnings'),
+          },
+        ]
+      : []),
     quiz,
     help,
   ];
@@ -71,7 +115,7 @@ function RoundButton({ round }: { round: Round }) {
       style={styles.round}
     >
       <View style={styles.circle}>
-        <Text style={styles.icon}>{round.icon}</Text>
+        <SymbolView name={round.icon} size={sizes.round / 2} tintColor={colors.primaryStrong} />
         {count > 0 ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{String(count)}</Text>
@@ -105,7 +149,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icon: { fontSize: fontSize.title, color: colors.primaryStrong },
   badge: {
     position: 'absolute',
     top: -spacing.xxs,

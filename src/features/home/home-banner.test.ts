@@ -215,3 +215,29 @@ describe('1. Opening and visitor home — rental groups', () => {
     expect(groups.upcoming).toEqual([]);
   });
 });
+
+describe('the nearest rental first (recette 2/12)', () => {
+  const later = makeRenterRental({
+    id: 'rav4-8-dec',
+    status: 'approved',
+    start_date: '2026-12-08T09:00:00.000Z',
+  });
+  const sooner = makeRenterRental({
+    id: 'corolla-3-dec',
+    status: 'approved',
+    start_date: '2026-12-03T09:00:00.000Z',
+  });
+  const rentals = makeRentals({ as_renter: [later, sooner] });
+
+  it('lists « À faire » from the nearest day', () => {
+    expect(groupRentals(rentals).toDo.map((item) => item.rental.id)).toEqual([
+      'corolla-3-dec',
+      'rav4-8-dec',
+    ]);
+  });
+
+  it('shows the nearest rental to pay in the banner', () => {
+    const { banner } = pickHomeBanner(rentals, FREE_CARS);
+    expect(banner.kind === 'toPay' && banner.rental.id).toBe('corolla-3-dec');
+  });
+});
