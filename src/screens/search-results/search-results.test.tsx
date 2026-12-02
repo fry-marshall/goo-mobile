@@ -15,6 +15,22 @@ import { server } from '@/test/server';
 
 const NOW = new Date('2026-11-30T10:00:00.000Z');
 
+// The phone's position for « Plus proches » (expo-location).
+const mockLocation = { granted: true };
+jest.mock('expo-location', () => ({
+  Accuracy: { Balanced: 3 },
+  requestForegroundPermissionsAsync: jest.fn(async () => ({
+    granted: mockLocation.granted,
+    status: mockLocation.granted ? 'granted' : 'denied',
+    canAskAgain: true,
+    expires: 'never',
+  })),
+  getCurrentPositionAsync: jest.fn(async () => ({
+    coords: { latitude: 5.3484, longitude: -4.0305, accuracy: 20 },
+    timestamp: 0,
+  })),
+}));
+
 // Only the date is fake: the network and the screen keep their real timers.
 const REAL_TIMERS = [
   'hrtime',
@@ -206,6 +222,35 @@ describe('2. Find a car — SearchResultsScreen', () => {
         true,
         false,
       ]);
+    });
+
+    it('"Plus proches" without a place sorts around the phone', async () => {
+      mockLocation.granted = true;
+      useSearchStore.setState({ place: null });
+      carsOfApi();
+      const { user, router } = await openList();
+
+      await user.press(await screen.findByRole('button', { name: 'Plus proches' }));
+
+      expect(
+        await screen.findByRole('button', { name: 'Plus proches', selected: true }),
+      ).toBeOnTheScreen();
+      expect(lastListRequest()?.get('sort')).toBe('distance');
+      expect(router.getPathname()).toBe('/search');
+    });
+
+    it('"Plus proches" asks for a place when the position is refused', async () => {
+      mockLocation.granted = false;
+      useSearchStore.setState({ place: null });
+      carsOfApi();
+      const { user, router } = await openList();
+
+      await user.press(await screen.findByRole('button', { name: 'Plus proches' }));
+
+      expect(
+        await screen.findByRole('header', { name: 'Où voulez-vous la voiture ?' }),
+      ).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/search/where');
     });
 
     it('does not sort by distance without a location', async () => {

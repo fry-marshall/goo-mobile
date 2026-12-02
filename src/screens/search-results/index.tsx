@@ -10,6 +10,7 @@ import { activeFiltersCount } from '@/features/search/search-params';
 import { useSearchStore } from '@/features/search/search-store';
 import { useVehicleSearch } from '@/features/search/use-vehicle-search';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
+import { useCurrentPlace } from '@/screens/where-sheet/use-current-place';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
 import { SearchHeader } from './search-header';
@@ -36,6 +37,25 @@ export function SearchResultsScreen() {
   const clearFilters = useSearchStore((state) => state.clearFilters);
 
   const search = useVehicleSearch({ startDate, days, place, filters, sort });
+  const current = useCurrentPlace();
+
+  /** « Plus proches » without a place: sorts around the phone; asks for a place only if refused. */
+  async function sortNearMe() {
+    const here = await current.locate();
+    if (!here) {
+      router.push('/search/where');
+      return;
+    }
+    apply({
+      place: {
+        label: here.area || here.address.split(',')[0]?.trim() || 'Ma position',
+        area: here.area,
+        latitude: here.latitude,
+        longitude: here.longitude,
+      },
+      sort: 'distance',
+    });
+  }
   const today = useMemo(() => new Date(), []);
   const filtersCount = activeFiltersCount(filters);
   const effectiveSort = sort ?? (place ? 'distance' : 'price');
@@ -57,10 +77,13 @@ export function SearchResultsScreen() {
           sort={effectiveSort}
           hasLocation={place !== null}
           activeFilters={filtersCount}
-          loading={search.isFetching && (search.data !== undefined || sort !== null)}
+          loading={
+            current.status === 'locating' ||
+            (search.isFetching && (search.data !== undefined || sort !== null))
+          }
           onSortChange={(next) => apply({ sort: next })}
           onOpenFilters={() => router.push('/search/filters')}
-          onNeedPlace={() => router.push('/search/where')}
+          onNeedPlace={() => void sortNearMe()}
         />
       </View>
       <View style={styles.body}>

@@ -12,7 +12,7 @@ export type SortChipsProps = {
   loading: boolean;
   onSortChange: (sort: VehiclesFindAvailableSort) => void;
   onOpenFilters: () => void;
-  /** « Plus proches » without a place: asks for one (never greyed). */
+  /** « Plus proches » without a place: sorts around the phone (never greyed). */
   onNeedPlace: () => void;
 };
 
@@ -47,7 +47,7 @@ export function SortChips({
       <Chip
         label="Plus proches"
         selected={hasLocation && sort === 'distance'}
-        busy={loading && hasLocation && sort === 'distance'}
+        busy={loading && (!hasLocation || sort === 'distance')}
         onPress={() => (hasLocation ? onSortChange('distance') : onNeedPlace())}
       />
     </ScrollView>
