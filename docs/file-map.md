@@ -457,6 +457,7 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 | `assets/images/splash-icon.png`                       | other |
 | `assets/operators/djamo.png`                          | other |
 | `assets/operators/moov.png`                           | other |
+| `assets/operators/mtn.png`                            | other |
 | `assets/operators/orange.png`                         | other |
 | `assets/operators/wave.png`                           | other |
 | `assets/quiz/alcohol.png`                             | other |
