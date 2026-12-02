@@ -16,9 +16,10 @@ jest.mock('@/features/images/compress-image', () => ({
   IMAGE_MAX_SIZE: 1600,
   IMAGE_QUALITY: 0.7,
   pickAndCompressImage: jest.fn(),
+  pickPhoto: jest.fn(),
 }));
 
-const Images = jest.requireMock<{ pickAndCompressImage: jest.Mock }>(
+const Images = jest.requireMock<{ pickAndCompressImage: jest.Mock; pickPhoto: jest.Mock }>(
   '@/features/images/compress-image',
 );
 
@@ -87,7 +88,7 @@ async function takeAll(user: User) {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  Images.pickAndCompressImage.mockImplementation(async () => picked('photo'));
+  Images.pickPhoto.mockImplementation(async () => picked('photo'));
   useToastStore.getState().hide();
   onlineManager.setOnline(true);
   setSignedIn();
@@ -113,13 +114,13 @@ describe('6. Put your car on GoO — VehiclePhotosScreen', () => {
 
     it('reduces the photo before sending it to its slot', async () => {
       const { sent } = uploadsOfApi();
-      Images.pickAndCompressImage.mockResolvedValueOnce(picked('front'));
+      Images.pickPhoto.mockResolvedValueOnce(picked('front'));
       const { user } = await openPhotos();
 
       await user.press(screen.getByRole('button', { name: /^Devant/ }));
 
       await waitFor(() => expect(sent).toEqual(['vehicle-new/front']));
-      expect(Images.pickAndCompressImage).toHaveBeenCalledTimes(1);
+      expect(Images.pickPhoto).toHaveBeenCalledTimes(1);
     });
 
     it('sends the 4 photos one by one', async () => {
@@ -153,7 +154,7 @@ describe('6. Put your car on GoO — VehiclePhotosScreen', () => {
 
       await waitFor(() => expect(sent).toContain('vehicle-new/back'), { timeout: 8000 });
       expect(sent).toHaveLength(4);
-      expect(Images.pickAndCompressImage).toHaveBeenCalledTimes(4);
+      expect(Images.pickPhoto).toHaveBeenCalledTimes(4);
     }, 15000);
   });
 

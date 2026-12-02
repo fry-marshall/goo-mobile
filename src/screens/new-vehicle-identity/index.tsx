@@ -13,7 +13,7 @@ import { StepHeader } from '@/components/step-header';
 import { useMe } from '@/features/account/use-me';
 import { useSendIdentity } from '@/features/account/use-send-identity';
 import { getErrorMessage } from '@/features/errors/messages';
-import { pickAndCompressImage, type PickedImage } from '@/features/images/compress-image';
+import { pickPhoto, type PickedImage } from '@/features/images/compress-image';
 import { toUploadFile } from '@/features/images/upload-file';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import {
@@ -49,9 +49,9 @@ function PhotoButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={image ? `${label}, photo prise` : `${label}, prendre la photo`}
+      accessibilityLabel={image ? `${label}, photo prise` : `${label}, ajouter la photo`}
       onPress={() => {
-        void pickAndCompressImage('camera').then((picked) => {
+        void pickPhoto().then((picked) => {
           if (picked) onPick(picked);
         });
       }}

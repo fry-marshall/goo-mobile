@@ -6,7 +6,7 @@ import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { StepHeader } from '@/components/step-header';
 import { showToast } from '@/components/toast';
-import { pickAndCompressImage } from '@/features/images/compress-image';
+import { pickPhoto } from '@/features/images/compress-image';
 import { NEW_VEHICLE_STEPS } from '@/features/vehicles/new-vehicle-store';
 import { PHOTO_SLOTS, useVehiclePhotoUploads } from '@/features/vehicles/use-upload-vehicle-photo';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
@@ -19,7 +19,7 @@ export function VehiclePhotosScreen({ vehicleId, mode }: VehiclePhotosScreenProp
   const { uploads, allSent, add } = useVehiclePhotoUploads(vehicleId);
 
   async function pick(slot: VehiclePhotoItemDtoSlot) {
-    const image = await pickAndCompressImage('camera');
+    const image = await pickPhoto();
     if (image) add(slot, image);
   }
 
