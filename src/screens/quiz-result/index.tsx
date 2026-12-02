@@ -3,22 +3,29 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { QUIZ_QUESTIONS } from '@/features/quiz/questions';
-import { quizResultMessage, quizScore, useQuizStore } from '@/features/quiz/quiz-store';
-import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { quizResultMessage, quizScore, quizStars, useQuizStore } from '@/features/quiz/quiz-store';
+import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 export function QuizResultScreen() {
   const answers = useQuizStore((state) => state.answers);
   const start = useQuizStore((state) => state.start);
-  const total = QUIZ_QUESTIONS.length;
+  const order = useQuizStore((state) => state.order);
+  const points = useQuizStore((state) => state.points);
+  const best = useQuizStore((state) => state.best);
+  const total = order.length;
+
   const score = quizScore(answers);
   const message = quizResultMessage(score, total);
   const good = message === quizResultMessage(total, total);
+  const stars = quizStars(score, total);
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.body}>
+        <Text accessibilityLabel={`${stars} étoiles sur 3`} style={styles.stars}>
+          {'⭐'.repeat(stars) + '☆'.repeat(3 - stars)}
+        </Text>
         <Text style={styles.score}>{`${score} / ${total}`}</Text>
         <Text accessibilityRole="header" style={styles.title}>
           {message}
@@ -28,6 +35,16 @@ export function QuizResultScreen() {
             ? 'Bonne route, et soyez prudent.'
             : "Recommencez quand vous voulez, c'est gratuit."}
         </Text>
+        <View style={styles.tiles}>
+          <View style={styles.tile}>
+            <Text style={styles.tileValue}>{`${points}`}</Text>
+            <Text style={styles.tileLabel}>points</Text>
+          </View>
+          <View style={styles.tile}>
+            <Text style={styles.tileValue}>{`${best}/${total}`}</Text>
+            <Text style={styles.tileLabel}>meilleur score</Text>
+          </View>
+        </View>
       </View>
       <View style={styles.footer}>
         <Button
@@ -51,6 +68,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.md,
     padding: spacing.xl,
+  },
+  stars: { fontSize: 40, lineHeight: 48, color: colors.primary },
+  tiles: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
+  tile: {
+    minWidth: 120,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.lg,
+    backgroundColor: colors.primarySoft,
+  },
+  tileValue: {
+    fontSize: fontSize.title,
+    lineHeight: lineHeight.title,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  tileLabel: {
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    color: colors.textSecondary,
   },
   score: {
     fontSize: fontSize.amount,

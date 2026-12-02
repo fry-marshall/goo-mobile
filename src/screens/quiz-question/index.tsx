@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QUIZ_QUESTIONS, type QuizAnswer } from '@/features/quiz/questions';
 import { useQuizStore } from '@/features/quiz/quiz-store';
-import { QuizIllustrationView } from '@/screens/quiz-question/quiz-illustration';
+import { QuizVisualView } from '@/screens/quiz-question/quiz-illustration';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
@@ -17,21 +18,61 @@ const ANSWER_VALUES: Partial<Record<AnswerState, string>> = {
   wrong: 'Mauvaise réponse',
 };
 
+/** The sign jumps on a right answer and shakes on a wrong one (still with « Réduire les animations »). */
+function useReaction(questionId: string | undefined, result: 'right' | 'wrong' | null) {
+  const [scale] = useState(() => new Animated.Value(1));
+  const [shift] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!result) return;
+    let cancelled = false;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce || cancelled) return;
+      if (result === 'right') {
+        Animated.sequence([
+          Animated.spring(scale, {
+            toValue: 1.15,
+            speed: 40,
+            bounciness: 12,
+            useNativeDriver: true,
+          }),
+          Animated.spring(scale, { toValue: 1, speed: 20, bounciness: 8, useNativeDriver: true }),
+        ]).start();
+      } else {
+        Animated.sequence(
+          [10, -10, 6, -6, 0].map((toValue) =>
+            Animated.timing(shift, { toValue, duration: 60, useNativeDriver: true }),
+          ),
+        ).start();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [questionId, result, scale, shift]);
+  return { transform: [{ scale }, { translateX: shift }] };
+}
+
+const CHEERS = ['Bravo !', 'Bravo ! Bien vu.', 'Bravo ! Parfait.'];
+
 export function QuizQuestionScreen() {
   const order = useQuizStore((state) => state.order);
   const index = useQuizStore((state) => state.index);
   const answers = useQuizStore((state) => state.answers);
   const answer = useQuizStore((state) => state.answer);
   const next = useQuizStore((state) => state.next);
+  const streak = useQuizStore((state) => state.streak);
+  const points = useQuizStore((state) => state.points);
 
   const total = order.length;
   const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
+  const chosenId = question ? answers[question.id] : undefined;
+  const chosen = question?.answers.find((item) => item.id === chosenId);
+  const reaction = useReaction(question?.id, chosen ? (chosen.correct ? 'right' : 'wrong') : null);
   if (!question) return null;
 
-  const chosenId = answers[question.id];
   const answered = chosenId !== undefined;
   const isLast = index + 1 >= total;
-  const chosen = question.answers.find((item) => item.id === chosenId);
+  const cheer = CHEERS[index % CHEERS.length] ?? 'Bravo !';
 
   function stateOf(item: QuizAnswer): AnswerState {
     if (!answered) return 'idle';
@@ -51,8 +92,23 @@ export function QuizQuestionScreen() {
             />
           ))}
         </View>
-        <Text style={styles.count}>{`Question ${index + 1} sur ${total}`}</Text>
-        <QuizIllustrationView illustration={question.illustration} />
+        <View style={styles.status}>
+          <Text style={styles.count}>{`Question ${index + 1} sur ${total}`}</Text>
+          <View style={styles.chips}>
+            {streak >= 2 ? (
+              <Text
+                accessibilityLabel={`${streak} bonnes réponses d'affilée`}
+                style={[styles.chip, styles.streak]}
+              >{`🔥 ${streak}`}</Text>
+            ) : null}
+            <Text accessibilityLabel={`${points} points`} style={styles.chip}>
+              {`⭐ ${points} pts`}
+            </Text>
+          </View>
+        </View>
+        <Animated.View key={question.id} style={reaction}>
+          <QuizVisualView visual={question.visual} />
+        </Animated.View>
         <Text accessibilityRole="header" style={styles.question}>
           {question.question}
         </Text>
@@ -81,7 +137,11 @@ export function QuizQuestionScreen() {
             style={[styles.feedback, chosen?.correct ? styles.feedbackRight : styles.feedbackWrong]}
           >
             <Text style={styles.feedbackTitle}>
-              {chosen?.correct ? 'Bravo !' : 'Pas tout à fait.'}
+              {chosen?.correct
+                ? streak >= 3
+                  ? `${cheer} ${streak} d'affilée 🔥`
+                  : cheer
+                : 'Pas tout à fait.'}
             </Text>
             <Text style={styles.feedbackText}>{question.explanation}</Text>
           </View>
@@ -113,7 +173,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   progressDone: { backgroundColor: colors.primary },
+  status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { fontSize: fontSize.small, lineHeight: lineHeight.small, color: colors.textMuted },
+  chips: { flexDirection: 'row', gap: spacing.xs },
+  chip: {
+    overflow: 'hidden',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radii.pill,
+    fontSize: fontSize.small,
+    lineHeight: lineHeight.small,
+    fontWeight: '700',
+    color: colors.text,
+    backgroundColor: colors.primarySoft,
+  },
+  streak: { backgroundColor: colors.dangerSoft, color: colors.danger },
   question: {
     fontSize: fontSize.title,
     lineHeight: lineHeight.title,
