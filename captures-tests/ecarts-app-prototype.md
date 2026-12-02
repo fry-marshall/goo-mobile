@@ -15,13 +15,15 @@ Instrument Sans est déclarée dans src/theme/tokens.ts mais jamais chargée (au
 - Choix de la date : tuiles jour/numéro/mois, tuile « Autre date » en pointillés, bouton désactivé « Touchez le jour du départ » ; étape durée avec lien « ‹ Départ : … », compteur sur fond gris, « Vous la rendez le… ». ✅ Étape durée corrigée (main 82cce88, capture apres-jours.png) : « ‹ Départ : … » au-dessus de la question, plus de ✕, une seule feuille.
 - Liste : retour + pastille lieu sur une ligne, pastille date avec « Changer » orange, puce « Filtres », « 8 voitures », badge « quartier · distance » sur chaque carte. L'app : lignes séparées, texte brut, ni nombre ni distance.
 - Filtres : boîte en 2 tuiles égales, places « 5 places » / « 7 places et + » avec icône, prix en 3 tuiles avec sous-titre. L'app : puces inégales, « Automatique » passe à la ligne. (Pas de grisé : ta décision.)
-- Fiche voiture : fiche enrichie faite. Manquent la carte des dates mise en avant, les tuiles « Qui conduit ? » / « Vous sortez d'Abidjan ? » avec prix par jour, le pied de page bordé avec le bouton seul.
+- Fiche voiture : fiche enrichie faite. Manquent la carte des dates mise en avant, les tuiles « Qui conduit ? » / « Vous sortez d'Abidjan ? » avec prix par jour, le pied de page bordé avec le bouton seul. ✅ « Rien à payer maintenant » retiré (main 4950bd7, capture apres-fiche.png).
 - Pièce d'identité : tuiles Recto/Verso en pointillés, note avec cadenas, « Envoyer ma demande » + « Plus tard, envoyer ma demande ».
 - Demande envoyée / Mes locations : bandeau voiture en grand + dates + statut orange, lignes avec vignette et badge. L'app ne nomme pas la voiture, ordre « À venir » / « À faire » inversé.
+- Ma location : ✅ lignes séparatrices, libellés et valeurs en 15, total en 18, pastille « À payer » aux couleurs et tailles du prototype (main 4950bd7, capture apres-ma-location.png).
 - Accueil propriétaire : bandeau « Demandes de location / Jusqu'à … pour vous / Répondre », 6 ronds, « À répondre » en rouge.
 - Demandes reçues : fond gris, lignes compactes, montant vert, « Nom · dates » sur une ligne, × et « Oui » NOIR. L'app : cartes hautes, « Oui » orange, « Awa accepté ».
 - Mes voitures : le plus fidèle. L'app ajoute recherche + filtres par état (utile pour un pro).
-- Téléphone, code, PIN : même structure ; écart = police + retour seul en haut.
+- Téléphone, code, PIN : même structure ; écart = police + retour seul en haut. ✅ Code SMS : « Il se remplit tout seul quand le SMS arrive » retiré (main 4950bd7, vérifié par les tests, pas à l'écran : il faudrait envoyer un vrai SMS).
+- Vie privée : ✅ « Vos données et confidentialité » et le lien de l'inscription ouvrent https://goo.rentals/terms-and-conditions ; la page interne est supprimée (main 4950bd7, capture apres-vie-privee.png).
 
 ## Hors design, encore ouverts
 - BUG : depuis la fiche, 2 jours englobant un jour fermé sont réservables (la recherche l'exclut).
