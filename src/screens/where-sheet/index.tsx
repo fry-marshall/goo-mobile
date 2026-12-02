@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { geoGetPlace } from '@/api/generated/geo/geo';
 import type { PlaceDetailsResponseDto, PlaceSuggestionResponseDto } from '@/api/generated/model';
@@ -10,6 +10,7 @@ import { PLACE_QUERY_MIN_LENGTH, usePlaceSuggestions } from '@/features/search/u
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 import { useCurrentPlace } from './use-current-place';
+import { Text, TextInput } from '@/components/text';
 
 const TYPING_DELAY_MS = 250;
 

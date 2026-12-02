@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type CodeBoxesProps = {
   value: string;

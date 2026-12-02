@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -15,6 +15,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 function AccountRow({
   account,

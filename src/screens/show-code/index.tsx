@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -9,6 +9,7 @@ import { QueryState } from '@/components/query-state';
 import { useRenterRental } from '@/features/rentals/use-my-rentals';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type ShowCodeScreenProps = { rentalId: string };
 

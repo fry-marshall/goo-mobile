@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -13,6 +13,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { COUNTRIES, isCompleteNumber, toE164, type CountryCode } from '@/lib/phone';
 import { CountryPicker } from '@/screens/phone/country-picker';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 export type PhoneScreenProps = { returnTo?: string };
 

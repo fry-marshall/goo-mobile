@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import ApprovedRoute from '@/app/(private)/rentals/[id]/approved';
 import type { RentalAsRenterItemDto } from '@/api/generated/model';
@@ -9,6 +8,7 @@ import { api, ok } from '@/test/envelope';
 import { makeApprovedRenterRental, makeRentals } from '@/test/factories/rental';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   index: () => <Text>Accueil</Text>,

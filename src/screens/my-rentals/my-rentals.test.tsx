@@ -1,7 +1,6 @@
 import { focusManager } from '@tanstack/react-query';
 import { act, screen, userEvent } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import RentalsRoute from '@/app/(private)/rentals/index';
 import { getRentalsFindUserRentalsQueryKey } from '@/api/generated/rentals/rentals';
@@ -16,6 +15,7 @@ import {
 } from '@/test/factories/rental';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 // Before payment_deadline_at of the approved rental (2026-11-26T13:00Z): it is still to pay.
 const NOW = new Date('2026-11-26T10:00:00.000Z');

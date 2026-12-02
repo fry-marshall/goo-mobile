@@ -1,6 +1,5 @@
 import { screen, userEvent } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import PaymentsRoute from '@/app/(private)/payments/index';
 import type { RenterPaymentsResponseDto } from '@/api/generated/model';
@@ -10,6 +9,7 @@ import { api, fail, ok } from '@/test/envelope';
 import { makeRenterPayment, makeRenterPayments } from '@/test/factories/payment';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 // Only the date is fake: the network and the screen keep their real timers.
 const REAL_TIMERS = [

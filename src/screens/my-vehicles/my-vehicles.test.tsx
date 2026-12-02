@@ -1,6 +1,5 @@
 import { screen, userEvent } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import VehiclesRoute from '@/app/(private)/vehicles/index';
 import type {
@@ -12,6 +11,7 @@ import { api, ok } from '@/test/envelope';
 import { makeMyVehicle } from '@/test/factories/vehicle';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   'vehicles/index': VehiclesRoute,

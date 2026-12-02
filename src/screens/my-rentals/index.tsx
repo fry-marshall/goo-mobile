@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type {
   RentalAsOwnerItemDto,
@@ -22,6 +22,7 @@ import { PILL_LABELS, rentalStateLabel } from '@/features/rentals/rental-labels'
 import { useMyRentals } from '@/features/rentals/use-my-rentals';
 import { RentalRow } from '@/screens/my-rentals/rental-row';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 const SIDE_LABELS: Record<RentalSide, string> = {
   renter: 'Je loue',

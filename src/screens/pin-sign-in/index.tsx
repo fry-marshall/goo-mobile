@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AuthTokensResponseDto } from '@/api/generated/model';
@@ -22,6 +22,7 @@ import { useRefreshSession, useSignIn } from '@/features/auth/use-sign-in';
 import { getErrorMessage } from '@/features/errors/messages';
 import { useSessionStore, type SessionProfile } from '@/features/session/session-store';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PinSignInScreenProps = { mode: 'signIn' | 'unlock' };
 

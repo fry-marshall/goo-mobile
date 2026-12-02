@@ -1,6 +1,6 @@
 import { Link, router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/api/fetcher';
 
@@ -17,6 +17,7 @@ import { useDeleteVehicle } from '@/features/vehicles/use-delete-vehicle';
 import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
 import { useUpdateVehicle } from '@/features/vehicles/use-update-vehicle';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type OwnerVehicleScreenProps = { id: string };
 

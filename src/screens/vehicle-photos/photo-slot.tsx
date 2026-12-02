@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
 import { PHOTO_SLOT_LABELS } from '@/features/vehicles/labels';
 import type { PhotoUploadStatus } from '@/features/vehicles/use-upload-vehicle-photo';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PhotoSlotProps = {
   slot: VehiclePhotoItemDtoSlot;

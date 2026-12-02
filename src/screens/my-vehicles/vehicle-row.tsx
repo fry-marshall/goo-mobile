@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { VehicleMyListItemResponseDto } from '@/api/generated/model';
 import { LISTING_STATE_LABELS } from '@/features/vehicles/labels';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type VehicleRowProps = {
   vehicle: VehicleMyListItemResponseDto;

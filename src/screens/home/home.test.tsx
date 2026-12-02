@@ -1,6 +1,6 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Linking, Text } from 'react-native';
+import { Linking } from 'react-native';
 
 import HomeRoute from '@/app/(public)/index';
 import type { UserRentalsResponseDto } from '@/api/generated/model';
@@ -15,6 +15,7 @@ import {
 import { makeSearch } from '@/test/factories/vehicle';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 type Permission = 'granted' | 'denied' | 'undetermined';
 

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
@@ -14,6 +14,7 @@ import { useDownloadReceipt } from '@/features/payments/use-download-receipt';
 import { EARNING_STATUS_LABELS, useEarning, type Earning } from '@/features/payments/use-earnings';
 import { formatAmount, formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type EarningDetailScreenProps = { id: string };
 

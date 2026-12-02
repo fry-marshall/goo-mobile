@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
 import { Chip } from '@/components/chip';
@@ -18,6 +18,7 @@ import { useUpdateAvailability } from '@/features/vehicles/use-update-availabili
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
 import { AvailabilityCalendar } from './availability-calendar';
+import { Text } from '@/components/text';
 
 export type AvailabilityScreenProps = { vehicleId: string };
 

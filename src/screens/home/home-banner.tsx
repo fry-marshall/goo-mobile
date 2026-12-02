@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import type { HomeBannerContent } from '@/features/home/home-banner';
 import { useReturnCar } from '@/features/rentals/use-update-rental-status';
 import { formatAmount, formatDateTime, formatShortDate } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type RentalBanner = Exclude<HomeBannerContent, { kind: 'freeCars' }>;
 

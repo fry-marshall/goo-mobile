@@ -1,7 +1,6 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import CarRoute from '@/app/(private)/vehicles/new/car';
 import IdentityRoute from '@/app/(private)/vehicles/new/identity';
@@ -13,6 +12,7 @@ import { makeVehicleMutation } from '@/test/factories/vehicle';
 import { makeUser } from '@/test/factories/user';
 import { renderRoutes, setSignedIn } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const ROUTES = {
   'vehicles/new/car': CarRoute,

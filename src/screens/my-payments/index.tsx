@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { RenterPaymentItemDto, RenterPaymentsResponseDto } from '@/api/generated/model';
 import { Chip } from '@/components/chip';
@@ -12,6 +12,7 @@ import { PAYMENT_STATUS_LABELS } from '@/features/payments/payment-labels';
 import { useMyPayments } from '@/features/payments/use-my-payments';
 import { formatAmount, formatMonth, formatShortDate } from '@/lib/format';
 import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type PaymentPill = 'all' | 'toPay' | 'paid';
 

@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { PricePreviewDto } from '@/api/generated/model';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PricePreviewProps = {
   preview: PricePreviewDto | undefined;

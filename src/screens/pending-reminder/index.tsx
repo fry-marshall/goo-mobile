@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { UserRentalsResponseDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -8,6 +8,7 @@ import { QueryState } from '@/components/query-state';
 import { useMyRentals } from '@/features/rentals/use-my-rentals';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type Reminder = { title: string; message: string; actionLabel: string; href: Href };
 

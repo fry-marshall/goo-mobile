@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { UserMeResponseDto } from '@/api/generated/model';
 import { getUsersGetMeQueryKey } from '@/api/generated/users/users';
@@ -23,6 +23,7 @@ import {
 } from '@/features/vehicles/new-vehicle-store';
 import { useCreateVehicle } from '@/features/vehicles/use-create-vehicle';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 type Document = 'identity' | 'register';
 

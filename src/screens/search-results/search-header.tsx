@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { colors, fontSize, lineHeight, radii, sizes } from '@/theme';
+import { Text } from '@/components/text';
 
 export type SearchHeaderProps = {
   placeLabel: string;

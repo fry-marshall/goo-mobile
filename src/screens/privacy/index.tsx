@@ -1,9 +1,10 @@
 import * as WebBrowser from 'expo-web-browser';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 // Texts to be validated by Shallmar before publication (law n° 2013-450).
 const POINTS = [

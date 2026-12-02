@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type {
   CreatePayoutAccountDtoOperator,
@@ -26,6 +26,7 @@ import { useOwnerVehicle } from '@/features/vehicles/use-owner-vehicle';
 import { VehicleEditScreen } from '@/screens/owner-vehicle/edit-screen';
 import { COUNTRIES, formatPhone, isCompleteNumber, toE164 } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 export type VehiclePayoutScreenProps = { vehicleId?: string };
 

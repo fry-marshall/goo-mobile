@@ -1,7 +1,6 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import RentalsRoute from '@/app/(private)/rentals/index';
 import RentalRoute from '@/app/(private)/rentals/[id]/index';
@@ -17,6 +16,7 @@ import {
 } from '@/test/factories/rental';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

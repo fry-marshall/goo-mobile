@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import PriceRoute from '@/app/(private)/vehicles/new/price';
 import type { OwnerPreviewResponseDto } from '@/api/generated/model';
@@ -9,6 +8,7 @@ import { formatAmount } from '@/lib/format';
 import { api, ok } from '@/test/envelope';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

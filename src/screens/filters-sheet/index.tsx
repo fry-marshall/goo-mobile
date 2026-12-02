@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type {
   VehiclesFindAvailableSeats,
@@ -20,6 +20,7 @@ import {
 import { useVehicleSearchCount } from '@/features/search/use-vehicle-search';
 import { TRANSMISSION_LABELS, VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
 import { colors, fontSize, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 const TYPES = Object.keys(VEHICLE_TYPE_LABELS) as VehiclesFindAvailableTypesItem[];
 const TRANSMISSIONS: readonly VehiclesFindAvailableTransmission[] = ['automatic', 'manual'];

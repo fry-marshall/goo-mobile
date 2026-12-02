@@ -1,9 +1,10 @@
 import { Link, type Href } from 'expo-router';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSessionStore } from '@/features/session/session-store';
 import { colors, fontSize, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 // Skeleton only (MOB-2): each screen renders this until its spec section is built.
 export type PlaceholderLink = { label: string; href: Href };

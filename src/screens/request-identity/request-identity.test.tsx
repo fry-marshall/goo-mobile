@@ -1,7 +1,6 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import RequestIdentityRoute from '@/app/(private)/request/identity';
 import type { UserMeResponseDto } from '@/api/generated/model';
@@ -11,6 +10,7 @@ import { makeCreatedRental, makeRenterRental, makeRentals } from '@/test/factori
 import { makeCompany, makeUser } from '@/test/factories/user';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 type SecureStoreMock = { values: Map<string, string> };
 

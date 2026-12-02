@@ -1,16 +1,9 @@
 import type { ReactNode } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 // A sheet holds a draft: nothing is applied until onValidate (closing cancels).
 export type SheetProps = {

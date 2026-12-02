@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RenterPaymentItemDto } from '@/api/generated/model';
 import { BottomActions } from '@/components/bottom-actions';
@@ -16,6 +16,7 @@ import { useDownloadReceipt } from '@/features/payments/use-download-receipt';
 import { useMyPayment } from '@/features/payments/use-my-payments';
 import { formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PaymentDetailScreenProps = { id: string };
 

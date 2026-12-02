@@ -1,11 +1,12 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Money } from '@/components/money';
 import type { HomeRental, RentalGroups } from '@/features/home/rental-groups';
 import { formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type RentalSectionsProps = { groups: RentalGroups };
 

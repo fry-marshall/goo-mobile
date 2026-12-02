@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { create } from 'zustand';
 
 import { colors, durations, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type ToastState = {
   message: string | null;

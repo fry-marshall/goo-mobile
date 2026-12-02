@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -16,6 +16,7 @@ import { colors, fontSize, lineHeight, spacing } from '@/theme';
 import { SearchHeader } from './search-header';
 import { SortChips } from './sort-chips';
 import { VehicleCard } from './vehicle-card';
+import { Text } from '@/components/text';
 
 // The search radius of the API (spec section 2).
 const SEARCH_RADIUS_KM = 50;

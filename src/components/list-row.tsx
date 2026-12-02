@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type ListRowProps = {
   title: string;

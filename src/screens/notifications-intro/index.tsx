@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeIcon } from '@/components/badge-icon';
@@ -9,6 +9,7 @@ import type { NotificationsOfferReason } from '@/features/notifications/notifica
 import { allowNotifications } from '@/features/notifications/use-push-token';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 const TEXT: Record<NotificationsOfferReason, { lead: string; points: readonly string[] }> = {
   rental: {

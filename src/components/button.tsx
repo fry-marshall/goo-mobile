@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { useIsOnline } from '@/features/network/use-is-online';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type ButtonVariant = 'primary' | 'dark' | 'ghost' | 'link' | 'danger';
 

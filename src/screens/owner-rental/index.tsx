@@ -1,5 +1,5 @@
 import { router, type Href } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto } from '@/api/generated/model';
 import { BottomActions } from '@/components/bottom-actions';
@@ -16,6 +16,7 @@ import { formatAmount, formatDateTime, formatShortDate } from '@/lib/format';
 import { callPhone, openWhatsApp } from '@/lib/links';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type OwnerRentalScreenProps = { id: string };
 

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { UpdateOwnerVehicleDto } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -9,6 +9,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import { useUpdateVehicle } from '@/features/vehicles/use-update-vehicle';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type VehicleEditScreenProps = {
   vehicleId: string;

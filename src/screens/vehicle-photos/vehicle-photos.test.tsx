@@ -1,7 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http, HttpResponse } from 'msw';
-import { Text } from 'react-native';
 
 import PhotosRoute from '@/app/(private)/vehicles/new/photos';
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
@@ -11,6 +10,7 @@ import { api, ok } from '@/test/envelope';
 import { makePhotoUpload } from '@/test/factories/vehicle';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 jest.mock('@/features/images/compress-image', () => ({
   IMAGE_MAX_SIZE: 1600,

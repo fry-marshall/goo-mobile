@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import { act, screen, userEvent } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useUsersGetMe } from '@/api/generated/users/users';
 import { Button } from '@/components/button';
@@ -8,6 +8,7 @@ import { OfflineBanner } from '@/components/offline-banner';
 import { QueryState } from '@/components/query-state';
 import { setupOnlineManager } from '@/features/network/online-manager';
 import { renderWithProviders } from '@/test/render';
+import { Text } from '@/components/text';
 
 type NetInfoState = { isConnected: boolean | null; isInternetReachable: boolean | null };
 

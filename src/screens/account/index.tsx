@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { UserMeResponseDto, UserMeResponseDtoIdentityStatus } from '@/api/generated/model';
 import { Avatar } from '@/components/avatar';
@@ -18,6 +18,7 @@ import { openGooWhatsApp } from '@/lib/links';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
 import { IdentityReminder } from './identity-reminder';
+import { Text } from '@/components/text';
 
 // identity_status and rccm_status share the same values (missing, sent, verified).
 const DOCUMENT_STATE_LABELS: Record<UserMeResponseDtoIdentityStatus, string> = {

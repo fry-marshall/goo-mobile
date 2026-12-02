@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AuthTokensResponseDto, SignupDto } from '@/api/generated/model';
@@ -25,6 +25,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { useSessionStore } from '@/features/session/session-store';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type Step = 'new' | 'again';
 

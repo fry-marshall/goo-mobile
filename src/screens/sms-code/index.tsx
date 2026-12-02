@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -13,6 +13,7 @@ import { useVerifyOtp } from '@/features/auth/use-verify-otp';
 import { getErrorMessage } from '@/features/errors/messages';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 const CODE_LENGTH = 4;
 

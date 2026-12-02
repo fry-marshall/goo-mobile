@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto } from '@/api/generated/model';
 import { EmptyState } from '@/components/empty-state';
@@ -8,6 +8,7 @@ import { useAnswerRequest } from '@/features/rentals/use-answer-request';
 import { useMyRentals } from '@/features/rentals/use-my-rentals';
 import { RequestRow } from '@/screens/requests/request-row';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 // Biggest owner_amount (from the API) first: the owner sees what pays the most first.
 function requestsToAnswer(rentals: readonly RentalAsOwnerItemDto[]): RentalAsOwnerItemDto[] {

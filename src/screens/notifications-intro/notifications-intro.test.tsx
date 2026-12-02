@@ -1,6 +1,5 @@
 import { act, screen, userEvent } from '@testing-library/react-native';
 import { router as appRouter } from 'expo-router';
-import { Text } from 'react-native';
 
 import NotificationsIntroRoute from '@/app/(private)/notifications-intro';
 import { useNotificationsOfferStore } from '@/features/notifications/notifications-offer-store';
@@ -8,6 +7,7 @@ import { requestPushPermission } from '@/features/notifications/push';
 import { useNotificationsOffer } from '@/features/notifications/use-notifications-offer';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { renderRoutes, setSignedIn } from '@/test/routes';
+import { Text } from '@/components/text';
 
 jest.mock('@/features/notifications/push', () => ({
   getPushToken: jest.fn(async () => 'fcm-token-awa'),

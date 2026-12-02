@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ApiError } from '@/api/fetcher';
 import type { RentalAsOwnerItemDto, ValidateRentalCodeResponseDto } from '@/api/generated/model';
@@ -16,6 +16,7 @@ import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { formatAmount } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type HandoverScreenProps = { rentalId: string };
 

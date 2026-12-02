@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useRef } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CreatePaymentAttemptDtoPaymentMethod } from '@/api/generated/model';
@@ -13,6 +13,7 @@ import { RENTAL_ERROR_MESSAGES } from '@/features/rentals/messages';
 import { useRenterRental } from '@/features/rentals/use-my-rentals';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type PaySheetScreenProps = { rentalId: string };
 

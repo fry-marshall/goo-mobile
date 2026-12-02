@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import type {
   VehicleMyListItemResponseDto,
@@ -18,6 +18,7 @@ import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
 import { EarnIntro } from './earn-intro';
 import { VehicleRow } from './vehicle-row';
+import { Text, TextInput } from '@/components/text';
 
 type Filter = 'all' | VehicleMyListItemResponseDtoListingState;
 

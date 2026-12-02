@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { UpdateUserDto, UserMeResponseDto } from '@/api/generated/model';
 import { getUsersGetMeQueryKey } from '@/api/generated/users/users';
@@ -16,6 +16,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { pickPhoto, type PickedImage } from '@/features/images/compress-image';
 import { toUploadFile } from '@/features/images/upload-file';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 function PhotoButton({
   label,

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { CreatePayoutAccountDtoOperator } from '@/api/generated/model';
 import { getUsersFindPayoutAccountsQueryKey } from '@/api/generated/users/users';
@@ -16,6 +16,7 @@ import { getErrorMessage } from '@/features/errors/messages';
 import { PAYOUT_OPERATOR_LABELS } from '@/features/vehicles/labels';
 import { COUNTRIES, isCompleteNumber, toE164 } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text, TextInput } from '@/components/text';
 
 const OPERATORS = Object.entries(PAYOUT_OPERATOR_LABELS) as [
   CreatePayoutAccountDtoOperator,

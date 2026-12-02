@@ -1,7 +1,7 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { http } from 'msw';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
 
 import RateRoute from '@/app/(private)/rentals/[id]/rate';
 import type { RentalAsRenterItemDto } from '@/api/generated/model';
@@ -10,6 +10,7 @@ import { api, ok } from '@/test/envelope';
 import { makePaidRenterRental, makeRentals } from '@/test/factories/rental';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 const requests = trackRequests();
 

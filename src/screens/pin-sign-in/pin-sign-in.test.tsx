@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import ChoosePinRoute from '@/app/(auth)/choose-pin';
 import PhoneRoute from '@/app/(auth)/phone';
@@ -16,6 +15,7 @@ import { api, fail, ok } from '@/test/envelope';
 import { makeTokens } from '@/test/factories/user';
 import { requestsTo, renderRoutes, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 type BiometricsMock = {
   getBiometryKind: jest.Mock;

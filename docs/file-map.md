@@ -42,6 +42,7 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/sheet.tsx`                           | component |
 | `src/components/skeleton.tsx`                        | component |
 | `src/components/stepper.tsx`                         | component |
+| `src/components/text.tsx`                            | component |
 | `src/components/toast.test.tsx`                      | test      |
 | `src/components/toast.tsx`                           | component |
 | `src/features/errors/messages.test.ts`               | test      |

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
 import { Skeleton } from '@/components/skeleton';
@@ -25,6 +25,7 @@ import { colors, fontSize, sizes, spacing } from '@/theme';
 
 import { DayTiles } from './day-tiles';
 import { MonthCalendar } from './month-calendar';
+import { Text } from '@/components/text';
 
 export type WhenSheetScreenProps = { vehicleId?: string };
 

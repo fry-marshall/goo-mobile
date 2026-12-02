@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip } from '@/components/chip';
 import { EmptyState } from '@/components/empty-state';
@@ -15,6 +15,7 @@ import {
 } from '@/features/payments/use-earnings';
 import { formatMonth, formatShortDate, formatSignedAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 type EarningPill = 'all' | 'pending' | 'paid';
 

@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
-import { Text } from 'react-native';
 
 import IdentityRoute from '@/app/(private)/vehicles/new/identity';
 import type { UserMeResponseDto } from '@/api/generated/model';
@@ -11,6 +10,7 @@ import { makeVehicleMutation } from '@/test/factories/vehicle';
 import { makeCompany, makeUser } from '@/test/factories/user';
 import { requestsTo, renderRoutes, setSignedIn, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
+import { Text } from '@/components/text';
 
 jest.mock('@/features/images/compress-image', () => ({
   IMAGE_MAX_SIZE: 1600,

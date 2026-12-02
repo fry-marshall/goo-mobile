@@ -1,11 +1,11 @@
 import { screen, userEvent } from '@testing-library/react-native';
-import { Text } from 'react-native';
 
 import QuizIntroRoute from '@/app/(public)/quiz/index';
 import QuizQuestionsRoute from '@/app/(public)/quiz/questions';
 import QuizResultRoute from '@/app/(public)/quiz/result';
 import { QUIZ_QUESTIONS, type QuizQuestion } from '@/features/quiz/questions';
 import { renderRoutes } from '@/test/routes';
+import { Text } from '@/components/text';
 
 const QUIZ_ROUTES = {
   index: () => <Text>Accueil</Text>,

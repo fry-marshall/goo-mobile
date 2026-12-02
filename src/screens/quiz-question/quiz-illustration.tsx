@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { QuizIllustration } from '@/features/quiz/questions';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 const SYMBOLS: Record<QuizIllustration, string> = {
   stop: 'STOP',

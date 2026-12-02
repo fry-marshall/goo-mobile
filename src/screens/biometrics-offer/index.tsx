@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeIcon, type BadgeIconProps } from '@/components/badge-icon';
@@ -13,6 +13,7 @@ import {
 } from '@/features/auth/biometrics';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 const TEXTS: Record<BiometryKind, { title: string; accept: string; icon: BadgeIconProps['name'] }> =
   {

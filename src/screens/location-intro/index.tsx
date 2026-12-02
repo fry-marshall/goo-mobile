@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeIcon } from '@/components/badge-icon';
@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { useDeviceLocation } from '@/features/location/use-device-location';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export function LocationIntroScreen() {
   const setLocationIntroSeen = usePreferencesStore((state) => state.setLocationIntroSeen);

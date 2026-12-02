@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { VehiclePhotoItemDtoSlot } from '@/api/generated/model';
 import { Button } from '@/components/button';
@@ -12,6 +12,7 @@ import { PHOTO_SLOTS, useVehiclePhotoUploads } from '@/features/vehicles/use-upl
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
 import { PhotoSlot } from './photo-slot';
+import { Text } from '@/components/text';
 
 export type VehiclePhotosScreenProps = { vehicleId: string; mode: 'create' | 'edit' };
 

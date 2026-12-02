@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RentalAsRenterItemDto } from '@/api/generated/model';
 import { BottomActions } from '@/components/bottom-actions';
@@ -18,6 +18,7 @@ import { useReturnCar } from '@/features/rentals/use-update-rental-status';
 import { formatDateTime } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type RentalDetailScreenProps = { id: string };
 

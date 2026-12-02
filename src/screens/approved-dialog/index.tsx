@@ -1,12 +1,13 @@
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { useRenterRental } from '@/features/rentals/use-my-rentals';
 import { formatAmount } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { Text } from '@/components/text';
 
 export type ApprovedDialogScreenProps = { rentalId: string };
 
