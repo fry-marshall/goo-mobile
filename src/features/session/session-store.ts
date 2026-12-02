@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import type { AuthTokensResponseDto } from '@/api/generated/model';
+import { closeOverlays } from '@/features/session/close-overlays';
 import {
   SECURE_KEYS,
   clearSecureItems,
@@ -63,6 +64,7 @@ export const useSessionStore = create<SessionState>((set) => ({
 
   // The access token is dropped; the saved account stays, so the PIN screen can unlock it.
   lock: () => {
+    closeOverlays();
     set((state) =>
       state.refreshToken && state.profile
         ? { status: 'locked', accessToken: null }
@@ -72,6 +74,7 @@ export const useSessionStore = create<SessionState>((set) => ({
   },
 
   clear: async () => {
+    closeOverlays();
     await clearSecureItems();
     set({ status: 'signedOut', accessToken: null, refreshToken: null, profile: null });
   },

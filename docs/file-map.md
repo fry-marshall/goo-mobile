@@ -154,6 +154,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/features/auth/use-verify-otp.ts`                    | feature   |
 | `src/features/session/session-api.ts`                    | feature   |
 | `src/features/session/session-store.ts`                  | feature   |
+| `src/features/session/close-overlays.ts`                 | feature   |
 | `src/features/session/use-sign-out.ts`                   | feature   |
 | `src/screens/biometrics-offer/biometrics-offer.test.tsx` | test      |
 | `src/screens/biometrics-offer/index.tsx`                 | screen    |
