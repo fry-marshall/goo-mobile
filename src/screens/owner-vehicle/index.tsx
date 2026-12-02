@@ -1,4 +1,4 @@
-import { Link, router, type Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -112,38 +112,37 @@ function rows(vehicle: VehicleDetailResponseDto): readonly EditRow[] {
   ];
 }
 
+/**
+ * A plain Pressable: under `<Link asChild>`, the style function was dropped, so the icon, the
+ * texts and « Changer » were stacked instead of side by side (Shallmar, 3/12).
+ */
 function EditRowView({ row, last }: { row: EditRow; last: boolean }) {
   return (
-    <Link href={row.href} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${row.label}, changer`}
-        style={({ pressed }) => [
-          styles.row,
-          last ? null : styles.rowLine,
-          pressed && styles.pressed,
-        ]}
-      >
-        <View style={styles.tile}>
-          <Icon name={row.icon} size={22} />
-        </View>
-        <View style={styles.rowTexts}>
-          <Text style={styles.rowLabel}>{row.label}</Text>
-          {row.lines?.map((line) => (
-            <View key={line.label} style={styles.priceLine}>
-              <Text style={styles.rowDetail}>{line.label}</Text>
-              <Text style={styles.priceValue}>{line.value}</Text>
-            </View>
-          ))}
-          {row.detail ? (
-            <Text style={[styles.rowDetail, row.detailColor ? { color: row.detailColor } : null]}>
-              {row.detail}
-            </Text>
-          ) : null}
-        </View>
-        <Text style={styles.rowAction}>Changer</Text>
-      </Pressable>
-    </Link>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${row.label}, changer`}
+      onPress={() => router.push(row.href)}
+      style={({ pressed }) => [styles.row, last ? null : styles.rowLine, pressed && styles.pressed]}
+    >
+      <View style={styles.tile}>
+        <Icon name={row.icon} size={22} />
+      </View>
+      <View style={styles.rowTexts}>
+        <Text style={styles.rowLabel}>{row.label}</Text>
+        {row.lines?.map((line) => (
+          <View key={line.label} style={styles.priceLine}>
+            <Text style={styles.rowDetail}>{line.label}</Text>
+            <Text style={styles.priceValue}>{line.value}</Text>
+          </View>
+        ))}
+        {row.detail ? (
+          <Text style={[styles.rowDetail, row.detailColor ? { color: row.detailColor } : null]}>
+            {row.detail}
+          </Text>
+        ) : null}
+      </View>
+      <Text style={styles.rowAction}>Changer</Text>
+    </Pressable>
   );
 }
 

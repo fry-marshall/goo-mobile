@@ -130,6 +130,14 @@ describe('7. Manage your cars — OwnerVehicleScreen', () => {
     });
   });
 
+  it('lays each row out in a line: icon, texts, then « Changer » on the right', async () => {
+    carOfApi();
+    await openCar();
+
+    const row = await screen.findByRole('button', { name: 'Photos, changer' });
+    expect(row).toHaveStyle({ flexDirection: 'row' });
+  });
+
   describe('applies a change (prices, photos, car, place, earnings) at once, without a new review', () => {
     it('saves a new price on this car, never as a new car', async () => {
       const bodies = carOfApi();
