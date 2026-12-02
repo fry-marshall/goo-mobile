@@ -98,7 +98,7 @@ export function QuizQuestionScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.body}>
         <View style={styles.header}>
           <BackButton />
           <View style={styles.headerTexts}>

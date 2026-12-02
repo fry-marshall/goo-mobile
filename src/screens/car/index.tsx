@@ -23,12 +23,10 @@ import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
 import { formatAmount, formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
-import { defaultChoice, findOffer, OfferChoice } from './offer-choice';
+import { chosenOffer, driverOf, OfferChoice, type OfferPick } from './offer-choice';
 import { Text } from '@/components/text';
 
 export type CarScreenProps = { id: string };
-
-type Choice = { withDriver: boolean; outsideCity: boolean };
 
 const PHOTO_HEIGHT = sizes.skeletonCard * 1.6;
 
@@ -82,7 +80,7 @@ export function CarScreen({ id }: CarScreenProps) {
   const days = useSearchStore((state) => state.days);
   const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
   const page = useVehiclePage(id, startDate ? { startDate, days } : undefined);
-  const [choice, setChoice] = useState<Choice | null>(null);
+  const [choice, setChoice] = useState<OfferPick>({ withDriver: null, outsideCity: null });
   const me = useMe(isSignedIn);
   const identityOffered = usePreferencesStore((state) => state.identityOffered);
   const requestRental = useRequestRental();
@@ -96,11 +94,13 @@ export function CarScreen({ id }: CarScreenProps) {
       <BackButton floating />
       <QueryState query={page} skeleton="header" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(vehicle) => {
-          const current = choice ?? defaultChoice(vehicle.offers);
-          const offer =
-            findOffer(vehicle.offers, current.withDriver, current.outsideCity) ??
-            findOffer(vehicle.offers, current.withDriver, false);
+          const offer = chosenOffer(vehicle.offers, choice);
           const total = offer?.total_price;
+          const lowest = Math.min(...vehicle.offers.map((item) => item.daily_price));
+          const missing =
+            driverOf(vehicle.offers, choice) === null
+              ? 'Choisissez qui conduit'
+              : "Dites si vous sortez d'Abidjan";
           const note = vehicle.owner.average_note;
 
           function request() {
@@ -147,7 +147,10 @@ export function CarScreen({ id }: CarScreenProps) {
 
           return (
             <>
-              <ScrollView contentContainerStyle={styles.content}>
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.content}
+              >
                 <Photos urls={vehicle.photos.map((photo) => photo.url)} />
                 <View style={styles.body}>
                   <View style={styles.titleBlock}>
@@ -162,6 +165,8 @@ export function CarScreen({ id }: CarScreenProps) {
                       <Text
                         style={styles.daily}
                       >{`${formatAmount(offer.daily_price)} / jour`}</Text>
+                    ) : vehicle.offers.length > 0 ? (
+                      <Text style={styles.daily}>{`Dès ${formatAmount(lowest)} / jour`}</Text>
                     ) : null}
                   </View>
                   <View style={[styles.card, styles.specs]}>
@@ -184,7 +189,9 @@ export function CarScreen({ id }: CarScreenProps) {
                           </Text>
                         </View>
                       </>
-                    ) : null}
+                    ) : (
+                      <Text style={styles.noDays}>Quels jours voulez-vous la louer ?</Text>
+                    )}
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={startDate ? 'Changer les dates' : 'Choisir les jours'}
@@ -198,8 +205,8 @@ export function CarScreen({ id }: CarScreenProps) {
                   </View>
                   <OfferChoice
                     offers={vehicle.offers}
-                    withDriver={current.withDriver}
-                    outsideCity={current.outsideCity}
+                    withDriver={choice.withDriver}
+                    outsideCity={choice.outsideCity}
                     onChange={setChoice}
                   />
                 </View>
@@ -210,7 +217,12 @@ export function CarScreen({ id }: CarScreenProps) {
                     {error}
                   </Text>
                 ) : null}
-                {total !== undefined ? (
+                {startDate && total === undefined ? (
+                  <>
+                    <Text style={styles.missing}>{missing}</Text>
+                    <Button label="Demander" disabled onPress={request} />
+                  </>
+                ) : total !== undefined ? (
                   <Button
                     label={`Demander pour ${formatAmount(total)}`}
                     loading={requestRental.isPending}
@@ -286,6 +298,8 @@ const styles = StyleSheet.create({
   change: { alignSelf: 'flex-start', minHeight: sizes.touchTarget, justifyContent: 'center' },
   changeText: { fontSize: fontSize.body, fontWeight: '600', color: colors.link },
   error: { fontSize: fontSize.small, color: colors.danger, textAlign: 'center' },
+  missing: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
+  noDays: { fontSize: fontSize.body, color: colors.textSecondary },
   footer: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,

@@ -110,7 +110,7 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={showPanel ? [] : ['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         {avatar && !showPanel ? <View style={styles.topBar}>{avatar}</View> : null}
         {renderTop()}
         {rentalsLoading ? null : (

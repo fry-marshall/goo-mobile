@@ -122,7 +122,11 @@ export function FiltersSheetScreen() {
 
   return (
     <Sheet title="Filtres" onClose={close}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+      >
         {activeFiltersCount(draft) > 0 ? (
           <Button label="Tout effacer" variant="link" onPress={() => setDraft(EMPTY_FILTERS)} />
         ) : null}

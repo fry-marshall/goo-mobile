@@ -28,7 +28,7 @@ export function ShowCodeScreen({ rentalId }: ShowCodeScreenProps) {
       <QueryState query={rental} skeleton="header">
         {() =>
           paid?.validation_code ? (
-            <ScrollView contentContainerStyle={styles.content}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
               <BackButton />
               <Text accessibilityRole="header" style={styles.title}>
                 {`Montrez ce code à ${paid.owner.display_name}`}
