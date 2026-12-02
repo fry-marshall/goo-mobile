@@ -31,17 +31,26 @@ const BIOMETRICS_LABELS: Record<BiometryKind, string> = {
   faceId: 'Utiliser Face ID',
 };
 
-/** The number and name to greet: typed on "Votre numéro", or the account kept on the phone. */
-function useAccount(mode: PinSignInScreenProps['mode']): SessionProfile | null {
+/**
+ * The number and name to greet: typed on "Votre numéro", or the account kept on the phone.
+ * A locked app can open on this screen without a typed number (the router lands on the auth
+ * group): it is then an unlock of the kept account, never a silent dead end.
+ */
+function useAccount(requested: PinSignInScreenProps['mode']): {
+  account: SessionProfile | null;
+  mode: PinSignInScreenProps['mode'];
+} {
   const flowPhone = useAuthFlowStore((state) => state.phone);
   const flowName = useAuthFlowStore((state) => state.displayName);
   const kept = useSessionStore((state) => state.profile);
-  if (mode === 'unlock') return kept;
-  return flowPhone ? { phone: flowPhone, displayName: flowName } : null;
+  if (requested === 'signIn' && flowPhone) {
+    return { account: { phone: flowPhone, displayName: flowName }, mode: 'signIn' };
+  }
+  return { account: kept, mode: kept ? 'unlock' : requested };
 }
 
-export function PinSignInScreen({ mode }: PinSignInScreenProps) {
-  const account = useAccount(mode);
+export function PinSignInScreen({ mode: requestedMode }: PinSignInScreenProps) {
+  const { account, mode } = useAccount(requestedMode);
   const signInSession = useSessionStore((state) => state.signIn);
   const updateFlow = useAuthFlowStore((state) => state.update);
   const signIn = useSignIn();
@@ -93,7 +102,10 @@ export function PinSignInScreen({ mode }: PinSignInScreenProps) {
   }, [mode]);
 
   async function submit(pin: string) {
-    if (!account) return;
+    if (!account) {
+      router.replace('/phone');
+      return;
+    }
     try {
       const tokens = await signIn.mutateAsync({ data: { phone: account.phone, pin } });
       await openGoO(tokens);

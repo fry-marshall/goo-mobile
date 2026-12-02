@@ -207,6 +207,29 @@ describe('3. Sign in, create an account — PinSignInScreen', () => {
       expect(bodies).toEqual([{ phone: AWA_PHONE, pin: '4825' }]);
     });
 
+    it('unlocks the kept account when the locked app lands on the sign-in code screen', async () => {
+      lockSession();
+      const bodies = captureBodies('post', '/auth/signin', () => ok(makeTokens()));
+      const user = userEvent.setup();
+      await renderRoutes(ROUTES, { initialUrl: '/pin' });
+
+      expect(await screen.findByText('Bonjour Awa')).toBeOnTheScreen();
+      await pressDigits(user, '4825');
+
+      await waitFor(() => expect(useSessionStore.getState().status).toBe('signedIn'));
+      expect(bodies).toEqual([{ phone: AWA_PHONE, pin: '4825' }]);
+    });
+
+    it('sends to « Votre numéro » instead of doing nothing when no account is known', async () => {
+      const user = userEvent.setup();
+      const router = await renderRoutes(ROUTES, { initialUrl: '/pin' });
+      await screen.findByText('Bonjour');
+
+      await pressDigits(user, '4825');
+
+      await waitFor(() => expect(router.getPathname()).toBe('/phone'));
+    });
+
     it('starts the biometrics alone when they are enabled, and opens GoO with the kept token', async () => {
       lockSession();
       Biometrics.getBiometryKind.mockResolvedValue('fingerprint');
