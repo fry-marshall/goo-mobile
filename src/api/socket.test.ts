@@ -1,4 +1,10 @@
-import { connectSocket, disconnectSocket, onRealtimeEvent } from '@/api/socket';
+import {
+  connectSocket,
+  disconnectSocket,
+  ensureSocketConnected,
+  onRealtimeEvent,
+  onSocketConnect,
+} from '@/api/socket';
 import { TEST_API_URL } from '@/test/envelope';
 
 type Listener = (payload: unknown) => void;
@@ -106,6 +112,41 @@ describe('12. Notifications and badge — socket', () => {
       serverEmits('rental_notification', { type: 'RENTAL_PAID' });
 
       expect(handler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('says when it (re)connects, and reconnects on demand', () => {
+    it('calls the connect handlers on every connection', () => {
+      const handler = jest.fn();
+      connectSocket('access-token');
+      onSocketConnect(handler);
+
+      serverEmits('connect', undefined);
+
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens a new socket with the given token when it is down', () => {
+      connectSocket('old-token');
+      mockSocket.connected = false;
+      mockIo.mockClear();
+
+      ensureSocketConnected('new-token');
+
+      expect(mockIo).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ auth: { token: 'new-token' } }),
+      );
+      mockSocket.connected = true;
+    });
+
+    it('keeps the socket when it is up', () => {
+      connectSocket('access-token');
+      mockIo.mockClear();
+
+      ensureSocketConnected('access-token');
+
+      expect(mockIo).not.toHaveBeenCalled();
     });
   });
 });

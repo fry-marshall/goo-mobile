@@ -12,6 +12,16 @@ function close() {
   router.dismissTo('/');
 }
 
+/**
+ * iOS keeps a transparent window above a sheet that replaces it: « Koffi a dit oui ! » stayed on
+ * top of « Payer 100 000 F avec » (2/12). The window closes first, then the sheet opens.
+ */
+function openPay(rentalId: string) {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+  router.push(`/rentals/${rentalId}/pay` as Href);
+}
+
 /** "Kouassi a dit oui !": the window shown once the owner has accepted, before payment. */
 export function ApprovedDialogScreen({ rentalId }: ApprovedDialogScreenProps) {
   const rental = useRenterRental(rentalId);
@@ -30,7 +40,7 @@ export function ApprovedDialogScreen({ rentalId }: ApprovedDialogScreenProps) {
       title={`${toPay.owner.display_name} a dit oui !`}
       text={`Payez ${formatAmount(toPay.total_price)} maintenant pour garder la voiture.`}
       actionLabel="Payer"
-      onAction={() => router.replace(`/rentals/${toPay.id}/pay` as Href)}
+      onAction={() => openPay(toPay.id)}
       onLater={close}
     />
   );

@@ -16,6 +16,7 @@ const RENTAL_EVENT = 'rental_notification';
 
 let socket: Socket | null = null;
 const handlers = new Set<(event: RealtimeEvent) => void>();
+const connectHandlers = new Set<() => void>();
 
 function isRealtimeEvent(payload: unknown): payload is RealtimeEvent {
   return (
@@ -23,6 +24,11 @@ function isRealtimeEvent(payload: unknown): payload is RealtimeEvent {
     payload !== null &&
     typeof (payload as { type?: unknown }).type === 'string'
   );
+}
+
+// Every (re)connection: what happened while the socket was down was never received.
+function connected(): void {
+  connectHandlers.forEach((handler) => handler());
 }
 
 function dispatch(payload: unknown): void {
@@ -39,11 +45,22 @@ export function connectSocket(accessToken: string): void {
     transports: ['websocket'],
   });
   socket.on(RENTAL_EVENT, dispatch);
+  socket.on('connect', connected);
+}
+
+/**
+ * iOS cuts the socket in the background; socket.io comes back by itself, except when the
+ * gateway closed it (a token that expired meanwhile). Back in the app, it reconnects then.
+ */
+export function ensureSocketConnected(accessToken: string): void {
+  if (socket?.connected) return;
+  connectSocket(accessToken);
 }
 
 export function disconnectSocket(): void {
   if (!socket) return;
   socket.off(RENTAL_EVENT, dispatch);
+  socket.off('connect', connected);
   socket.disconnect();
   socket = null;
 }
@@ -52,5 +69,12 @@ export function onRealtimeEvent(handler: (event: RealtimeEvent) => void): () => 
   handlers.add(handler);
   return () => {
     handlers.delete(handler);
+  };
+}
+
+export function onSocketConnect(handler: () => void): () => void {
+  connectHandlers.add(handler);
+  return () => {
+    connectHandlers.delete(handler);
   };
 }
