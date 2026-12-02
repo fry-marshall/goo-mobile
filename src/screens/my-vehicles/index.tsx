@@ -112,14 +112,19 @@ function VehicleList({ vehicles }: { vehicles: VehicleMyListItemResponseDto[] })
 export function MyVehiclesScreen() {
   const vehicles = useMyVehicles();
   const hasVehicles = (vehicles.data?.length ?? 0) > 0;
+  const noVehicle = vehicles.data !== undefined && !hasVehicles;
 
   return (
     <Screen
       scroll={false}
-      title={hasVehicles ? 'Mes voitures' : undefined}
+      title="Mes voitures"
       subtitle={hasVehicles && vehicles.data ? summary(vehicles.data) : undefined}
       footer={
-        hasVehicles ? <Button label="+ Ajouter une voiture" onPress={addVehicle} /> : undefined
+        hasVehicles ? (
+          <Button label="+ Ajouter une voiture" onPress={addVehicle} />
+        ) : noVehicle ? (
+          <Button label="Ajouter ma voiture" onPress={addVehicle} />
+        ) : undefined
       }
     >
       <QueryState
@@ -127,7 +132,7 @@ export function MyVehiclesScreen() {
         skeleton="row"
         errorMessages={VEHICLE_ERROR_MESSAGES}
         isEmpty={(data) => data.length === 0}
-        empty={<EarnIntro onAddVehicle={addVehicle} />}
+        empty={<EarnIntro />}
       >
         {(data) => <VehicleList vehicles={data} />}
       </QueryState>

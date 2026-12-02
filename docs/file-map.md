@@ -438,6 +438,7 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 | `assets/expo.icon/Assets/expo-symbol 2.svg`         | other |
 | `assets/expo.icon/Assets/grid.png`                  | other |
 | `assets/expo.icon/icon.json`                        | other |
+| `assets/illustrations/earn.jpg`                     | other |
 | `assets/images/android-icon-background.png`         | other |
 | `assets/images/android-icon-foreground.png`         | other |
 | `assets/images/android-icon-monochrome.png`         | other |
