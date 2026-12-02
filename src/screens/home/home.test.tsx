@@ -439,6 +439,22 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(router.getPathname()).toBe('/rentals');
     });
 
+    it('names each other rental with its state under the count, as in the prototype', async () => {
+      rentalsOfApi(
+        makeRentals({
+          as_renter: [
+            makeRenterRental({ id: 'renter-to-pay', status: 'approved' }),
+            makePaidRenterRental({ id: 'renter-paid', vehicle: SWIFT }),
+            makeRenterRental({ id: 'renter-request', status: 'pending', vehicle: PRADO }),
+          ],
+        }),
+      );
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Swift · payée, Prado · en attente')).toBeOnTheScreen();
+    });
+
     it('says "+ 1 autre location" for one other rental', async () => {
       rentalsOfApi(
         makeRentals({
