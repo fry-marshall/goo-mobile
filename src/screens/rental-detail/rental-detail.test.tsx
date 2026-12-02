@@ -204,7 +204,7 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
       expect(
         await screen.findByRole('header', { name: 'Annuler votre demande ?' }),
       ).toBeOnTheScreen();
-      expect(screen.getByText('Kouassi sera prévenu.')).toBeOnTheScreen();
+      expect(screen.getByText(/^Kouassi sera prévenu\. Vous n'avez rien payé/)).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Oui, annuler' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Non, garder ma demande' })).toBeOnTheScreen();
     });
@@ -215,7 +215,7 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
 
       await user.press(await screen.findByRole('button', { name: 'Annuler ma demande' }));
 
-      expect(await screen.findByText('Ibrahim sera prévenu.')).toBeOnTheScreen();
+      expect(await screen.findByText(/^Ibrahim sera prévenu\./)).toBeOnTheScreen();
     });
 
     it('"Oui, annuler" cancels the rental with the API', async () => {
@@ -261,7 +261,9 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
       await user.press(await screen.findByRole('button', { name: 'Non, garder ma demande' }));
 
       await waitFor(() =>
-        expect(screen.queryByText('Kouassi sera prévenu.')).not.toBeOnTheScreen(),
+        expect(
+          screen.queryByText(/^Kouassi sera prévenu\. Vous n'avez rien payé/),
+        ).not.toBeOnTheScreen(),
       );
       expect(requestsTo(requests, 'PUT', '/rentals/rental-1/status')).toEqual([]);
       expect(screen.getByRole('button', { name: 'Annuler ma demande' })).toBeOnTheScreen();

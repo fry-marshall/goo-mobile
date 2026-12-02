@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { RentalAsRenterItemDto } from '@/api/generated/model';
 import { BottomActions } from '@/components/bottom-actions';
@@ -10,44 +9,35 @@ import { EmptyState } from '@/components/empty-state';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
 import { Dialog } from '@/components/dialog';
-import { rentalPill } from '@/features/rentals/rental-filters';
+import { rentalPill, type RentalPill } from '@/features/rentals/rental-filters';
 import { formulaLabel, rentalStateLabel } from '@/features/rentals/rental-labels';
 import { useCancelRental, useRenterRental } from '@/features/rentals/use-my-rentals';
 import { formatAmount, formatDateTime } from '@/lib/format';
-import { formatPhone } from '@/lib/phone';
+import { ofName } from '@/lib/of-name';
+import { daysLabel } from '@/features/search/day-choices';
 import { ReturnCarButton } from '@/screens/rental-detail/return-car-button';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import {
+  Amount,
+  ContactCard,
+  Line,
+  Lines,
+  Note,
+  RentalHeader,
+  type ChipTone,
+} from '@/screens/rental-detail/rental-summary';
 import { Text } from '@/components/text';
 
 export type RentalDetailScreenProps = { id: string };
 
 const PAID_STATUSES: readonly string[] = ['paid', 'in_progress', 'completed'];
 
-/** The colored label next to the car name: the prototype's colours, to the digit. */
-const PILL_COLORS: Record<string, { color: string; backgroundColor: string }> = {
-  toPay: { color: '#B3261E', backgroundColor: '#FCE8E6' },
-  pending: { color: '#8A4B00', backgroundColor: '#FFF1DC' },
-  upcoming: { color: '#0A6B26', backgroundColor: '#E3F4E8' },
+/** The chip next to the car name, in the prototype's colours. */
+const PILL_TONES: Partial<Record<RentalPill, ChipTone>> = {
+  toPay: 'toAct',
+  pending: 'waiting',
+  inProgress: 'waiting',
+  upcoming: 'good',
 };
-const PILL_DEFAULT = { color: colors.textMuted, backgroundColor: '#F1EFEB' };
-
-/** A row of the card, with the prototype's separator under it (but the last one). */
-function Line({
-  label,
-  children,
-  last = false,
-}: {
-  label: string;
-  children: ReactNode;
-  last?: boolean;
-}) {
-  return (
-    <View style={[styles.line, !last && styles.separated]}>
-      <Text style={styles.lineLabel}>{label}</Text>
-      {typeof children === 'string' ? <Text style={styles.lineValue}>{children}</Text> : children}
-    </View>
-  );
-}
 
 function leaveCancelledRental() {
   if (router.canGoBack()) router.back();
@@ -93,64 +83,58 @@ function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
     return null;
   }
 
+  const ownerName = owner.display_name;
+
   return (
     <View style={styles.content}>
-      <Image
-        source={vehicle.main_photo ?? undefined}
-        style={styles.photo}
-        contentFit="cover"
-        accessible={false}
+      <RentalHeader
+        photo={vehicle.main_photo}
+        name={`${vehicle.brand} ${vehicle.model}`}
+        state={rentalStateLabel(rental, pill)}
+        tone={PILL_TONES[pill] ?? 'neutral'}
       />
-      <View style={styles.nameRow}>
-        <Text style={styles.title}>{`${vehicle.brand} ${vehicle.model}`}</Text>
-        <Text style={[styles.state, PILL_COLORS[pill] ?? PILL_DEFAULT]}>
-          {rentalStateLabel(rental, pill)}
-        </Text>
-      </View>
-      <View style={styles.lines}>
+      <Lines>
         <Line label="Départ">{formatDateTime(rental.start_date)}</Line>
         <Line label="Retour">{formatDateTime(rental.end_date)}</Line>
         <Line label="Où">{rental.pickup?.address ?? vehicle.area}</Line>
         <Line label="Formule">{formulaLabel(rental)}</Line>
-        <Line label="Total">
-          <Text style={styles.total}>{formatAmount(rental.total_price)}</Text>
+        <Line label={`Total · ${daysLabel(rental.days)}`} last>
+          <Amount value={formatAmount(rental.total_price)} />
         </Line>
-        <Line label="Propriétaire" last={!(isPaid && owner.phone)}>
-          {owner.display_name}
-        </Line>
-        {isPaid && owner.phone ? (
-          <Line label="Son numéro" last>
-            {formatPhone(owner.phone)}
-          </Line>
-        ) : null}
-      </View>
-      {!isPaid && (pill === 'toPay' || pill === 'pending') ? (
-        <Text style={styles.note}>
-          {`Le numéro de ${owner.display_name} s'affiche ici dès que vous avez payé.`}
-        </Text>
+      </Lines>
+      {isPaid && owner.phone ? (
+        <ContactCard name={ownerName} role="le propriétaire" phone={owner.phone} />
+      ) : null}
+      {pill === 'toPay' ? (
+        <Note>{`Le numéro ${ofName(ownerName)} s'affiche ici dès que vous avez payé.`}</Note>
+      ) : null}
+      {pill === 'pending' ? (
+        <Note>{`Demande envoyée à ${ownerName}. On vous envoie une notification dès qu'il y a une réponse.`}</Note>
       ) : null}
       <BottomActions>
         {stepButton()}
         {isPaid && payment ? (
           <Button
             label="Voir le reçu"
-            variant="ghost"
+            variant="link"
             onPress={() => router.push(`/payments/${payment.id}` as Href)}
           />
         ) : null}
         {canCancel ? (
-          <Button
-            label="Annuler ma demande"
-            variant="link"
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Annuler ma demande"
             onPress={() => setConfirming(true)}
-            loading={cancel.isPending}
-          />
+            style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
+          >
+            <Text style={styles.cancelText}>Annuler ma demande</Text>
+          </Pressable>
         ) : null}
       </BottomActions>
       <Dialog
         visible={confirming}
         title="Annuler votre demande ?"
-        message={`${owner.display_name} sera prévenu.`}
+        message={`${ownerName} sera prévenu. Vous n'avez rien payé, donc rien à rembourser.`}
         confirmLabel="Oui, annuler"
         cancelLabel="Non, garder ma demande"
         destructive
@@ -191,59 +175,8 @@ export function RentalDetailScreen({ id }: RentalDetailScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, gap: spacing.lg },
-  photo: {
-    width: '100%',
-    height: sizes.skeletonCard,
-    borderRadius: radii.lg,
-    backgroundColor: colors.neutralSoft,
-  },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  title: {
-    flex: 1,
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  // Prototype: 13 px bold, padding 5 px 10 px, radius 12.
-  state: {
-    fontSize: 13,
-    fontWeight: '700',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    overflow: 'hidden',
-  },
-  // Prototype « .card » with padding 0 16 px: the rows carry their own 12 px and separators.
-  lines: {
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: colors.surface,
-  },
-  note: {
-    fontSize: fontSize.small,
-    lineHeight: lineHeight.small,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  line: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  separated: { borderBottomWidth: 1, borderBottomColor: colors.borderSoft },
-  lineLabel: { fontSize: fontSize.sub, color: colors.textMuted },
-  lineValue: {
-    flex: 1,
-    textAlign: 'right',
-    fontSize: fontSize.sub,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  total: { fontSize: 18, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  content: { flexGrow: 1, gap: 14 },
+  cancel: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  cancelText: { fontSize: 16, fontWeight: '700', color: '#B3261E' },
+  pressed: { opacity: 0.6 },
 });
