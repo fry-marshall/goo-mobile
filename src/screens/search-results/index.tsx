@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { daysLabel, departureLabel } from '@/features/search/day-choices';
@@ -40,6 +41,7 @@ export function SearchResultsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.header}>
+        <BackButton />
         <SearchHeader
           placeLabel={place?.label ?? 'Autour d’Abidjan'}
           daysLabel={when}

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QUIZ_QUESTIONS } from '@/features/quiz/questions';
 import { useQuizStore } from '@/features/quiz/quiz-store';
@@ -13,6 +14,9 @@ export function QuizIntroScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.top}>
+        <BackButton />
+      </View>
       <View style={styles.body}>
         <QuizIllustrationView illustration="stop" />
         <Text accessibilityRole="header" style={styles.title}>
@@ -35,6 +39,7 @@ export function QuizIntroScreen() {
 }
 
 const styles = StyleSheet.create({
+  top: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
   container: { flex: 1, backgroundColor: colors.background },
   body: {
     flex: 1,

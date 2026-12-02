@@ -3,7 +3,6 @@ import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { UpdateOwnerVehicleDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { getErrorMessage } from '@/features/errors/messages';
@@ -84,7 +83,6 @@ export function VehicleEditScreen({
       }
     >
       <View style={styles.header}>
-        <BackButton />
         <Text accessibilityRole="header" style={styles.title}>
           {title}
         </Text>

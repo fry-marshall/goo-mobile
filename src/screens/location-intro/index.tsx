@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BadgeIcon } from '@/components/badge-icon';
 import { Button } from '@/components/button';
 import { useDeviceLocation } from '@/features/location/use-device-location';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
 export function LocationIntroScreen() {
   const setLocationIntroSeen = usePreferencesStore((state) => state.setLocationIntroSeen);
@@ -28,9 +29,7 @@ export function LocationIntroScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.body}>
-        <View style={styles.badge}>
-          <Text style={styles.icon}>⌖</Text>
-        </View>
+        <BadgeIcon name={{ ios: 'location.fill', android: 'location_on' }} />
         <Text accessibilityRole="header" style={styles.title}>
           Voir les voitures près de chez vous
         </Text>
@@ -57,15 +56,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badge: {
-    width: sizes.round * 2,
-    height: sizes.round * 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: { fontSize: fontSize.amount, lineHeight: lineHeight.amount, color: colors.primaryStrong },
   title: {
     fontSize: fontSize.heading,
     lineHeight: lineHeight.heading,

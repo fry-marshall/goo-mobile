@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { colors, spacing } from '@/theme';
 
 export type ScreenProps = {
@@ -10,15 +11,29 @@ export type ScreenProps = {
   footer?: ReactNode;
   scroll?: boolean;
   keyboardAware?: boolean;
+  /** The « Retour » button on top, shown when there is a screen to go back to. Off in sheets. */
+  back?: boolean;
 };
 
-export function Screen({ children, footer, scroll = true, keyboardAware = false }: ScreenProps) {
+export function Screen({
+  children,
+  footer,
+  scroll = true,
+  keyboardAware = false,
+  back = true,
+}: ScreenProps) {
+  const content = (
+    <>
+      {back ? <BackButton /> : null}
+      {children}
+    </>
+  );
   const body = scroll ? (
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      {children}
+      {content}
     </ScrollView>
   ) : (
-    <View style={[styles.content, styles.fill]}>{children}</View>
+    <View style={[styles.content, styles.fill]}>{content}</View>
   );
 
   return (

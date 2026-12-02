@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QUIZ_QUESTIONS, type QuizAnswer } from '@/features/quiz/questions';
 import { useQuizStore } from '@/features/quiz/quiz-store';
@@ -40,6 +41,7 @@ export function QuizQuestionScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.body}>
+        <BackButton />
         <View style={styles.progress}>
           {order.map((id, position) => (
             <View

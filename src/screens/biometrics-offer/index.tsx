@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BadgeIcon, type BadgeIconProps } from '@/components/badge-icon';
 import { Button } from '@/components/button';
 import { takeReturnTo } from '@/features/auth/auth-flow-store';
 import {
@@ -11,17 +12,26 @@ import {
   type BiometryKind,
 } from '@/features/auth/biometrics';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, spacing } from '@/theme';
 
-const TEXTS: Record<BiometryKind, { title: string; accept: string; icon: string }> = {
-  fingerprint: {
-    title: 'Ouvrir avec votre doigt ?',
-    accept: 'Oui, utiliser mon empreinte',
-    icon: '☝',
-  },
-  touchId: { title: 'Ouvrir avec votre doigt ?', accept: 'Oui, utiliser Touch ID', icon: '☝' },
-  faceId: { title: 'Ouvrir avec votre visage ?', accept: 'Oui, utiliser Face ID', icon: '☺' },
-};
+const TEXTS: Record<BiometryKind, { title: string; accept: string; icon: BadgeIconProps['name'] }> =
+  {
+    fingerprint: {
+      title: 'Ouvrir avec votre doigt ?',
+      accept: 'Oui, utiliser mon empreinte',
+      icon: { ios: 'touchid', android: 'fingerprint' },
+    },
+    touchId: {
+      title: 'Ouvrir avec votre doigt ?',
+      accept: 'Oui, utiliser Touch ID',
+      icon: { ios: 'touchid', android: 'fingerprint' },
+    },
+    faceId: {
+      title: 'Ouvrir avec votre visage ?',
+      accept: 'Oui, utiliser Face ID',
+      icon: { ios: 'faceid', android: 'face_unlock' },
+    },
+  };
 
 export function BiometricsOfferScreen() {
   const setBiometricsOffered = usePreferencesStore((state) => state.setBiometricsOffered);
@@ -56,9 +66,7 @@ export function BiometricsOfferScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <View style={styles.body}>
-        <View style={styles.badge}>
-          <Text style={styles.icon}>{texts.icon}</Text>
-        </View>
+        <BadgeIcon name={texts.icon} />
         <Text accessibilityRole="header" style={styles.title}>
           {texts.title}
         </Text>
@@ -86,15 +94,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badge: {
-    width: sizes.round * 2,
-    height: sizes.round * 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  icon: { fontSize: fontSize.amount, lineHeight: lineHeight.amount, color: colors.primaryStrong },
   title: {
     fontSize: fontSize.heading,
     lineHeight: lineHeight.heading,

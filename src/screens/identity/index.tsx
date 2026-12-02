@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { UpdateUserDto, UserMeResponseDto } from '@/api/generated/model';
 import { getUsersGetMeQueryKey } from '@/api/generated/users/users';
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
@@ -136,7 +135,6 @@ function DocumentForm({ user, form }: { user: UserMeResponseDto; form: DocumentF
         </>
       }
     >
-      <BackButton />
       <Text accessibilityRole="header" style={styles.title}>
         {isCompany ? 'Votre registre de commerce' : "Votre pièce d'identité"}
       </Text>

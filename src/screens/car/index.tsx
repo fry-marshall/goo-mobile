@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { returnDateTime } from '@/features/search/day-choices';
@@ -35,6 +36,7 @@ export function CarScreen({ id }: CarScreenProps) {
 
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
+      <BackButton floating />
       <QueryState query={page} skeleton="header" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(vehicle) => {
           const current = choice ?? defaultChoice(vehicle.offers);

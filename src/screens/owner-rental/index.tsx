@@ -2,7 +2,6 @@ import { router, type Href } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto } from '@/api/generated/model';
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { Money } from '@/components/money';
@@ -117,7 +116,6 @@ export function OwnerRentalScreen({ id }: OwnerRentalScreenProps) {
 
   return (
     <Screen>
-      <BackButton />
       <QueryState
         query={rental}
         skeleton="card"

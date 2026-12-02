@@ -1,7 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { BackButton } from '@/components/back-button';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
@@ -40,7 +39,6 @@ function open(url: string) {
 export function PrivacyScreen() {
   return (
     <Screen>
-      <BackButton />
       <Text accessibilityRole="header" style={styles.title}>
         Vos données et votre vie privée
       </Text>

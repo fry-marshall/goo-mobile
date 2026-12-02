@@ -1,6 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -55,77 +63,82 @@ export function ProfileTypeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.body}>
-        <BackButton />
-        <Text accessibilityRole="header" style={styles.title}>
-          Vous êtes…
-        </Text>
-        <View style={styles.roles}>
-          {ROLES.map((item) => {
-            const selected = item.role === role;
-            return (
-              <Pressable
-                key={item.role}
-                accessibilityRole="button"
-                accessibilityLabel={item.label}
-                accessibilityState={{ selected }}
-                onPress={() => setRole(item.role)}
-                style={[styles.role, selected && styles.roleSelected]}
-              >
-                <Text style={[styles.roleLabel, selected && styles.roleLabelSelected]}>
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {role === 'individual' ? (
-          <>
-            <Field
-              label="Votre prénom"
-              placeholder="Ex. Awa"
-              value={firstName}
-              onChange={setFirstName}
-            />
-            <Field
-              label="Votre nom"
-              placeholder="Ex. Koné"
-              value={lastName}
-              onChange={setLastName}
-            />
-          </>
-        ) : null}
-        {role === 'professional' ? (
-          <Field
-            label="Nom de la société"
-            placeholder="Ex. Kouassi Auto"
-            value={companyName}
-            onChange={setCompanyName}
-          />
-        ) : null}
-      </View>
-      <View style={styles.footer}>
-        <Button
-          label="Continuer"
-          disabled={!profile}
-          onPress={() => {
-            if (!profile) return;
-            updateFlow({ profile });
-            router.push('/choose-pin');
-          }}
-        />
-        <Text style={styles.legal}>
-          En continuant, vous acceptez{' '}
-          <Text
-            accessibilityRole="link"
-            onPress={() => router.push('/privacy')}
-            style={styles.legalLink}
-          >
-            nos règles et la confidentialité
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.body}>
+          <BackButton />
+          <Text accessibilityRole="header" style={styles.title}>
+            Vous êtes…
           </Text>
-          .
-        </Text>
-      </View>
+          <View style={styles.roles}>
+            {ROLES.map((item) => {
+              const selected = item.role === role;
+              return (
+                <Pressable
+                  key={item.role}
+                  accessibilityRole="button"
+                  accessibilityLabel={item.label}
+                  accessibilityState={{ selected }}
+                  onPress={() => setRole(item.role)}
+                  style={[styles.role, selected && styles.roleSelected]}
+                >
+                  <Text style={[styles.roleLabel, selected && styles.roleLabelSelected]}>
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {role === 'individual' ? (
+            <>
+              <Field
+                label="Votre prénom"
+                placeholder="Ex. Awa"
+                value={firstName}
+                onChange={setFirstName}
+              />
+              <Field
+                label="Votre nom"
+                placeholder="Ex. Koné"
+                value={lastName}
+                onChange={setLastName}
+              />
+            </>
+          ) : null}
+          {role === 'professional' ? (
+            <Field
+              label="Nom de la société"
+              placeholder="Ex. Kouassi Auto"
+              value={companyName}
+              onChange={setCompanyName}
+            />
+          ) : null}
+        </View>
+        <View style={styles.footer}>
+          <Button
+            label="Continuer"
+            disabled={!profile}
+            onPress={() => {
+              if (!profile) return;
+              updateFlow({ profile });
+              router.push('/choose-pin');
+            }}
+          />
+          <Text style={styles.legal}>
+            En continuant, vous acceptez{' '}
+            <Text
+              accessibilityRole="link"
+              onPress={() => router.push('/privacy')}
+              style={styles.legalLink}
+            >
+              nos règles et la confidentialité
+            </Text>
+            .
+          </Text>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

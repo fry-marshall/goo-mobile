@@ -4,7 +4,6 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { UserMeResponseDto, UserMeResponseDtoIdentityStatus } from '@/api/generated/model';
 import { Avatar } from '@/components/avatar';
-import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { ListRow } from '@/components/list-row';
@@ -113,7 +112,6 @@ export function AccountScreen() {
 
   return (
     <Screen>
-      <BackButton />
       <QueryState query={me} skeleton="header">
         {(user) => <Account user={user} />}
       </QueryState>

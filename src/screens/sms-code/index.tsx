@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
@@ -52,60 +52,65 @@ export function SmsCodeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.body}>
-        <BackButton />
-        <Text accessibilityRole="header" style={styles.title}>
-          Code reçu par SMS
-        </Text>
-        {destination ? (
-          <Text style={styles.lead}>{`Envoyé au ${formatPhone(destination)}`}</Text>
-        ) : null}
-        <View style={styles.code}>
-          <CodeBoxes
-            value={code}
-            length={CODE_LENGTH}
-            state={error ? 'error' : code.length === CODE_LENGTH ? 'filled' : 'idle'}
-          />
-          <TextInput
-            accessibilityLabel="Code reçu par SMS"
-            value={code}
-            onChangeText={(text) => {
-              verifyOtp.reset();
-              requestOtp.reset();
-              setCode(text.replace(/\D/g, '').slice(0, CODE_LENGTH));
-            }}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
-            autoComplete="sms-otp"
-            maxLength={CODE_LENGTH}
-            caretHidden
-            style={styles.input}
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.body}>
+          <BackButton />
+          <Text accessibilityRole="header" style={styles.title}>
+            Code reçu par SMS
+          </Text>
+          {destination ? (
+            <Text style={styles.lead}>{`Envoyé au ${formatPhone(destination)}`}</Text>
+          ) : null}
+          <View style={styles.code}>
+            <CodeBoxes
+              value={code}
+              length={CODE_LENGTH}
+              state={error ? 'error' : code.length === CODE_LENGTH ? 'filled' : 'idle'}
+            />
+            <TextInput
+              accessibilityLabel="Code reçu par SMS"
+              value={code}
+              onChangeText={(text) => {
+                verifyOtp.reset();
+                requestOtp.reset();
+                setCode(text.replace(/\D/g, '').slice(0, CODE_LENGTH));
+              }}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              autoComplete="sms-otp"
+              maxLength={CODE_LENGTH}
+              caretHidden
+              style={styles.input}
+            />
+          </View>
+          {error ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {getErrorMessage(error, AUTH_ERROR_MESSAGES)}
+            </Text>
+          ) : (
+            <Text style={styles.hint}>Il se remplit tout seul quand le SMS arrive.</Text>
+          )}
+          <Button
+            label="Renvoyer le code"
+            variant="link"
+            loading={requestOtp.isPending}
+            needsNetwork
+            onPress={() => void resend()}
           />
         </View>
-        {error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {getErrorMessage(error, AUTH_ERROR_MESSAGES)}
-          </Text>
-        ) : (
-          <Text style={styles.hint}>Il se remplit tout seul quand le SMS arrive.</Text>
-        )}
-        <Button
-          label="Renvoyer le code"
-          variant="link"
-          loading={requestOtp.isPending}
-          needsNetwork
-          onPress={() => void resend()}
-        />
-      </View>
-      <View style={styles.footer}>
-        <Button
-          label="Continuer"
-          disabled={code.length !== CODE_LENGTH}
-          loading={verifyOtp.isPending}
-          needsNetwork
-          onPress={() => void submit()}
-        />
-      </View>
+        <View style={styles.footer}>
+          <Button
+            label="Continuer"
+            disabled={code.length !== CODE_LENGTH}
+            loading={verifyOtp.isPending}
+            needsNetwork
+            onPress={() => void submit()}
+          />
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
