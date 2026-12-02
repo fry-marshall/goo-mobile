@@ -60,3 +60,6 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ Temps réel côté app : le socket se reconnecte au retour dans l'app et recharge ce qui a changé pendant la coupure.
 - ⏳ Temps réel côté API : l'API ne poussait rien hors prod, pas même le WebSocket. Correctif dans la PR goo-api #11, à merger par Shallmar.
 - Captures demandées par le coordinateur : lot3-fiche-voiture.png, lot3-ajout-voiture.png, lot3-ajout-voiture-modele.png, lot3-quiz-intro.png, lot3-quiz-question.png.
+
+## Logos des opérateurs (main 43e5d91)
+- ✅ Logos envoyés par Shallmar (Wave, Orange Money, Moov Money, Djamo) sur l'écran Payer et sur « Où recevoir mon argent ». MTN garde un carré jaune « MTN » en attendant son logo (lot4-payer-logos.png, lot4-numeros-logos.png).
