@@ -169,6 +169,46 @@ describe('12. Notifications and badge — PendingReminderScreen', () => {
       expect(screen.getByRole('button', { name: 'Voir les demandes' })).toBeOnTheScreen();
     });
 
+    it('two requests of the same person: "2 demandes pour votre …", not "2 personnes"', async () => {
+      setSignedIn();
+      rentalsOfApi({
+        as_owner: [
+          makeOwnerRental({ id: 'rental-2', status: 'pending', renter: { display_name: 'Awa' } }),
+          makeOwnerRental({ id: 'rental-3', status: 'pending', renter: { display_name: 'Awa' } }),
+        ],
+        summary: {
+          to_pay: { count: 0, total: 0 },
+          to_answer: { count: 2, owner_amount_total: 63750 },
+          keys_today: [],
+        },
+      });
+      await openApp();
+
+      expect(
+        await screen.findByRole('header', { name: /^2 demandes pour votre / }),
+      ).toBeOnTheScreen();
+    });
+
+    it('two people: "2 personnes veulent votre …"', async () => {
+      setSignedIn();
+      rentalsOfApi({
+        as_owner: [
+          makeOwnerRental({ id: 'rental-2', status: 'pending', renter: { display_name: 'Awa' } }),
+          makeOwnerRental({ id: 'rental-3', status: 'pending', renter: { display_name: 'Koffi' } }),
+        ],
+        summary: {
+          to_pay: { count: 0, total: 0 },
+          to_answer: { count: 2, owner_amount_total: 63750 },
+          keys_today: [],
+        },
+      });
+      await openApp();
+
+      expect(
+        await screen.findByRole('header', { name: /^2 personnes veulent votre / }),
+      ).toBeOnTheScreen();
+    });
+
     it('a rental to pay: "… a dit oui !", "Payer"', async () => {
       setSignedIn();
       rentalsOfApi(TO_PAY);

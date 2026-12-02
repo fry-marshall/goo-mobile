@@ -28,16 +28,19 @@ function pickReminder(rentals: UserRentalsResponseDto): Reminder | null {
   const { as_renter: renter, as_owner: owner, summary } = rentals;
   const { to_answer: toAnswer, to_pay: toPay } = summary;
   if (toAnswer.count > 0) {
-    const car = whichCar(
-      owner.filter((item) => item.status === 'pending').map((item) => item.vehicle.model),
-    );
+    const pending = owner.filter((item) => item.status === 'pending');
+    const car = whichCar(pending.map((item) => item.vehicle.model));
+    // Two requests of Awa are one person: « 2 demandes », not « 2 personnes ».
+    const people = new Set(pending.map((item) => item.renter.display_name)).size;
     return {
       icon: 'bell',
       count: toAnswer.count,
       title:
         toAnswer.count === 1
           ? `Quelqu'un veut ${car}`
-          : `${toAnswer.count} personnes veulent ${car}`,
+          : people > 1
+            ? `${people} personnes veulent ${car}`
+            : `${toAnswer.count} demandes pour ${car}`,
       text: 'Répondez vite, sinon ils iront ailleurs.',
       actionLabel: 'Voir les demandes',
       href: '/requests',
