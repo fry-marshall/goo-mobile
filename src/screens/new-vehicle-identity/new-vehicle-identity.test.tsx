@@ -16,9 +16,10 @@ jest.mock('@/features/images/compress-image', () => ({
   IMAGE_MAX_SIZE: 1600,
   IMAGE_QUALITY: 0.7,
   pickAndCompressImage: jest.fn(),
+  pickPhoto: jest.fn(),
 }));
 
-const Images = jest.requireMock<{ pickAndCompressImage: jest.Mock }>(
+const Images = jest.requireMock<{ pickAndCompressImage: jest.Mock; pickPhoto: jest.Mock }>(
   '@/features/images/compress-image',
 );
 
@@ -88,7 +89,7 @@ async function openIdentity() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  Images.pickAndCompressImage.mockImplementation(async () => picked('document.jpg'));
+  Images.pickPhoto.mockImplementation(async () => picked('document.jpg'));
   setSignedIn();
   useNewVehicleStore.getState().reset();
   useNewVehicleStore.getState().update(DRAFT);
