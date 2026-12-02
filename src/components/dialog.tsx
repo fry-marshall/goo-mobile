@@ -1,7 +1,8 @@
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { colors, fontSize, lineHeight, radii, spacing } from '@/theme';
+import { colors, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 export type DialogProps = {
@@ -11,10 +12,16 @@ export type DialogProps = {
   confirmLabel: string;
   cancelLabel: string;
   destructive?: boolean;
+  /** The action is sent: the confirm button shows a loader and the sheet stays. */
+  confirmLoading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
+/**
+ * A confirmation before an action (prototype « .sheet »): it rises from the bottom, centred title
+ * and text, the action button, then a plain « Annuler ». Touching the dark part cancels.
+ */
 export function Dialog({
   visible,
   title,
@@ -22,15 +29,29 @@ export function Dialog({
   confirmLabel,
   cancelLabel,
   destructive = false,
+  confirmLoading = false,
   onConfirm,
   onCancel,
 }: DialogProps) {
+  const insets = useSafeAreaInsets();
   if (!visible) return null;
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={styles.backdrop}>
+    <Modal visible transparent animationType="slide" onRequestClose={onCancel}>
+      <View style={styles.root}>
+        <Pressable
+          accessible={false}
+          importantForAccessibility="no"
+          style={styles.backdrop}
+          onPress={confirmLoading ? undefined : onCancel}
+        />
         {/* accessible: without it the alert role is not exposed and the dialog is not announced. */}
-        <View accessible accessibilityRole="alert" accessibilityViewIsModal style={styles.card}>
+        <View
+          accessible
+          accessibilityRole="alert"
+          accessibilityViewIsModal
+          style={[styles.sheet, { paddingBottom: spacing.xxl + insets.bottom }]}
+        >
+          <View style={styles.grab} />
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
@@ -38,9 +59,19 @@ export function Dialog({
           <Button
             label={confirmLabel}
             variant={destructive ? 'danger' : 'primary'}
+            loading={confirmLoading}
             onPress={onConfirm}
           />
-          <Button label={cancelLabel} variant="ghost" onPress={onCancel} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={cancelLabel}
+            accessibilityState={{ disabled: confirmLoading }}
+            disabled={confirmLoading}
+            onPress={onCancel}
+            style={({ pressed }) => [styles.cancel, pressed ? styles.pressed : null]}
+          >
+            <Text style={styles.cancelText}>{cancelLabel}</Text>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -48,23 +79,37 @@ export function Dialog({
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: spacing.xl,
-    backgroundColor: colors.overlay,
-  },
-  card: {
+  root: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
+  sheet: {
     gap: spacing.md,
-    padding: spacing.xl,
-    borderRadius: radii.xl,
+    paddingTop: spacing.md,
+    paddingHorizontal: spacing.xl,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
     backgroundColor: colors.surface,
   },
+  grab: {
+    alignSelf: 'center',
+    width: sizes.touchTarget,
+    height: 5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.border,
+  },
   title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '700',
     color: colors.text,
+    textAlign: 'center',
   },
-  message: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
+  message: {
+    fontSize: 15,
+    lineHeight: 20,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  cancel: { minHeight: sizes.touchTarget, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
+  cancelText: { fontSize: 16, fontWeight: '600', color: colors.text },
 });
