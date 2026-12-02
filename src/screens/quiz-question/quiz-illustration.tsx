@@ -3,72 +3,56 @@ import { StyleSheet, View } from 'react-native';
 
 import type { QuizIllustration, QuizVisual } from '@/features/quiz/questions';
 import { ROAD_SIGNS } from '@/features/quiz/road-signs';
-import { colors, fontSize, radii, sizes, spacing } from '@/theme';
-import { Text } from '@/components/text';
+import { radii } from '@/theme';
 
-const SYMBOLS: Record<QuizIllustration, string> = {
-  stop: 'STOP',
-  trafficLight: '🚦',
-  seatBelt: '🔒',
-  phone: '📵',
-  danger: '⚠️',
-  alcohol: '🍺',
-  child: '🧒',
-  pedestrian: '🚶',
-  rain: '🌧️',
-  night: '🌙',
-  car: '🚗',
-  moto: '🏍️',
-  police: '🚓',
-  papers: '📄',
-  tired: '😴',
+// Drawn like road signs (assets/quiz), for the rules that no real sign shows.
+const DRAWINGS: Record<QuizIllustration, number> = {
+  stop: require('@/assets/quiz/stop.png'),
+  trafficLight: require('@/assets/quiz/traffic-light.png'),
+  seatBelt: require('@/assets/quiz/seat-belt.png'),
+  phone: require('@/assets/quiz/phone.png'),
+  alcohol: require('@/assets/quiz/alcohol.png'),
+  car: require('@/assets/quiz/car.png'),
+  moto: require('@/assets/quiz/moto.png'),
+  ambulance: require('@/assets/quiz/ambulance.png'),
+  papers: require('@/assets/quiz/papers.png'),
+  tired: require('@/assets/quiz/tired.png'),
 };
 
-export function QuizIllustrationView({ illustration }: { illustration: QuizIllustration }) {
+export function quizImage(visual: QuizVisual): number {
+  return 'sign' in visual ? ROAD_SIGNS[visual.sign] : DRAWINGS[visual.illustration];
+}
+
+/** The sign on a beige panel, as in the prototype. */
+export function QuizVisualView({ visual }: { visual: QuizVisual }) {
   return (
-    <View
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-      style={[styles.base, illustration === 'stop' ? styles.stop : styles.sign]}
-    >
-      <Text style={[styles.symbol, illustration === 'stop' ? styles.stopText : null]}>
-        {SYMBOLS[illustration]}
-      </Text>
+    <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.panel}>
+      <Image source={quizImage(visual)} style={styles.image} contentFit="contain" />
     </View>
   );
 }
 
-/** The real road sign of the question, or the drawing of a rule. */
-export function QuizVisualView({ visual }: { visual: QuizVisual }) {
-  if ('illustration' in visual) return <QuizIllustrationView illustration={visual.illustration} />;
+/** The intro: a danger sign, STOP and a traffic light, side by side. */
+export function QuizIntroSigns() {
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.frame}>
-      <Image source={ROAD_SIGNS[visual.sign]} style={styles.roadSign} contentFit="contain" />
+    <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.trio}>
+      <Image source={ROAD_SIGNS.danger} style={styles.small} contentFit="contain" />
+      <Image source={DRAWINGS.stop} style={styles.big} contentFit="contain" />
+      <Image source={DRAWINGS.trafficLight} style={styles.small} contentFit="contain" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
-    width: sizes.round * 2,
-    height: sizes.round * 2,
+  panel: {
+    height: 150,
     borderRadius: radii.xl,
+    backgroundColor: '#F3F1EC',
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
-    padding: spacing.sm,
   },
-  stop: { backgroundColor: colors.danger },
-  sign: { backgroundColor: colors.primarySoft },
-  symbol: { fontSize: fontSize.heading, fontWeight: '700', color: colors.text },
-  stopText: { color: colors.inkInverse },
-  frame: {
-    alignSelf: 'center',
-    padding: spacing.lg,
-    borderRadius: radii.xl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  roadSign: { width: 132, height: 132 },
+  image: { width: 112, height: 112 },
+  trio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  small: { width: 64, height: 64 },
+  big: { width: 80, height: 80 },
 });

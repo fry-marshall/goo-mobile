@@ -454,6 +454,16 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 | `assets/images/favicon.png`                           | other |
 | `assets/images/icon.png`                              | other |
 | `assets/images/splash-icon.png`                       | other |
+| `assets/quiz/alcohol.png`                             | other |
+| `assets/quiz/ambulance.png`                           | other |
+| `assets/quiz/car.png`                                 | other |
+| `assets/quiz/moto.png`                                | other |
+| `assets/quiz/papers.png`                              | other |
+| `assets/quiz/phone.png`                               | other |
+| `assets/quiz/seat-belt.png`                           | other |
+| `assets/quiz/stop.png`                                | other |
+| `assets/quiz/tired.png`                               | other |
+| `assets/quiz/traffic-light.png`                       | other |
 | `assets/road-signs/allumez-feux.png`                  | other |
 | `assets/road-signs/animaux-sauvages.png`              | other |
 | `assets/road-signs/animaux.png`                       | other |

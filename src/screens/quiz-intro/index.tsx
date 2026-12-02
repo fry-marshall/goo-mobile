@@ -6,7 +6,7 @@ import { BackButton } from '@/components/back-button';
 import { Button } from '@/components/button';
 import { QUIZ_QUESTIONS, QUIZ_ROUND } from '@/features/quiz/questions';
 import { useQuizStore } from '@/features/quiz/quiz-store';
-import { QuizIllustrationView } from '@/screens/quiz-question/quiz-illustration';
+import { QuizIntroSigns } from '@/screens/quiz-question/quiz-illustration';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
@@ -19,12 +19,12 @@ export function QuizIntroScreen() {
         <BackButton />
       </View>
       <View style={styles.body}>
-        <QuizIllustrationView illustration="stop" />
+        <QuizIntroSigns />
         <Text accessibilityRole="header" style={styles.title}>
           {'Connaissez-vous bien\nle code de la route ?'}
         </Text>
         <Text style={styles.detail}>
-          {`${QUIZ_ROUND} questions tirées parmi ${QUIZ_QUESTIONS.length}, environ 3 minutes.\nDes vrais panneaux, des points et des séries 🔥`}
+          {`${QUIZ_ROUND} questions tirées parmi ${QUIZ_QUESTIONS.length}, environ 3 minutes.\nAvec de vrais panneaux. La bonne réponse est expliquée à chaque fois.`}
         </Text>
       </View>
       <View style={styles.footer}>
