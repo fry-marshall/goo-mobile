@@ -86,7 +86,12 @@ export function PendingReminderScreen() {
       title={reminder.title}
       text={reminder.text}
       actionLabel={reminder.actionLabel}
-      onAction={() => router.replace(reminder.href)}
+      onAction={() => {
+        // A sheet replacing this transparent window opened under it on iOS (2/12): the window
+        // closes first, then the sheet or the screen opens.
+        later();
+        router.push(reminder.href);
+      }}
       onLater={later}
     />
   );

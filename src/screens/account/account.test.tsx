@@ -39,7 +39,9 @@ jest.mock('@/features/notifications/push', () => ({
 jest.mock('@/api/socket', () => ({
   connectSocket: jest.fn(),
   disconnectSocket: jest.fn(),
+  ensureSocketConnected: jest.fn(),
   onRealtimeEvent: jest.fn(() => () => undefined),
+  onSocketConnect: jest.fn(() => () => undefined),
 }));
 
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => undefined) }));

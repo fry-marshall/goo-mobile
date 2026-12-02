@@ -112,12 +112,40 @@ describe('4. Rent a car — PaySheetScreen', () => {
       await user.press(await screen.findByRole('button', { name: 'Wave' }));
       await waitFor(() => expect(attempts).toHaveLength(1));
 
-      expect(screen.getByRole('button', { name: 'Moov Money' })).toBeDisabled();
-      await user.press(screen.getByRole('button', { name: 'Moov Money' }));
+      // The operators give way to « Connexion à Wave… » until Jeko answers.
+      expect(screen.queryByRole('button', { name: 'Moov Money' })).not.toBeOnTheScreen();
       expect(attempts).toHaveLength(1);
 
       release();
       await waitFor(() => expect(router.getPathname()).toBe('/rentals/rental-1/checkout'));
     });
+  });
+
+  it('says "Connexion à Wave…" while Jeko opens its page', async () => {
+    let release: () => void = () => {};
+    const answered = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    captureAttempts(async () => {
+      await answered;
+      return ok(makePaymentAttempt(), 201);
+    });
+    const { user } = await openPay();
+
+    await user.press(await screen.findByRole('button', { name: 'Wave' }));
+
+    expect(await screen.findByText('Connexion à Wave…')).toBeOnTheScreen();
+    expect(screen.getByText(/jusqu'à 30 secondes/)).toBeOnTheScreen();
+    release();
+  });
+
+  it('gives the operators back when the API refuses, with the reason', async () => {
+    captureAttempts(() => new Response(null, { status: 500 }));
+    const { user } = await openPay();
+
+    await user.press(await screen.findByRole('button', { name: 'Wave' }));
+
+    expect(await screen.findByRole('alert')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Orange Money' })).toBeOnTheScreen();
   });
 });

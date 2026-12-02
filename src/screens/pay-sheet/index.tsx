@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useRef } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { CreatePaymentAttemptDtoPaymentMethod } from '@/api/generated/model';
-import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
+import { OperatorBadge } from '@/components/operator-badge';
 import { QueryState } from '@/components/query-state';
+import { useIsOnline } from '@/features/network/use-is-online';
 import { getErrorMessage } from '@/features/errors/messages';
 import { PAYMENT_METHODS } from '@/features/payments/payment-methods';
 import { useStartPayment } from '@/features/payments/use-start-payment';
@@ -21,6 +23,7 @@ export type PaySheetScreenProps = { rentalId: string };
 export function PaySheetScreen({ rentalId }: PaySheetScreenProps) {
   const rental = useRenterRental(rentalId);
   const startPayment = useStartPayment();
+  const isOnline = useIsOnline();
   // One attempt at a time: a second touch before the re-render must not start another.
   const starting = useRef(false);
 
@@ -61,20 +64,29 @@ export function PaySheetScreen({ rentalId }: PaySheetScreenProps) {
                   {getErrorMessage(startPayment.error, RENTAL_ERROR_MESSAGES)}
                 </Text>
               ) : null}
-              {PAYMENT_METHODS.map((method) => (
-                <Button
-                  key={method.value}
-                  label={method.label}
-                  variant="ghost"
-                  needsNetwork
-                  disabled={startPayment.isPending}
-                  loading={
-                    startPayment.isPending &&
-                    startPayment.variables.data.payment_method === method.value
-                  }
-                  onPress={() => pay(method.value)}
-                />
-              ))}
+              {startPayment.isPending ? (
+                <Connecting method={startPayment.variables.data.payment_method} />
+              ) : (
+                PAYMENT_METHODS.map((method) => (
+                  <Pressable
+                    key={method.value}
+                    accessibilityRole="button"
+                    accessibilityLabel={method.label}
+                    accessibilityState={{ disabled: !isOnline }}
+                    disabled={!isOnline}
+                    onPress={() => pay(method.value)}
+                    style={({ pressed }) => [
+                      styles.method,
+                      !isOnline && styles.offline,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <OperatorBadge operator={method.value} />
+                    <Text style={styles.methodName}>{method.label}</Text>
+                    <Icon name="chevron" size={22} />
+                  </Pressable>
+                ))
+              )}
             </ScrollView>
           ) : null
         }
@@ -83,14 +95,53 @@ export function PaySheetScreen({ rentalId }: PaySheetScreenProps) {
   );
 }
 
+/**
+ * Jeko takes 20 to 30 s to open its page: the sheet says what is going on meanwhile, rather than
+ * a spinner on a button (Shallmar, 2/12: « Quand on clique pour payer pas ouf »).
+ */
+function Connecting({ method }: { method: CreatePaymentAttemptDtoPaymentMethod }) {
+  const label = PAYMENT_METHODS.find((one) => one.value === method)?.label ?? 'votre opérateur';
+  return (
+    <View style={styles.connecting} accessibilityLiveRegion="polite">
+      <ActivityIndicator size="large" color={colors.primary} />
+      <Text accessibilityRole="header" style={styles.connectingTitle}>
+        {`Connexion à ${label}…`}
+      </Text>
+      <Text style={styles.connectingHint}>
+        {"Ça peut prendre jusqu'à 30 secondes. Ne fermez pas l'app."}
+      </Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.md },
-  title: {
-    fontSize: fontSize.title,
-    lineHeight: lineHeight.title,
-    fontWeight: '700',
-    color: colors.text,
+  // Prototype: 26 / 32.
+  title: { fontSize: 26, lineHeight: 32, fontWeight: '700', color: colors.text },
+  // Prototype « .pay »: 70 high, radius 20, 1.5 px #E2DFD9, 18 px semi-bold, chevron on the right.
+  method: {
+    minHeight: 70,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: '#E2DFD9',
+    backgroundColor: colors.surface,
+  },
+  methodName: { flex: 1, fontSize: 18, fontWeight: '600', color: colors.text },
+  offline: { opacity: 0.5 },
+  pressed: { backgroundColor: colors.primaryTint },
+  connecting: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxl },
+  connectingTitle: { fontSize: 22, lineHeight: 28, fontWeight: '700', color: colors.text },
+  connectingHint: {
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
   error: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.danger },
 });

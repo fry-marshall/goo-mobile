@@ -42,7 +42,9 @@ jest.mock('@/features/notifications/push', () => ({
 jest.mock('@/api/socket', () => ({
   connectSocket: jest.fn(),
   disconnectSocket: jest.fn(),
+  ensureSocketConnected: jest.fn(),
   onRealtimeEvent: jest.fn(() => () => undefined),
+  onSocketConnect: jest.fn(() => () => undefined),
 }));
 
 // The router is not under test here: the hooks only need to be mounted.

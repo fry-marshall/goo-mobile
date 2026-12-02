@@ -2,7 +2,16 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
-import { connectSocket, disconnectSocket, onRealtimeEvent, type RealtimeEvent } from '@/api/socket';
+import { AppState, type AppStateStatus } from 'react-native';
+
+import {
+  connectSocket,
+  disconnectSocket,
+  ensureSocketConnected,
+  onRealtimeEvent,
+  onSocketConnect,
+  type RealtimeEvent,
+} from '@/api/socket';
 import { usePaymentsGetOwnerPayments } from '@/api/generated/payments/payments';
 import { useRentalsFindUserRentals } from '@/api/generated/rentals/rentals';
 import { onForegroundPush } from '@/features/notifications/push';
@@ -14,7 +23,9 @@ import { requestsTo, setSignedIn, setSignedOut, trackRequests } from '@/test/rou
 jest.mock('@/api/socket', () => ({
   connectSocket: jest.fn(),
   disconnectSocket: jest.fn(),
+  ensureSocketConnected: jest.fn(),
   onRealtimeEvent: jest.fn(() => () => undefined),
+  onSocketConnect: jest.fn(() => () => undefined),
 }));
 
 // Firebase messaging is native: the app sees it through push.ts.
@@ -32,6 +43,8 @@ const mockConnectSocket = jest.mocked(connectSocket);
 const mockDisconnectSocket = jest.mocked(disconnectSocket);
 const mockOnRealtimeEvent = jest.mocked(onRealtimeEvent);
 const mockOnForegroundPush = jest.mocked(onForegroundPush);
+const mockEnsureSocketConnected = jest.mocked(ensureSocketConnected);
+const mockOnSocketConnect = jest.mocked(onSocketConnect);
 
 const requests = trackRequests();
 
@@ -152,6 +165,34 @@ describe('12. Notifications and badge — realtime', () => {
 
       await waitFor(() => expect(requestsTo(requests, 'GET', '/rentals/me')).toHaveLength(2));
       expect(setQueryData).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('catches up on what happened while the socket was down', () => {
+    it('reloads GET /rentals/me when the socket (re)connects', async () => {
+      setSignedIn();
+      await renderHome();
+      const handlers = mockOnSocketConnect.mock.calls.map(([handler]) => handler);
+      expect(handlers.length).toBeGreaterThan(0);
+
+      await act(async () => handlers.forEach((handler) => handler()));
+
+      await waitFor(() => expect(requestsTo(requests, 'GET', '/rentals/me')).toHaveLength(2));
+    });
+
+    it('reconnects the socket when the app comes back to the foreground', async () => {
+      setSignedIn();
+      let listener: ((status: AppStateStatus) => void) | undefined;
+      const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, handler) => {
+        listener = handler as (status: AppStateStatus) => void;
+        return { remove: jest.fn() } as unknown as ReturnType<typeof AppState.addEventListener>;
+      });
+      await renderHome();
+
+      await act(async () => listener?.('active'));
+
+      expect(mockEnsureSocketConnected).toHaveBeenCalledWith('access-token');
+      spy.mockRestore();
     });
   });
 });
