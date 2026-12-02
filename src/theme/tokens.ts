@@ -20,6 +20,7 @@ export const colors = {
   primary: '#FF8800',
   primarySoft: '#FFF0DE',
   primaryTint: '#FFF6EA',
+  iconTile: '#FFF3E5',
   primaryStrong: '#C96B00',
   link: '#8A4B00',
   success: '#0A7A2A',

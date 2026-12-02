@@ -17,6 +17,16 @@ const ICONS = {
   sliders: require('@/assets/icons/sliders.svg'),
   'sliders-white': require('@/assets/icons/sliders-white.svg'),
   chevron: require('@/assets/icons/chevron.svg'),
+  'menu-car': require('@/assets/icons/menu-car.svg'),
+  'menu-gains': require('@/assets/icons/menu-gains.svg'),
+  'menu-doc': require('@/assets/icons/menu-doc.svg'),
+  'menu-card': require('@/assets/icons/menu-card.svg'),
+  'menu-chat': require('@/assets/icons/menu-chat.svg'),
+  'menu-lock': require('@/assets/icons/menu-lock.svg'),
+  'menu-phone': require('@/assets/icons/menu-phone.svg'),
+  'menu-id': require('@/assets/icons/menu-id.svg'),
+  'menu-shield': require('@/assets/icons/menu-shield.svg'),
+  logout: require('@/assets/icons/logout.svg'),
 } as const;
 
 export type IconName = keyof typeof ICONS;
