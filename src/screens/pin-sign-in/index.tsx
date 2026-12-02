@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { AuthTokensResponseDto } from '@/api/generated/model';
@@ -158,6 +158,13 @@ export function PinSignInScreen({ mode: requestedMode }: PinSignInScreenProps) {
           state={error ? 'error' : 'idle'}
           shake={!!error}
         />
+        {signIn.isPending || refresh.isPending ? (
+          <ActivityIndicator
+            accessibilityLabel="Vérification…"
+            color={colors.link}
+            style={styles.checking}
+          />
+        ) : null}
         {error ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {error}
@@ -207,5 +214,6 @@ const styles = StyleSheet.create({
   lead: { fontSize: fontSize.body, lineHeight: lineHeight.body, color: colors.textSecondary },
   error: { fontSize: fontSize.body, color: colors.danger, fontWeight: '600', textAlign: 'center' },
   links: { alignItems: 'center' },
+  checking: { alignSelf: 'center' },
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
 });

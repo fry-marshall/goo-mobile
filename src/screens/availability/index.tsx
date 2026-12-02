@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
 import { Chip } from '@/components/chip';
@@ -97,6 +97,9 @@ function Availability({ vehicle }: { vehicle: VehicleDetailResponseDto }) {
         disabled={update.isPending}
         onToggleDay={(day) => send(toggleDay(day, current))}
       />
+      {update.isPending ? (
+        <ActivityIndicator accessibilityLabel="Enregistrement…" color={colors.link} />
+      ) : null}
       <Text style={styles.detail}>Personne ne peut demander un jour fermé.</Text>
     </View>
   );

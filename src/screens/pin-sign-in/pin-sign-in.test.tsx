@@ -141,6 +141,26 @@ describe('3. Sign in, create an account — PinSignInScreen', () => {
     );
   });
 
+  it('shows that the code is being checked while the API answers', async () => {
+    let answer: () => void = () => undefined;
+    server.use(
+      http.post(
+        api('/auth/signin'),
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = () => resolve(ok(makeTokens()));
+          }),
+      ),
+    );
+    const { user } = await openPin();
+
+    await pressDigits(user, '4825');
+
+    expect(await screen.findByLabelText('Vérification…')).toBeOnTheScreen();
+    answer();
+    expect(await screen.findByText('Accueil')).toBeOnTheScreen();
+  });
+
   describe('says "Ce n\'est pas le bon code", shakes the dots and lets the user try again without lock', () => {
     it('says "Ce n\'est pas le bon code" on WRONG_PIN, never the server text', async () => {
       server.use(http.post(api('/auth/signin'), () => fail(401, 'Wrong PIN', 'WRONG_PIN')));
