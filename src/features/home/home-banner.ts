@@ -80,6 +80,11 @@ export function pickHomeBanner(
   if (!rentals || !picked) {
     return { banner: { kind: 'freeCars', ...freeCars }, otherRentalsCount: 0, others: [] };
   }
+  // Prototype: an owner's banner (keys to hand over, requests to answer) stands alone,
+  // without « + N autres locations ».
+  if (picked.banner.kind === 'keysToday' || picked.banner.kind === 'toAnswer') {
+    return { banner: picked.banner, otherRentalsCount: 0, others: [] };
+  }
   const goingOn: AnyRental[] = [...rentals.as_renter, ...rentals.as_owner].filter(isGoingOn);
   const others = goingOn.filter((rental) => !picked.shown(rental));
   return { banner: picked.banner, otherRentalsCount: others.length, others };

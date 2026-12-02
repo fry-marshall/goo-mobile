@@ -16,7 +16,26 @@ const SECTIONS: { key: keyof RentalGroups; title: string }[] = [
   { key: 'done', title: 'Terminées' },
 ];
 
-type RowView = { sentence: string; state: string; amount: number; href: Href };
+type RowView = { sentence: string; state: string; amount: number; href: Href; tone: string };
+
+// Prototype: the state under each row is coloured, red when it is the user's move.
+const TO_ACT = '#B3261E';
+const WAITING = colors.link;
+const PAID = colors.received;
+
+const RENTER_TONES: Record<string, string> = {
+  pending: WAITING,
+  approved: TO_ACT,
+  paid: PAID,
+  in_progress: WAITING,
+};
+
+const OWNER_TONES: Record<string, string> = {
+  pending: TO_ACT,
+  approved: WAITING,
+  paid: PAID,
+  in_progress: PAID,
+};
 
 const RENTER_STATES: Record<string, string> = {
   pending: 'En attente',
@@ -45,6 +64,7 @@ function describe(item: HomeRental): RowView {
           : (RENTER_STATES[rental.status] ?? ''),
       amount: -rental.total_price,
       href: `/rentals/${rental.id}` as Href,
+      tone: RENTER_TONES[rental.status] ?? colors.textMuted,
     };
   }
   const { rental } = item;
@@ -54,6 +74,7 @@ function describe(item: HomeRental): RowView {
       state: OWNER_STATES.pending ?? '',
       amount: rental.owner_amount,
       href: '/requests',
+      tone: TO_ACT,
     };
   }
   return {
@@ -61,6 +82,7 @@ function describe(item: HomeRental): RowView {
     state: OWNER_STATES[rental.status] ?? '',
     amount: rental.owner_amount,
     href: `/owner-rentals/${rental.id}` as Href,
+    tone: OWNER_TONES[rental.status] ?? colors.textMuted,
   };
 }
 
@@ -83,7 +105,7 @@ function RentalRow({ item }: { item: HomeRental }) {
         <Text style={styles.sentence} numberOfLines={1}>
           {view.sentence}
         </Text>
-        <Text style={styles.state}>{view.state}</Text>
+        <Text style={[styles.state, { color: view.tone }]}>{view.state}</Text>
       </View>
       <Money amount={view.amount} signed tone={view.amount > 0 ? 'received' : 'default'} />
     </Pressable>
@@ -131,6 +153,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutralSoft,
   },
   texts: { flex: 1, gap: spacing.xxs },
-  sentence: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
-  state: { fontSize: fontSize.small, color: colors.textMuted },
+  // Prototype: title 15 bold, state 14 semi-bold.
+  sentence: { fontSize: fontSize.sub, fontWeight: '700', color: colors.text },
+  state: { fontSize: fontSize.small, fontWeight: '600', color: colors.textMuted },
 });
