@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import type { AuthTokensResponseDto } from '@/api/generated/model';
+import { identify } from '@/features/monitoring/monitoring';
 import { closeOverlays } from '@/features/session/close-overlays';
 import {
   SECURE_KEYS,
@@ -75,6 +76,7 @@ export const useSessionStore = create<SessionState>((set) => ({
 
   clear: async () => {
     closeOverlays();
+    identify(null);
     await clearSecureItems();
     set({ status: 'signedOut', accessToken: null, refreshToken: null, profile: null });
   },

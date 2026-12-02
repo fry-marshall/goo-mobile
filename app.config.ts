@@ -79,6 +79,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       'expo-secure-store',
       '@react-native-firebase/app',
       '@react-native-firebase/messaging',
+      // Crash reports (dSYM upload on iOS, the Gradle plugin on Android).
+      '@react-native-firebase/crashlytics',
       // Only the icon badge (setBadgeCountAsync): pushes go through React Native Firebase.
       'expo-notifications',
       // React Native Firebase needs static frameworks on iOS.

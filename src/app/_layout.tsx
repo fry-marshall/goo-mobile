@@ -1,15 +1,18 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, useRootNavigationState, useRouter } from 'expo-router';
+import { type ErrorBoundaryProps, Stack, useRootNavigationState, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { queryClient } from '@/api/query-client';
+import { ErrorState } from '@/components/error-state';
 import { InAppBanner } from '@/components/in-app-banner';
 import { OfflineBanner } from '@/components/offline-banner';
 import { Toast } from '@/components/toast';
+import { reportError } from '@/features/monitoring/monitoring';
+import { useScreenTracking } from '@/features/monitoring/use-screen-tracking';
 import { setupAppFocus } from '@/features/network/app-focus';
 import { setupOnlineManager } from '@/features/network/online-manager';
 import { useAppBadge } from '@/features/notifications/badge';
@@ -48,6 +51,21 @@ function Notifications() {
   return <InAppBanner {...banner} />;
 }
 
+/** A screen that crashes: the error goes to Crashlytics and the person can try again. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    reportError(error, 'render');
+  }, [error]);
+  return (
+    <SafeAreaView style={styles.crashed}>
+      <ErrorState
+        message="Un problème est survenu. Réessayez dans un instant."
+        onRetry={() => void retry()}
+      />
+    </SafeAreaView>
+  );
+}
+
 export default function RootLayout() {
   const status = useSessionStore((state) => state.status);
   // A font that fails to load falls back to the system font: never block the app on it.
@@ -62,6 +80,7 @@ export default function RootLayout() {
   const { splashDone, showLocationIntro } = useStartup();
   const router = useRouter();
   const navigationReady = !!useRootNavigationState()?.key;
+  useScreenTracking();
   const introShown = useRef(false);
 
   // The logo stays until the session is read, and 2 s at most.
@@ -110,5 +129,6 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  crashed: { flex: 1, justifyContent: 'center', padding: 24 },
   banner: { position: 'absolute', top: 0, left: 0, right: 0 },
 });
