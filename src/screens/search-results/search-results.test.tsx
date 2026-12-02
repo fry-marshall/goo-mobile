@@ -236,6 +236,13 @@ describe('2. Find a car — SearchResultsScreen', () => {
     });
   });
 
+  it('says "Pas de voiture près d\'Abidjan" before a vowel', async () => {
+    carsOfApi([], 'Abidjan');
+    await openList();
+
+    expect(await screen.findByText("Pas de voiture près d'Abidjan")).toBeOnTheScreen();
+  });
+
   describe('without any car for the filters, says "Enlevez un filtre pour en voir plus" with "Tout effacer"', () => {
     it('offers "Tout effacer", which asks the API again without the filters', async () => {
       useSearchStore.setState({ filters: { ...EMPTY_FILTERS, types: ['suv'] } });

@@ -4,14 +4,9 @@ const LOCALE = 'fr-FR';
 
 const amountFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
-const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
+const weekdayFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: APP_TIME_ZONE,
   weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  hour: 'numeric',
-  minute: '2-digit',
-  hourCycle: 'h23',
 });
 
 const shortDateFormat = new Intl.DateTimeFormat(LOCALE, {
@@ -35,17 +30,15 @@ export function formatSignedAmount(amount: number): string {
   return `${sign}${formatAmount(Math.abs(amount))}`;
 }
 
-function part(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string {
-  return parts.find((item) => item.type === type)?.value ?? '';
-}
-
 /** "ven. 27 nov., 9 h", in the Abidjan time zone ("9 h 30" when the minutes are not zero) */
 export function formatDateTime(iso: string): string {
-  const parts = dateTimeFormat.formatToParts(new Date(iso));
-  const hour = String(Number(part(parts, 'hour')));
-  const minute = part(parts, 'minute');
-  const time = minute === '00' ? `${hour} h` : `${hour} h ${minute}`;
-  return `${part(parts, 'weekday')} ${part(parts, 'day')} ${part(parts, 'month')}, ${time}`;
+  // Hermes on iPhone drops the day and the month from formatToParts with these options, so
+  // each piece is formatted alone. Abidjan is UTC all year round: the time is the UTC time.
+  const date = new Date(iso);
+  const hour = date.getUTCHours();
+  const minutes = date.getUTCMinutes();
+  const time = minutes === 0 ? `${hour} h` : `${hour} h ${String(minutes).padStart(2, '0')}`;
+  return `${weekdayFormat.format(date)} ${shortDateFormat.format(date)}, ${time}`;
 }
 
 /** "27 nov." */

@@ -1,11 +1,15 @@
-import { onlineManager } from '@tanstack/react-query';
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
   VehiclePhotoItemDtoSlot,
   VehiclePhotoResponseDtoListingState,
 } from '@/api/generated/model';
-import { vehiclesUploadPhoto } from '@/api/generated/vehicles/vehicles';
+import {
+  getVehiclesFindAllByUserQueryKey,
+  getVehiclesFindOneQueryKey,
+  vehiclesUploadPhoto,
+} from '@/api/generated/vehicles/vehicles';
 import type { PickedImage } from '@/features/images/compress-image';
 import { toUploadFile } from '@/features/images/upload-file';
 
@@ -41,6 +45,7 @@ export function useVehiclePhotoUploads(vehicleId: string) {
   const queue = useRef(new Map<VehiclePhotoItemDtoSlot, PickedImage>());
   const failed = useRef(new Set<VehiclePhotoItemDtoSlot>());
   const running = useRef(false);
+  const queryClient = useQueryClient();
 
   const setSlot = useCallback((slot: VehiclePhotoItemDtoSlot, upload: PhotoUpload) => {
     setUploads((current) => ({ ...current, [slot]: upload }));
@@ -63,6 +68,9 @@ export function useVehiclePhotoUploads(vehicleId: string) {
             setSlot(slot, { status: 'sent', uri: image.uri });
           }
           setListingState(sent.listing_state);
+          // The car's thumbnail and « Photos à ajouter » label follow the photos just sent.
+          void queryClient.invalidateQueries({ queryKey: getVehiclesFindAllByUserQueryKey() });
+          void queryClient.invalidateQueries({ queryKey: getVehiclesFindOneQueryKey(vehicleId) });
         } catch (error) {
           failed.current.add(slot);
           setSlot(slot, { status: 'failed', uri: image.uri, error });
@@ -71,7 +79,7 @@ export function useVehiclePhotoUploads(vehicleId: string) {
     } finally {
       running.current = false;
     }
-  }, [setSlot, vehicleId]);
+  }, [queryClient, setSlot, vehicleId]);
 
   const retry = useCallback(() => {
     failed.current.clear();

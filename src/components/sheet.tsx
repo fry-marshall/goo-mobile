@@ -1,5 +1,13 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { Button } from '@/components/button';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
@@ -24,7 +32,11 @@ export function Sheet({
 }: SheetProps) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.root}>
+      {/* The keyboard pushes the sheet up, so a field in it (« Où ») stays in sight. */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.root}
+      >
         <Pressable
           accessible={false}
           importantForAccessibility="no"
@@ -52,7 +64,7 @@ export function Sheet({
             <Button label={validateLabel} disabled={validateDisabled} onPress={onValidate} />
           ) : null}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

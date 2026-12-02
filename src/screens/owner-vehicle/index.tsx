@@ -67,9 +67,17 @@ function StateBanner({ vehicle }: { vehicle: VehicleDetailResponseDto }) {
 }
 
 function visibility(vehicle: VehicleDetailResponseDto): string {
-  if (vehicle.listing_state === 'online') return 'Les clients la voient';
-  if (vehicle.listing_state === 'paused') return 'Les clients ne la voient pas';
-  return "Les clients la verront dès qu'elle sera en ligne";
+  return vehicle.listing_state === 'online'
+    ? 'Les clients la voient'
+    : 'Les clients ne la voient pas';
+}
+
+/**
+ * The switch only makes sense once GoO has checked the car: before that, the API does not say
+ * whether it is paused, and the banner already says what is missing.
+ */
+function canSwitch(vehicle: VehicleDetailResponseDto): boolean {
+  return vehicle.listing_state === 'online' || vehicle.listing_state === 'paused';
 }
 
 /** "Elle peut être louée": switched off, the car is paused (is_paused = true). */
@@ -167,11 +175,13 @@ export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
               {`${data.brand} ${data.model} · ${data.year}`}
             </Text>
             <StateBanner vehicle={data} />
-            <RentableSwitch
-              vehicle={data}
-              busy={update.isPending}
-              onChange={(rentable) => setPaused(!rentable)}
-            />
+            {canSwitch(data) ? (
+              <RentableSwitch
+                vehicle={data}
+                busy={update.isPending}
+                onChange={(rentable) => setPaused(!rentable)}
+              />
+            ) : null}
             {update.isError ? (
               <Text accessibilityRole="alert" style={styles.error}>
                 {getErrorMessage(update.error, VEHICLE_ERROR_MESSAGES)}
