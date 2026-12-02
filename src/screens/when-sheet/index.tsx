@@ -93,15 +93,20 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
         validateLabel={vehicleId ? 'Valider' : 'Voir les voitures'}
         onValidate={validate}
         onClose={close}
+        showClose={false}
+        lead={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Changer le départ, ${weekdayShort(day)} ${shortDay(day)}`}
+            onPress={() => setStep('day')}
+            style={styles.back}
+          >
+            <Text
+              style={styles.backText}
+            >{`‹ Départ : ${weekdayShort(day)} ${shortDay(day)}`}</Text>
+          </Pressable>
+        }
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Changer le départ, ${weekdayShort(day)} ${shortDay(day)}`}
-          onPress={() => setStep('day')}
-          style={styles.back}
-        >
-          <Text style={styles.backText}>{`‹ Départ : ${weekdayShort(day)} ${shortDay(day)}`}</Text>
-        </Pressable>
         <Stepper
           value={kept}
           min={1}
@@ -157,5 +162,5 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
 const styles = StyleSheet.create({
   tiles: { gap: spacing.md },
   back: { alignSelf: 'flex-start', minHeight: sizes.touchTarget, justifyContent: 'center' },
-  backText: { fontSize: fontSize.small, fontWeight: '600', color: colors.link },
+  backText: { fontSize: fontSize.sub, fontWeight: '600', color: colors.link },
 });
