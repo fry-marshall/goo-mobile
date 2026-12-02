@@ -37,3 +37,18 @@ Instrument Sans est déclarée dans src/theme/tokens.ts mais jamais chargée (au
 1. Charger Instrument Sans.
 2. Composants « bandeau d'en-tête » et « retour + titre + sous-titre », réutilisés partout.
 3. Reprendre fiche voiture, liste, demandes reçues.
+
+## Lot du 2/12 au soir (retours de Shallmar)
+- ✅ « Plus proches » trie par la position au lieu d'ouvrir la fenêtre du lieu (main, capture apres-plus-proches.png).
+- ✅ Aide ouvre le WhatsApp de GoO (+225 01 70 95 99 28).
+- ✅ Accueil : photos rondes avec flèche entrante (verte) ou sortante (noire), séparateurs entre les lignes (captures apres-accueil-lignes-proprio.png, apres-accueil-lignes-client.png).
+- ✅ Rappel dans l'app comme le prototype : carte du bas, rond orange avec cloche ou carte et pastille rouge, bouton qui pulse, « Plus tard » (capture apres-notif.png). « 2 demandes pour votre RAV4 » quand c'est la même personne.
+- ✅ Demande de location : loader sur le bouton, toast « Demande envoyée », retour à l'accueil, « Changer les dates » plus clair, mention « Pas de sortie d'Abidjan » quand la formule ne sort pas (capture apres-demande-loader.png). Loader sur tous les boutons qui envoient une requête.
+- ✅ Confirmation avant chaque action, puis toast : accepter, refuser, annuler ma demande, j'ai rendu la voiture, la voiture est rendue (capture apres-confirmation-accepter.png).
+- ✅ Mes locations comme le prototype : un titre par état puis une carte de lignes, « Toyota RAV4 · 2 jours », « Le 3 déc. », montant signé, petit « Payer » à droite (capture apres-mes-locations.png).
+- ✅ Détail d'une location : le propriétaire voit le même design que le client « à payer » (photo, puce colorée, carte, « Pour vous » en vert, contact en carte avec appeler / WhatsApp) (captures apres-detail-client.png, apres-detail-proprio.png).
+- ✅ BUG paiement annulé : le « × Fermer » de Jeko ne faisait rien dans l'app, et en fermant on restait bloqué sur « Paiement en cours de confirmation ». Fermer mène maintenant à « Le paiement n'est pas passé » avec Payer / Plus tard ; l'attente est l'écran du prototype « Validez sur votre téléphone » avec « Choisir un autre moyen » et « Plus tard » (capture apres-paiement-attente.png).
+- Prix : RAV4 de Koffi à 100 F / jour sans chauffeur sur le staging, pour un vrai test de paiement.
+
+## Captures demandées par le coordinateur (main 2f29328)
+cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.png, cap-prix-chauffeur.png, cap-adresse-voiture.png, cap-code-route-question.png, cap-code-route-resultat.png, cap-compte.png, cap-fiche-voiture.png.
