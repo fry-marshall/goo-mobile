@@ -62,6 +62,9 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/lib/format.test.ts`                             | test      |
 | `src/lib/format.ts`                                  | other     |
 | `src/lib/links.ts`                                   | other     |
+| `src/lib/of-name.ts`                                 | other     |
+| `src/lib/of-name.test.ts`                            | test      |
+| `src/screens/rental-detail/return-car-button.tsx`    | component |
 | `src/lib/not-implemented.ts`                         | other     |
 | `src/lib/phone.test.ts`                              | test      |
 | `src/lib/phone.ts`                                   | other     |

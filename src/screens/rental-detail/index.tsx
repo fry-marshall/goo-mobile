@@ -9,13 +9,13 @@ import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
-import { Sheet } from '@/components/sheet';
+import { Dialog } from '@/components/dialog';
 import { rentalPill } from '@/features/rentals/rental-filters';
 import { formulaLabel, rentalStateLabel } from '@/features/rentals/rental-labels';
 import { useCancelRental, useRenterRental } from '@/features/rentals/use-my-rentals';
-import { useReturnCar } from '@/features/rentals/use-update-rental-status';
 import { formatAmount, formatDateTime } from '@/lib/format';
 import { formatPhone } from '@/lib/phone';
+import { ReturnCarButton } from '@/screens/rental-detail/return-car-button';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
@@ -57,7 +57,6 @@ function leaveCancelledRental() {
 function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
   const [confirming, setConfirming] = useState(false);
   const cancel = useCancelRental(rental.id);
-  const returnCar = useReturnCar(rental.id);
 
   const pill = rentalPill(rental, 'renter', new Date());
   const isPaid = PAID_STATUSES.includes(rental.status);
@@ -84,11 +83,10 @@ function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
     }
     if (rental.status === 'in_progress') {
       return (
-        <Button
-          label="J'ai rendu la voiture"
-          onPress={returnCar.returnCar}
-          loading={returnCar.isPending}
-          needsNetwork
+        <ReturnCarButton
+          rentalId={rental.id}
+          carName={`${vehicle.brand} ${vehicle.model}`}
+          ownerName={owner.display_name}
         />
       );
     }
@@ -149,32 +147,22 @@ function RentalDetail({ rental }: { rental: RentalAsRenterItemDto }) {
           />
         ) : null}
       </BottomActions>
-      {confirming ? (
-        <Sheet
-          title={`Annuler votre demande ? ${owner.display_name} sera prévenu.`}
-          onClose={() => setConfirming(false)}
-        >
-          <View style={styles.actions}>
-            <Button
-              label="Oui, annuler"
-              variant="danger"
-              needsNetwork
-              loading={cancel.isPending}
-              onPress={() =>
-                cancel.cancel(() => {
-                  setConfirming(false);
-                  leaveCancelledRental();
-                })
-              }
-            />
-            <Button
-              label="Non, garder ma demande"
-              variant="ghost"
-              onPress={() => setConfirming(false)}
-            />
-          </View>
-        </Sheet>
-      ) : null}
+      <Dialog
+        visible={confirming}
+        title="Annuler votre demande ?"
+        message={`${owner.display_name} sera prévenu.`}
+        confirmLabel="Oui, annuler"
+        cancelLabel="Non, garder ma demande"
+        destructive
+        confirmLoading={cancel.isPending}
+        onConfirm={() =>
+          cancel.cancel(() => {
+            setConfirming(false);
+            leaveCancelledRental();
+          })
+        }
+        onCancel={() => setConfirming(false)}
+      />
     </View>
   );
 }
@@ -258,5 +246,4 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   total: { fontSize: 18, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  actions: { gap: spacing.sm },
 });

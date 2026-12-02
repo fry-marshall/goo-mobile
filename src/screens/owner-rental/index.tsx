@@ -1,9 +1,11 @@
 import { router, type Href } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { RentalAsOwnerItemDto } from '@/api/generated/model';
 import { BottomActions } from '@/components/bottom-actions';
 import { Button } from '@/components/button';
+import { Dialog } from '@/components/dialog';
 import { EmptyState } from '@/components/empty-state';
 import { Money } from '@/components/money';
 import { QueryState } from '@/components/query-state';
@@ -61,6 +63,7 @@ function CompletedRental({ rental }: { rental: RentalAsOwnerItemDto }) {
 
 function OwnerRental({ rental }: { rental: RentalAsOwnerItemDto }) {
   const confirmReturn = useConfirmReturn(rental.id);
+  const [confirmingReturn, setConfirmingReturn] = useState(false);
 
   if (rental.status === 'completed') return <CompletedRental rental={rental} />;
 
@@ -106,9 +109,19 @@ function OwnerRental({ rental }: { rental: RentalAsOwnerItemDto }) {
             >{`Quand ${name} vous rend les clés, touchez le bouton`}</Text>
             <Button
               label="La voiture est rendue"
-              onPress={confirmReturn.confirmReturn}
+              onPress={() => setConfirmingReturn(true)}
               loading={confirmReturn.isPending}
               needsNetwork
+            />
+            <Dialog
+              visible={confirmingReturn}
+              title={`${name} vous a rendu la voiture ?`}
+              message="Récupérez les clés et regardez la voiture avant de confirmer. La location sera terminée."
+              confirmLabel="Oui, elle est rendue"
+              cancelLabel="Pas encore"
+              confirmLoading={confirmReturn.isPending}
+              onConfirm={() => confirmReturn.confirmReturn(() => setConfirmingReturn(false))}
+              onCancel={() => setConfirmingReturn(false)}
             />
           </>
         ) : null}

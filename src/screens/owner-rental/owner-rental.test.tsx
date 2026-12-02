@@ -130,11 +130,26 @@ describe('8. Answer requests and hand over the keys — OwnerRentalScreen', () =
       expect(screen.getByRole('button', { name: 'La voiture est rendue' })).toBeOnTheScreen();
     });
 
+    it('asks "Koffi vous a rendu la voiture ?" first; "Pas encore" sends nothing', async () => {
+      const bodies = ownerRentalOfApi(IN_PROGRESS);
+      const user = await openOwnerRental();
+
+      await user.press(await screen.findByRole('button', { name: 'La voiture est rendue' }));
+      expect(
+        await screen.findByRole('header', { name: 'Koffi vous a rendu la voiture ?' }),
+      ).toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Pas encore' }));
+
+      expect(bodies).toEqual([]);
+      expect(screen.getByRole('button', { name: 'La voiture est rendue' })).toBeOnTheScreen();
+    });
+
     it('completes the rental through the API', async () => {
       const bodies = ownerRentalOfApi(IN_PROGRESS);
       const user = await openOwnerRental();
 
       await user.press(await screen.findByRole('button', { name: 'La voiture est rendue' }));
+      await user.press(await screen.findByRole('button', { name: 'Oui, elle est rendue' }));
 
       await waitFor(() => expect(bodies).toHaveLength(1));
       expect(bodies).toEqual([{ id: 'rental-koffi', body: { status: 'completed' } }]);
@@ -145,6 +160,7 @@ describe('8. Answer requests and hand over the keys — OwnerRentalScreen', () =
       const user = await openOwnerRental();
 
       await user.press(await screen.findByRole('button', { name: 'La voiture est rendue' }));
+      await user.press(await screen.findByRole('button', { name: 'Oui, elle est rendue' }));
 
       expect(await screen.findByText(/Location terminée/)).toBeOnTheScreen();
       expect(
@@ -158,9 +174,10 @@ describe('8. Answer requests and hand over the keys — OwnerRentalScreen', () =
       const bodies = ownerRentalOfApi(IN_PROGRESS);
       const user = await openOwnerRental();
 
-      const returned = await screen.findByRole('button', { name: 'La voiture est rendue' });
-      await user.press(returned);
-      await user.press(returned);
+      await user.press(await screen.findByRole('button', { name: 'La voiture est rendue' }));
+      const yes = await screen.findByRole('button', { name: 'Oui, elle est rendue' });
+      await user.press(yes);
+      await user.press(yes);
 
       expect(await screen.findByText(/Location terminée/)).toBeOnTheScreen();
       expect(bodies).toHaveLength(1);
