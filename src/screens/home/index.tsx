@@ -57,8 +57,8 @@ export function HomeScreen() {
   const hasRentals =
     !!groups && groups.toDo.length + groups.upcoming.length + groups.done.length > 0;
   const rentalsLoading = isSignedIn && rentals.isPending;
-  // A rental banner is the white panel of the prototype, edge to edge under the status bar.
-  const showPanel = !rentalsLoading && permission !== 'unknown' && banner.kind !== 'freeCars';
+  // The top is the white panel of the prototype, edge to edge under the status bar.
+  const showPanel = !rentalsLoading && permission !== 'unknown';
   const avatar =
     isSignedIn && me.data ? (
       <Avatar name={displayName(me.data)} onPress={() => router.push('/account')} />
@@ -80,11 +80,15 @@ export function HomeScreen() {
       );
     }
     return (
-      <HomeHeader
-        area={banner.area}
-        hasLocation={location !== null}
-        onAskLocation={() => void request()}
-      />
+      <View style={styles.panel}>
+        <HomeHeader
+          area={banner.area}
+          hasLocation={location !== null}
+          onAskLocation={() => void request()}
+          avatar={avatar}
+          topInset={insets.top}
+        />
+      </View>
     );
   }
 

@@ -5,9 +5,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import type { AnyRental, HomeBannerContent } from '@/features/home/home-banner';
+import { HomePanel } from '@/screens/home/home-panel';
 import { useReturnCar } from '@/features/rentals/use-update-rental-status';
 import { formatAmount, formatDateTime, formatShortDate } from '@/lib/format';
-import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
+import { colors, fontSize, lineHeight, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 type RentalBanner = Exclude<HomeBannerContent, { kind: 'freeCars' }>;
@@ -146,8 +147,7 @@ export function HomeBanner({
   const sub = othersLine(others);
 
   return (
-    <View style={[styles.panel, { paddingTop: topInset + PANEL_TOP }]}>
-      {avatar ? <View style={styles.avatarRow}>{avatar}</View> : null}
+    <HomePanel avatar={avatar} topInset={topInset}>
       <View style={styles.center}>
         <Text style={styles.kicker}>{view.kicker}</Text>
         {view.big ? <Text style={styles.big}>{view.big}</Text> : null}
@@ -192,25 +192,13 @@ export function HomeBanner({
           <Text style={styles.othersLink}>Voir</Text>
         </Pressable>
       ) : null}
-    </View>
+    </HomePanel>
   );
 }
 
-// Prototype « .head »: padding 10 px 20 px 22 px, 16 px between the blocks.
-const PANEL_TOP = 10;
 const PHOTO = 30;
 
 const styles = StyleSheet.create({
-  panel: {
-    gap: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    paddingBottom: 22,
-    backgroundColor: colors.surface,
-    borderBottomLeftRadius: radii.head,
-    borderBottomRightRadius: radii.head,
-    boxShadow: '0px 6px 24px rgba(20, 17, 13, 0.06)',
-  },
-  avatarRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: -18 },
   center: { alignItems: 'center', gap: 6 },
   kicker: {
     fontSize: fontSize.body,
