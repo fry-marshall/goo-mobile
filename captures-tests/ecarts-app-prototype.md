@@ -72,3 +72,5 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ Logo MTN Mobile Money ajouté (main 22ba422) : les cinq opérateurs ont leur logo sur l'écran Payer (lot4-payer-logos-mtn.png).
 
 - ✅ Fiche voiture du propriétaire (main c0c57c5) : chaque ligne a son icône à gauche, ses textes au milieu et « Changer » à droite, avec un trait entre les lignes (lot4-fiche-proprio.png).
+
+- ✅ Bandeau de notification (main fbbd57d) : à l'arrivée de la demande de Koffi, Awa voit le bandeau du prototype (.toast) : carré GoO orange, titre en gras « Nouvelle demande de Koffi Auto », texte gris (lot4-bandeau-notif.png). La demande de test (Camry, 9 → 10 déc., 100 F) a été annulée par Koffi, rien n'a été payé.
