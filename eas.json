@@ -9,22 +9,38 @@
       "distribution": "internal",
       "environment": "development",
       "channel": "development",
-      "env": { "APP_VARIANT": "development" }
+      "env": {
+        "APP_VARIANT": "development"
+      }
     },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
       "channel": "staging",
-      "env": { "APP_VARIANT": "staging" }
+      "env": {
+        "APP_VARIANT": "staging"
+      }
     },
     "production": {
       "environment": "production",
       "channel": "production",
       "autoIncrement": true,
-      "env": { "APP_VARIANT": "production" }
+      "env": {
+        "APP_VARIANT": "production"
+      }
+    },
+    "testflight": {
+      "environment": "production",
+      "channel": "testflight",
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_API_URL": "https://goo-api.mfry.io"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "testflight": {}
   }
 }

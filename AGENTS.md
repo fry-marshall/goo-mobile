@@ -35,6 +35,8 @@ A change is ready only when typecheck, lint and test pass.
 - `eas.json` profiles: `development` (dev client), `preview` (staging, internal),
   `production` (stores). Each profile reads its EAS environment (`development`, `preview`,
   `production`) for `EXPO_PUBLIC_API_URL` and the Firebase files.
+- `testflight` profile: the store app (`rentals.goo.app`, production Firebase files) talking to
+  the staging API, while production still runs the old API (Shallmar, 3/12). Channel `testflight`.
 - EAS Update channels `staging` and `production`, runtime version policy `fingerprint`.
 - Never run a production build, `eas submit`, or an update on the `production` channel
   without Shallmar's explicit approval.
