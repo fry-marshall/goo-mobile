@@ -74,3 +74,5 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ Fiche voiture du propriétaire (main c0c57c5) : chaque ligne a son icône à gauche, ses textes au milieu et « Changer » à droite, avec un trait entre les lignes (lot4-fiche-proprio.png).
 
 - ✅ Bandeau de notification (main fbbd57d) : à l'arrivée de la demande de Koffi, Awa voit le bandeau du prototype (.toast) : carré GoO orange, titre en gras « Nouvelle demande de Koffi Auto », texte gris (lot4-bandeau-notif.png). La demande de test (Camry, 9 → 10 déc., 100 F) a été annulée par Koffi, rien n'a été payé.
+
+- ✅ Modifier un numéro de retrait (main 2fee0fc) : le formulaire « Modifier le numéro » est prérempli, l'enregistrement affiche le toast « Numéro modifié » et la liste se met à jour (lot4-modifier-numero.png). Test fait en changeant seulement l'opérateur du 07 00 00 00 11 (Orange Money → Moov Money), puis remis en Orange Money. Le numéro lui-même n'a pas été touché.
