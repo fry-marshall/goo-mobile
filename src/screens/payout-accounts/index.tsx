@@ -33,7 +33,9 @@ function AccountRow({
     <View style={styles.row}>
       <OperatorBadge operator={account.operator} />
       <View style={styles.texts}>
-        <Text style={styles.phone}>{phone}</Text>
+        <Text style={styles.phone} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          {phone}
+        </Text>
         <Text style={styles.operator}>{operator}</Text>
       </View>
       <Pressable
@@ -135,7 +137,7 @@ const styles = StyleSheet.create({
     borderColor: colors.roundBorder,
     backgroundColor: colors.surface,
   },
-  texts: { flex: 1 },
+  texts: { flex: 1, minWidth: 0 },
   phone: { fontSize: 16, lineHeight: 20, fontWeight: '700', color: colors.text },
   operator: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
   edit: { fontSize: 14, fontWeight: '600', color: colors.link },
