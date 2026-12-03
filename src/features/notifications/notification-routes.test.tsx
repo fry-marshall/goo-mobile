@@ -173,7 +173,7 @@ describe('12. Notifications and badge — notification routes', () => {
       expect(app).toHavePathname('/requests');
     });
 
-    it('open: shows the in-app banner, and touching it opens its screen', async () => {
+    it('open: shows the card from the bottom, and « Voir » opens its screen', async () => {
       setSignedIn();
       const app = await renderRoutes(ROUTES, { initialUrl: '/' });
       await screen.findByText('Accueil');
@@ -182,11 +182,11 @@ describe('12. Notifications and badge — notification routes', () => {
 
       await act(async () => received?.(APPROVED));
 
-      const banner = await screen.findByText(/Kouassi a dit oui !/);
+      expect(await screen.findByText(/Kouassi a dit oui !/)).toBeOnTheScreen();
       expect(screen.getByText(/Payez 25 000 F pour garder la voiture/)).toBeOnTheScreen();
       expect(app).toHavePathname('/');
 
-      await userEvent.setup().press(banner);
+      await userEvent.setup().press(screen.getByRole('button', { name: 'Voir' }));
 
       expect(await screen.findByText('Ma location')).toBeOnTheScreen();
       expect(app).toHavePathname('/rentals/rental-7');

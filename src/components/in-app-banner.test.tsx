@@ -1,6 +1,18 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { render as renderRaw, screen, userEvent } from '@testing-library/react-native';
+import type { ReactElement } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { InAppBanner, type InAppNotification } from '@/components/in-app-banner';
+
+const METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 47, left: 0, right: 0, bottom: 34 },
+};
+
+/** The card reads the safe area, as under the root layout. */
+function render(ui: ReactElement) {
+  return renderRaw(<SafeAreaProvider initialMetrics={METRICS}>{ui}</SafeAreaProvider>);
+}
 
 const APPROVED: InAppNotification = {
   title: 'Kouassi a dit oui !',
@@ -9,7 +21,7 @@ const APPROVED: InAppNotification = {
 };
 
 describe('12. Notifications and badge — InAppBanner', () => {
-  describe('shows a notification as a small black banner on top while the app is open, without a phone notification', () => {
+  describe('shows a notification as the card from the bottom while the app is open, without a phone notification', () => {
     it('shows the title and the text of the notification', async () => {
       await render(
         <InAppBanner notification={APPROVED} onPress={jest.fn()} onDismiss={jest.fn()} />,
@@ -33,7 +45,7 @@ describe('12. Notifications and badge — InAppBanner', () => {
       const onPress = jest.fn();
       await render(<InAppBanner notification={APPROVED} onPress={onPress} onDismiss={jest.fn()} />);
 
-      await userEvent.setup().press(screen.getByRole('button', { name: /Kouassi a dit oui !/ }));
+      await userEvent.setup().press(screen.getByRole('button', { name: 'Voir' }));
 
       expect(onPress).toHaveBeenCalledWith('/rentals/rental-7');
     });
@@ -49,7 +61,18 @@ describe('12. Notifications and badge — InAppBanner', () => {
         />,
       );
 
-      await userEvent.setup().press(screen.getByRole('button', { name: /Kouassi a dit oui !/ }));
+      await userEvent.setup().press(screen.getByRole('button', { name: "D'accord" }));
+
+      expect(onPress).not.toHaveBeenCalled();
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes with « Plus tard » without opening the screen', async () => {
+      const onPress = jest.fn();
+      const onDismiss = jest.fn();
+      await render(<InAppBanner notification={APPROVED} onPress={onPress} onDismiss={onDismiss} />);
+
+      await userEvent.setup().press(screen.getByRole('button', { name: 'Plus tard' }));
 
       expect(onPress).not.toHaveBeenCalled();
       expect(onDismiss).toHaveBeenCalledTimes(1);
