@@ -41,6 +41,8 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/pill-filters.tsx`                    | component |
 | `src/components/placeholder-screen.tsx`              | component |
 | `src/components/progress-bar.tsx`                    | component |
+| `src/components/pull-to-refresh.test.tsx`            | test      |
+| `src/components/pull-to-refresh.tsx`                 | component |
 | `src/components/query-state.test.tsx`                | test      |
 | `src/components/query-state.tsx`                     | component |
 | `src/components/screen.tsx`                          | component |

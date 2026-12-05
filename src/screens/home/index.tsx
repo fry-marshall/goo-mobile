@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/skeleton';
@@ -24,6 +25,7 @@ import { RentalSections } from '@/screens/home/rental-sections';
 import { colors, spacing } from '@/theme';
 
 export function HomeScreen() {
+  const refreshControl = usePullToRefresh();
   const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
   const { location, permission, request } = useDeviceLocation();
   // The count waits for the permission answer, so it is asked once, around the right point.
@@ -110,7 +112,11 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={showPanel ? [] : ['top']}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView
+        refreshControl={refreshControl}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
         {avatar && !showPanel ? <View style={styles.topBar}>{avatar}</View> : null}
         {renderTop()}
         {rentalsLoading ? null : (

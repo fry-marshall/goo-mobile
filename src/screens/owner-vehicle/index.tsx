@@ -8,6 +8,7 @@ import { ApiError } from '@/api/fetcher';
 
 import type { VehicleDetailResponseDto } from '@/api/generated/model';
 import { BackButton } from '@/components/back-button';
+import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { Button } from '@/components/button';
 import { Dialog } from '@/components/dialog';
 import { QueryState } from '@/components/query-state';
@@ -272,6 +273,7 @@ function DeleteRefused({
 }
 
 export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
+  const refreshControl = usePullToRefresh();
   const vehicle = useOwnerVehicle(id);
   const update = useUpdateVehicle();
   const remove = useDeleteVehicle();
@@ -301,7 +303,11 @@ export function OwnerVehicleScreen({ id }: OwnerVehicleScreenProps) {
       <BackButton floating />
       <QueryState query={vehicle} skeleton="vehicle" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(data) => (
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+          <ScrollView
+            refreshControl={refreshControl}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scroll}
+          >
             <Image
               source={data.photos[0]?.url}
               style={styles.photo}
