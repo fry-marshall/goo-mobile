@@ -96,5 +96,5 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ Rangée de la recherche : le tri choisi « Les moins chères » est en orange, bordure orange et fond orange clair (lot6-recherche-tri.png).
 - ✅ Feuille Filtres : « SUV » et « Automatique » choisis, même orange (lot6-feuille-filtres.png).
 - ✅ Calendrier : le jour choisi (15 déc.) est en orange (lot6-jour-choisi.png). Une tuile de jour proche passe tout de suite à « Vous la gardez combien de jours ? », donc son état choisi ne se voit pas.
-- ❌ Calendrier « Autre date » : la grille n'a que 6 colonnes. « L » et « D » sont empilés, et les jours tombent sous le mauvais jour de la semaine : le 5 déc. (samedi) est sous « L », le 15 déc. (mardi) sous « V » (lot6-calendrier-colonnes.png).
-- Petit écart : dans la feuille Filtres, la section « Quelle marque ? » n'apparaît qu'après le premier choix, et la feuille saute vers le haut.
+- ✅ Calendrier « Autre date » (main e0485ac) : 7 colonnes L M M J V S D, le samedi 5 déc. est sous « S » et le 1er déc. (mardi) sous le 2e « M » (lot6-calendrier-colonnes.png).
+- ✅ Feuille Filtres (main e0485ac) : « Quelle marque ? » est là dès l'ouverture, et les choix ne bougent plus quand on en sélectionne un (lot6-feuille-filtres.png). Le haut de la feuille monte encore un peu quand « Tout effacer » apparaît.
