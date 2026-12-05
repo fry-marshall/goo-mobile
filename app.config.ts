@@ -32,7 +32,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
     name,
     slug: 'goo-mobile',
     version: APP_VERSION,
-    scheme,
+    // goo-rentals: the link the API sends back after a Jeko payment (payment.types.ts).
+    scheme: [scheme, 'goo-rentals'],
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     userInterfaceStyle: 'automatic',
