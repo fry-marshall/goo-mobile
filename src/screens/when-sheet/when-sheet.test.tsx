@@ -233,11 +233,11 @@ describe('2. Find a car — WhenSheetScreen', () => {
       expect(useSearchStore.getState().days).toBe(1);
     });
 
-    it('shows the day already chosen as selected', async () => {
+    it('opens with no day selected, even after a first choice (Shallmar, 5/12)', async () => {
       useSearchStore.setState({ startDate: '2026-12-01T09:00:00.000Z', days: 1 });
       await openSheet();
 
-      expect(screen.getByRole('button', { name: dayName('2026-12-01') })).toBeSelected();
+      expect(screen.getByRole('button', { name: dayName('2026-12-01') })).not.toBeSelected();
     });
   });
 });
