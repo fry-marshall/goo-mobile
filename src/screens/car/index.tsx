@@ -245,7 +245,7 @@ export function CarScreen({ id }: CarScreenProps) {
                 ) : total !== undefined ? (
                   <Button
                     label={`Demander pour ${formatAmount(total)}`}
-                    loading={requestRental.isPending}
+                    loading={requestRental.isPending || page.isPlaceholderData}
                     needsNetwork={isSignedIn}
                     onPress={request}
                   />
