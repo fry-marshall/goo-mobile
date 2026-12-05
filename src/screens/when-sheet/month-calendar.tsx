@@ -76,7 +76,9 @@ export function MonthCalendar({
                 );
               }
               if (cell.kind === 'blank')
-                return <View key={`blank-${rowIndex}-${index}`} style={styles.cell} />;
+                return (
+                  <View key={`blank-${rowIndex}-${index}`} style={[styles.cell, styles.day]} />
+                );
               const day = cell.day;
               const off = day < firstDay || blockedDays.includes(day);
               const isSelected = day === selected;
