@@ -285,6 +285,9 @@ describe('2. Find a car — CarScreen', () => {
 
       expect(await screen.findByText(/C'est votre voiture/)).toBeOnTheScreen();
       expect(screen.queryByRole('button', { name: /^Demander/ })).not.toBeOnTheScreen();
+      // No days nor « Qui conduit ? » to choose on your own car (Shallmar, 5/12).
+      expect(screen.queryByRole('button', { name: 'Choisir les jours' })).not.toBeOnTheScreen();
+      expect(screen.queryByText('Qui conduit ?')).not.toBeOnTheScreen();
 
       await user.press(screen.getByRole('button', { name: 'Voir ma voiture' }));
       expect(router).toHavePathname('/vehicles/vehicle-corolla');
