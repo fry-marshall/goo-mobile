@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
 import { Skeleton } from '@/components/skeleton';
@@ -15,13 +15,11 @@ import {
   nextDays,
   returnDateTime,
   startDateTime,
-  weekdayShort,
-  shortDay,
 } from '@/features/search/day-choices';
 import { useSearchStore } from '@/features/search/search-store';
 import { useVehiclePage } from '@/features/search/use-vehicle-page';
 import { formatDateTime } from '@/lib/format';
-import { colors, fontSize, sizes, spacing } from '@/theme';
+import { colors, fontSize, spacing } from '@/theme';
 
 import { DayTiles } from './day-tiles';
 import { MonthCalendar } from './month-calendar';
@@ -59,17 +57,11 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
   // No day stays chosen from last time: the sheet opens on a clean choice (Shallmar, 5/12).
   const [day, setDay] = useState('');
   const [count, setCount] = useState(storedDays);
-  const [step, setStep] = useState<'day' | 'days'>('day');
   const [month, setMonth] = useState<string | null>(null);
 
   function close() {
     if (router.canGoBack()) router.back();
     else closeSheet(vehicleId ? 'back' : '/search');
-  }
-
-  function choose(chosen: string) {
-    setDay(chosen);
-    setStep('days');
   }
 
   function validate() {
@@ -82,66 +74,42 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
     closeSheet(vehicleId ? 'back' : '/search');
   }
 
-  if (step === 'days' && day) {
-    const max = maxDaysBefore(day, blockedDays);
-    const kept = max === undefined ? count : Math.min(count, max);
-    const returnIso = returnDateTime(startDateTime(day), kept);
-    return (
-      <Sheet
-        title="Vous la gardez combien de jours ?"
-        validateLabel={vehicleId ? 'Valider' : 'Voir les voitures'}
-        onValidate={validate}
-        onClose={close}
-        showClose={false}
-        lead={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Changer le départ, ${weekdayShort(day)} ${shortDay(day)}`}
-            onPress={() => setStep('day')}
-            style={styles.back}
-          >
-            <Text
-              style={styles.backText}
-            >{`‹ Départ : ${weekdayShort(day)} ${shortDay(day)}`}</Text>
-          </Pressable>
-        }
-      >
-        <Stepper
-          value={kept}
-          min={1}
-          max={max}
-          label={daysLabel(kept)}
-          detail={`Vous la rendez le ${formatDateTime(returnIso)}`}
-          decrementLabel="Un jour de moins"
-          incrementLabel="Un jour de plus"
-          onChange={setCount}
-        />
-      </Sheet>
-    );
-  }
+  // One big sheet (Shallmar, 5/12): the chosen day stays orange and the number of days
+  // appears right under it, without another screen.
+  const max = day ? maxDaysBefore(day, blockedDays) : undefined;
+  const kept = max === undefined ? count : Math.min(count, max);
 
   return (
-    <Sheet title="Vous prenez la voiture quel jour ?" onClose={close}>
-      {vehicleId && vehicle.isLoading ? (
-        <Skeleton variant="card" count={1} />
-      ) : month ? (
-        <MonthCalendar
-          month={month}
-          selected={day}
-          firstDay={firstDay}
-          blockedDays={blockedDays}
-          onMonthChange={setMonth}
-          onSelect={choose}
-          onBackToNextDays={() => setMonth(null)}
-        />
-      ) : (
-        <View style={styles.tiles}>
+    <Sheet
+      title="Vous prenez la voiture quel jour ?"
+      onClose={close}
+      validateLabel={day ? (vehicleId ? 'Valider' : 'Voir les voitures') : undefined}
+      onValidate={validate}
+    >
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {vehicleId && vehicle.isLoading ? (
+          <Skeleton variant="card" count={1} />
+        ) : month ? (
+          <MonthCalendar
+            month={month}
+            selected={day}
+            firstDay={firstDay}
+            blockedDays={blockedDays}
+            onMonthChange={setMonth}
+            onSelect={setDay}
+            onBackToNextDays={() => setMonth(null)}
+          />
+        ) : (
           <DayTiles
             days={days}
             selected={day}
             blockedDays={blockedDays}
             labelOf={(item) => dayLabel(item, today)}
-            onSelect={choose}
+            onSelect={setDay}
             onOtherDate={() =>
               setMonth(
                 monthOf(
@@ -152,14 +120,32 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
               )
             }
           />
-        </View>
-      )}
+        )}
+        {day ? (
+          <View style={styles.days}>
+            <Text accessibilityRole="header" style={styles.daysTitle}>
+              Vous la gardez combien de jours ?
+            </Text>
+            <Stepper
+              value={kept}
+              min={1}
+              max={max}
+              label={daysLabel(kept)}
+              detail={`Vous la rendez le ${formatDateTime(returnDateTime(startDateTime(day), kept))}`}
+              decrementLabel="Un jour de moins"
+              incrementLabel="Un jour de plus"
+              onChange={setCount}
+            />
+          </View>
+        ) : null}
+      </ScrollView>
     </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  tiles: { gap: spacing.md },
-  back: { alignSelf: 'flex-start', minHeight: sizes.touchTarget, justifyContent: 'center' },
-  backText: { fontSize: fontSize.sub, fontWeight: '600', color: colors.link },
+  scroll: { flexGrow: 0 },
+  content: { gap: spacing.xl },
+  days: { gap: spacing.md },
+  daysTitle: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
 });
