@@ -78,3 +78,15 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ Modifier un numéro de retrait (main 2fee0fc) : le formulaire « Modifier le numéro » est prérempli, l'enregistrement affiche le toast « Numéro modifié » et la liste se met à jour (lot4-modifier-numero.png). Test fait en changeant seulement l'opérateur du 07 00 00 00 11 (Orange Money → Moov Money), puis remis en Orange Money. Le numéro lui-même n'a pas été touché.
 
 - ✅ Notification reçue app ouverte (main 801ad1d) : elle s'affiche dans la carte du bas (cloche, titre, texte, « Voir », « Plus tard »), comme Shallmar l'a demandé. « Voir » ouvre la demande, « Plus tard » ferme la carte. L'annulation arrive aussi dans cette carte (lot4-notif-en-bas.png, lot4-notif-en-bas-annulee.png). Petit écart : sur la première capture, une bande grise entoure « Voir » (absente sur la seconde). Demande de test (Camry, 9 → 10 déc., 100 F) annulée par Koffi, rien payé.
+
+## Lot 5, retours TestFlight du 5/12 (main 3aecf89)
+
+- ✅ Icône de l'app : le volant GoO sur orange, comme l'app du store (lot5-icone.png, build Release natif).
+- ✅ Écran de démarrage : « GoO » et « Louez une voiture, simplement. » sur fond orange, comme le prototype, sans les trois points animés (lot5-splash.png).
+- ✅ Icône voiture de Mon compte : une voiture vue de face (lot5-g-mon-compte.png).
+- ✅ Où recevoir mon argent : un chevron sur chaque numéro, et le détail « Mon numéro » propose « Modifier » et « Supprimer ce numéro » (lot5-d-liste.png, lot5-d-detail.png).
+- ✅ Sa propre voiture : « C'est votre voiture : vous ne pouvez pas la louer. » et « Voir ma voiture » (lot5-c-ma-voiture.png). Écart : les jours et « Qui conduit ? » restent affichés au-dessus.
+- ✅ Choix des jours : aucun jour n'est présélectionné, même en rouvrant après avoir choisi le 9 déc. (lot5-b-jours-1.png, lot5-b-jours-2.png). Écart : après « Valider », la fiche reste blanche 1 à 2 s avant de réapparaître.
+- ✅ « Vous sortez de la ville ? » (lot5-e-ville.png).
+- ⚠️ Tirer pour recharger : sur la fiche voiture et l'accueil, la page suit le geste et revient, mais je ne vois pas la roue de chargement sur la vidéo (lot5-f-fiche.png, lot5-f-accueil.png). Mes locations et Mes voitures ne sont pas vérifiés. À confirmer sur le téléphone.
+- Écart : une bande grise entoure parfois le bouton principal de la carte du bas (« Voir les demandes »).
