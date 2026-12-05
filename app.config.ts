@@ -1,6 +1,6 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '1.0.0';
 export const BASE_IDENTIFIER = 'rentals.goo.app';
 
 // Filled in once the project is linked with `eas init` (the id is public, not a secret).
@@ -47,6 +47,7 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       : { extra: { ...config.extra, appVariant: variant } }),
     ios: {
       bundleIdentifier: identifier,
+      buildNumber: '8',
       supportsTablet: false,
       // "Aide" checks that WhatsApp is installed before opening it.
       infoPlist: {
@@ -84,8 +85,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       '@react-native-firebase/crashlytics',
       // Only the icon badge (setBadgeCountAsync): pushes go through React Native Firebase.
       'expo-notifications',
-      // React Native Firebase needs static frameworks on iOS.
-      ['expo-build-properties', { ios: { useFrameworks: 'static' } }],
+      // React Native Firebase (v27+, Firebase via Swift Package Manager) needs dynamic frameworks on iOS.
+      ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
       [
         'expo-location',
         {

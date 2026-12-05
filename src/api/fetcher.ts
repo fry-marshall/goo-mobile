@@ -76,6 +76,11 @@ function unwrap(body: unknown): unknown {
   return body;
 }
 
+// Dev builds only: every failed call is printed in the Metro terminal.
+function logFailure(method: string, url: string, detail: string): void {
+  if (__DEV__) console.warn(`[API] ${method} ${url} -> ${detail}`);
+}
+
 // Orval mutator: every generated call goes through here.
 export async function customFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
@@ -95,6 +100,7 @@ export async function customFetch<T>(url: string, options: RequestInit = {}): Pr
         signal: controller.signal,
       });
     } catch (error) {
+      logFailure(options.method ?? 'GET', url, `network: ${String(error)}`);
       if (controller.signal.aborted && !options.signal?.aborted) {
         throw new ApiError(0, '', TIMEOUT);
       }
@@ -105,6 +111,11 @@ export async function customFetch<T>(url: string, options: RequestInit = {}): Pr
     const body = await readBody(response);
     if (!response.ok || (isRecord(body) && body.is_error === true)) {
       const error = toApiError(response.status, body);
+      logFailure(
+        options.method ?? 'GET',
+        url,
+        `${response.status} ${error.code}${error.message ? ` "${error.message}"` : ''}`,
+      );
       if (response.status === 401) onUnauthorized(error);
       throw error;
     }
