@@ -19,7 +19,7 @@ import {
 } from '@/features/search/search-store';
 import { useVehicleSearchCount } from '@/features/search/use-vehicle-search';
 import { TRANSMISSION_LABELS, VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
-import { colors, fontSize } from '@/theme';
+import { colors, fontSize, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
 const TYPES = Object.keys(VEHICLE_TYPE_LABELS) as VehiclesFindAvailableTypesItem[];
@@ -217,11 +217,12 @@ export function FiltersSheetScreen() {
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
-  content: { gap: 14 },
-  section: { gap: 6 },
+  // More air between the questions and their choices (Shallmar, 5/12).
+  content: { gap: spacing.xl, paddingBottom: spacing.md },
+  section: { gap: spacing.md },
   sectionTitle: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  grid: { flexDirection: 'row', gap: 6 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  grid: { flexDirection: 'row', gap: spacing.sm },
   pill: {
     height: 36,
     paddingHorizontal: 11,
