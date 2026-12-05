@@ -133,12 +133,12 @@ describe('2. Find a car — CarScreen', () => {
     });
   });
 
-  describe('shows "Vous sortez d\'Abidjan ?" only when a price outside the city exists', () => {
-    it('asks "Vous sortez d\'Abidjan ?" when the owner set a price outside the city', async () => {
+  describe('shows "Vous sortez de la ville ?" only when a price outside the city exists', () => {
+    it('asks "Vous sortez de la ville ?" when the owner set a price outside the city', async () => {
       offersOfApi([SELF_CITY, SELF_OUTSIDE]);
       await openCar();
 
-      expect(screen.getByText("Vous sortez d'Abidjan ?")).toBeOnTheScreen();
+      expect(screen.getByText('Vous sortez de la ville ?')).toBeOnTheScreen();
       expect(screen.getByRole(CHOICE, { name: /^Non/ })).toBeOnTheScreen();
       expect(screen.getByRole(CHOICE, { name: /^Oui/ })).toBeOnTheScreen();
     });
@@ -147,7 +147,7 @@ describe('2. Find a car — CarScreen', () => {
       offersOfApi([SELF_CITY, DRIVER_CITY]);
       await openCar();
 
-      expect(screen.queryByText("Vous sortez d'Abidjan ?")).not.toBeOnTheScreen();
+      expect(screen.queryByText('Vous sortez de la ville ?')).not.toBeOnTheScreen();
     });
   });
 
@@ -169,7 +169,7 @@ describe('2. Find a car — CarScreen', () => {
       expect(screen.getByRole(CHOICE, { name: /Avec chauffeur/ })).not.toBeChecked();
       expect(screen.getByRole('button', { name: 'Demander' })).toBeDisabled();
       expect(screen.getByText('Choisissez qui conduit')).toBeOnTheScreen();
-      expect(screen.queryByText("Vous sortez d'Abidjan ?")).not.toBeOnTheScreen();
+      expect(screen.queryByText('Vous sortez de la ville ?')).not.toBeOnTheScreen();
       expect(screen.queryByText(/Rien à payer maintenant/)).not.toBeOnTheScreen();
 
       await user.press(screen.getByRole(CHOICE, { name: /Je conduis/ }));
@@ -266,8 +266,8 @@ describe('2. Find a car — CarScreen', () => {
     offersOfApi([SELF_CITY]);
     await openCar();
 
-    expect(screen.getByText("Pas de sortie d'Abidjan")).toBeOnTheScreen();
-    expect(screen.queryByText("Vous sortez d'Abidjan ?")).not.toBeOnTheScreen();
+    expect(screen.getByText('Pas de sortie de la ville')).toBeOnTheScreen();
+    expect(screen.queryByText('Vous sortez de la ville ?')).not.toBeOnTheScreen();
   });
 
   describe('never lets the owner rent their own car (Shallmar, 5/12)', () => {

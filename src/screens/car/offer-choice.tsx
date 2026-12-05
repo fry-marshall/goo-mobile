@@ -32,7 +32,7 @@ export function asksDriver(offers: readonly VehicleOfferDto[]): boolean {
   );
 }
 
-/** « Vous sortez d'Abidjan ? » is asked only when both prices exist for this driver choice. */
+/** « Vous sortez de la ville ? » is asked only when both prices exist for this driver choice. */
 export function asksOutside(offers: readonly VehicleOfferDto[], withDriver: boolean): boolean {
   return (
     findOffer(offers, withDriver, false) !== undefined &&
@@ -120,7 +120,7 @@ export function OfferChoice({ offers, withDriver, outsideCity, onChange }: Offer
       ) : null}
       {driver === null ? null : outside && city ? (
         <View style={styles.question}>
-          <Text style={styles.title}>{"Vous sortez d'Abidjan ?"}</Text>
+          <Text style={styles.title}>{'Vous sortez de la ville ?'}</Text>
           <View accessibilityRole="radiogroup" style={styles.options}>
             <Option
               label="Non"
@@ -138,11 +138,11 @@ export function OfferChoice({ offers, withDriver, outsideCity, onChange }: Offer
         </View>
       ) : (
         <View style={styles.cityOnly}>
-          <Text style={styles.cityOnlyTitle}>{"Pas de sortie d'Abidjan"}</Text>
+          <Text style={styles.cityOnlyTitle}>{'Pas de sortie de la ville'}</Text>
           <Text style={styles.cityOnlyText}>
             {driver
-              ? 'Avec chauffeur, cette voiture reste dans Abidjan.'
-              : "Le propriétaire ne laisse pas cette voiture sortir d'Abidjan."}
+              ? 'Avec chauffeur, cette voiture reste dans sa ville.'
+              : 'Le propriétaire ne laisse pas cette voiture sortir de sa ville.'}
           </Text>
         </View>
       )}

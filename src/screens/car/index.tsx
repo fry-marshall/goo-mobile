@@ -102,7 +102,7 @@ export function CarScreen({ id }: CarScreenProps) {
           const missing =
             driverOf(vehicle.offers, choice) === null
               ? 'Choisissez qui conduit'
-              : "Dites si vous sortez d'Abidjan";
+              : 'Dites si vous sortez de la ville';
           const note = vehicle.owner.average_note;
 
           function request() {
@@ -222,7 +222,7 @@ export function CarScreen({ id }: CarScreenProps) {
                 {isMine ? (
                   <>
                     <Text style={styles.missing}>
-                      C'est votre voiture : vous ne pouvez pas la louer.
+                      {"C'est votre voiture : vous ne pouvez pas la louer."}
                     </Text>
                     <Button
                       label="Voir ma voiture"
