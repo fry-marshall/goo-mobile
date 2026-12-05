@@ -41,7 +41,7 @@ export function Chip({
     >
       {icon ? (
         <View style={styles.line}>
-          <Icon name={selected ? `${icon}-white` : icon} size={18} />
+          <Icon name={icon} size={18} />
           <Text style={[styles.label, selected ? styles.labelSelected : null]}>{label}</Text>
           {count ? (
             <View style={styles.count}>
