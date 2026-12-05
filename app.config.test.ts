@@ -50,4 +50,22 @@ describe('app config', () => {
   it('uses the fingerprint runtime version policy for EAS Update', () => {
     expect(buildConfig({}, {}).runtimeVersion).toEqual({ policy: 'fingerprint' });
   });
+
+  it('uses the GoO icon and the orange splash of the prototype', () => {
+    const config = buildConfig({}, { APP_VARIANT: 'production' });
+
+    expect(config.icon).toBe('./assets/images/icon.png');
+    expect(config.ios?.icon).toBeUndefined();
+    expect(config.android?.adaptiveIcon?.backgroundColor).toBe('#EF8E34');
+    const splash = config.plugins?.find(
+      (plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen',
+    );
+    expect(splash).toEqual([
+      'expo-splash-screen',
+      expect.objectContaining({
+        backgroundColor: '#FF8800',
+        image: './assets/images/splash-icon.png',
+      }),
+    ]);
+  });
 });

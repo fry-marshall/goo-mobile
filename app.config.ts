@@ -35,6 +35,7 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
     // goo-rentals: the link the API sends back after a Jeko payment (payment.types.ts).
     scheme: [scheme, 'goo-rentals'],
     orientation: 'portrait',
+    // The store icon (steering wheel on orange), also used on iOS.
     icon: './assets/images/icon.png',
     userInterfaceStyle: 'automatic',
     runtimeVersion: { policy: 'fingerprint' },
@@ -46,7 +47,6 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       : { extra: { ...config.extra, appVariant: variant } }),
     ios: {
       bundleIdentifier: identifier,
-      icon: './assets/expo.icon',
       supportsTablet: false,
       // "Aide" checks that WhatsApp is installed before opening it.
       infoPlist: {
@@ -62,7 +62,7 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
     android: {
       package: identifier,
       adaptiveIcon: {
-        backgroundColor: '#E6F4FE',
+        backgroundColor: '#EF8E34',
         foregroundImage: './assets/images/android-icon-foreground.png',
         backgroundImage: './assets/images/android-icon-background.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -116,9 +116,10 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       [
         'expo-splash-screen',
         {
-          backgroundColor: '#208AEF',
+          // Prototype splash: GoO and its tagline on orange.
+          backgroundColor: '#FF8800',
           image: './assets/images/splash-icon.png',
-          imageWidth: 76,
+          imageWidth: 265,
         },
       ],
     ],
