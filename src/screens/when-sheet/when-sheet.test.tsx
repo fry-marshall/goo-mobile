@@ -204,17 +204,32 @@ describe('2. Find a car — WhenSheetScreen', () => {
     });
   });
 
-  describe('lays out the days step as the prototype (Shallmar, 2/12)', () => {
-    it('puts « ‹ Départ » above the question, with no ✕', async () => {
+  describe('asks the day and the number of days in one sheet (Shallmar, 5/12)', () => {
+    it('keeps the chosen day orange and shows the − / + right under the days', async () => {
       const { user } = await openSheet();
+      expect(screen.queryByText('Vous la gardez combien de jours ?')).not.toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Voir les voitures' })).not.toBeOnTheScreen();
+
       await user.press(screen.getByRole('button', { name: dayName('2026-12-04') }));
 
-      const texts = await screen.findAllByText(/^‹ Départ|combien de jours/);
-      expect(texts.map((text) => text.props.children)).toEqual([
-        expect.stringMatching(/^‹ Départ/),
-        'Vous la gardez combien de jours ?',
-      ]);
-      expect(screen.queryByText('✕')).not.toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: dayName('2026-12-04') })).toBeSelected();
+      expect(
+        screen.getByRole('header', { name: 'Vous prenez la voiture quel jour ?' }),
+      ).toBeOnTheScreen();
+      expect(screen.getByText('Vous la gardez combien de jours ?')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: PLUS })).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Voir les voitures' })).toBeOnTheScreen();
+    });
+
+    it('changes the day without losing the number of days', async () => {
+      const { user } = await openSheet();
+      await user.press(screen.getByRole('button', { name: dayName('2026-12-02') }));
+      await user.press(screen.getByRole('button', { name: PLUS }));
+
+      await user.press(screen.getByRole('button', { name: dayName('2026-12-04') }));
+
+      expect(screen.getByText('2 jours')).toBeOnTheScreen();
+      expect(screen.getByText(/Vous la rendez le .*6 déc\./)).toBeOnTheScreen();
     });
   });
 
