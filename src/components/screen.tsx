@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
+import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { Text } from '@/components/text';
 import { colors, spacing } from '@/theme';
 
@@ -20,6 +21,8 @@ export type ScreenProps = {
   subtitle?: string;
   /** The grey background of the prototype's lists (requests). */
   grey?: boolean;
+  /** Pull down to reload the data on screen. On by default, off on forms (keyboardAware). */
+  refreshable?: boolean;
 };
 
 export function Screen({
@@ -31,7 +34,9 @@ export function Screen({
   title,
   subtitle,
   grey = false,
+  refreshable = !keyboardAware,
 }: ScreenProps) {
+  const refreshControl = usePullToRefresh();
   const content = (
     <>
       {title ? (
@@ -52,6 +57,7 @@ export function Screen({
   );
   const body = scroll ? (
     <ScrollView
+      refreshControl={refreshable ? refreshControl : undefined}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"

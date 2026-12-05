@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
+import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { Button } from '@/components/button';
 import { QueryState } from '@/components/query-state';
 import { showToast } from '@/components/toast';
@@ -77,6 +78,7 @@ function Spec({ label, value }: { label: string; value: string }) {
 }
 
 export function CarScreen({ id }: CarScreenProps) {
+  const refreshControl = usePullToRefresh();
   const startDate = useSearchStore((state) => state.startDate);
   const days = useSearchStore((state) => state.days);
   const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
@@ -150,6 +152,7 @@ export function CarScreen({ id }: CarScreenProps) {
           return (
             <>
               <ScrollView
+                refreshControl={refreshControl}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.content}
               >

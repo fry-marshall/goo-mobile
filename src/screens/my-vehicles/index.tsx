@@ -7,6 +7,7 @@ import type {
   VehicleMyListItemResponseDtoListingState,
 } from '@/api/generated/model';
 import { Button } from '@/components/button';
+import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { PillFilters, type PillOption } from '@/components/pill-filters';
 import { QueryState } from '@/components/query-state';
 import { Screen } from '@/components/screen';
@@ -50,6 +51,7 @@ function openVehicle(id: string) {
 }
 
 function VehicleList({ vehicles }: { vehicles: VehicleMyListItemResponseDto[] }) {
+  const refreshControl = usePullToRefresh();
   const [filter, setFilter] = useState<Filter>('all');
   const [text, setText] = useState('');
   const withFilters = vehicles.length >= FILTERS_FROM;
@@ -98,6 +100,7 @@ function VehicleList({ vehicles }: { vehicles: VehicleMyListItemResponseDto[] })
 
   return (
     <FlatList
+      refreshControl={refreshControl}
       showsVerticalScrollIndicator={false}
       data={shown}
       keyExtractor={(vehicle) => vehicle.id}

@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { QueryState } from '@/components/query-state';
 import { daysLabel, departureLabel } from '@/features/search/day-choices';
 import { activeFiltersCount } from '@/features/search/search-params';
@@ -28,6 +29,7 @@ function near(area: string | null | undefined): string {
 }
 
 export function SearchResultsScreen() {
+  const refreshControl = usePullToRefresh();
   const startDate = useSearchStore((state) => state.startDate);
   const days = useSearchStore((state) => state.days);
   const place = useSearchStore((state) => state.place);
@@ -117,6 +119,7 @@ export function SearchResultsScreen() {
         >
           {(data) => (
             <FlatList
+              refreshControl={refreshControl}
               showsVerticalScrollIndicator={false}
               data={data.items}
               keyExtractor={(item) => item.id}
