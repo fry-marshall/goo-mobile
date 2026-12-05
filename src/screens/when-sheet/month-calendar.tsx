@@ -29,6 +29,16 @@ export function MonthCalendar({
   const { leadingBlanks, days } = monthGrid(month);
   const canGoBack = month > firstDay.slice(0, 7);
 
+  const cells: Cell[] = [
+    ...WEEKDAYS.map((label) => ({ kind: 'weekday' as const, label })),
+    ...Array.from({ length: leadingBlanks }, () => ({ kind: 'blank' as const })),
+    ...days.map((day) => ({ kind: 'day' as const, day })),
+  ];
+  while (cells.length % 7 !== 0) cells.push({ kind: 'blank' });
+  const rows = Array.from({ length: cells.length / 7 }, (_, row) =>
+    cells.slice(row * 7, row * 7 + 7),
+  );
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -52,40 +62,47 @@ export function MonthCalendar({
           <Text style={styles.arrowText}>›</Text>
         </Pressable>
       </View>
+      {/* Rows of 7 made by hand: a 100/7 % width can round up and push Sunday to the next line. */}
       <View style={styles.grid}>
-        {WEEKDAYS.map((weekday, index) => (
-          <Text key={`${weekday}-${index}`} style={[styles.cell, styles.weekday]}>
-            {weekday}
-          </Text>
+        {rows.map((row, rowIndex) => (
+          <View key={`row-${rowIndex}`} style={styles.week}>
+            {row.map((cell, index) => {
+              if (cell.kind === 'weekday') {
+                return (
+                  <Text key={`${cell.label}-${index}`} style={[styles.cell, styles.weekday]}>
+                    {cell.label}
+                  </Text>
+                );
+              }
+              if (cell.kind === 'blank')
+                return <View key={`blank-${rowIndex}-${index}`} style={styles.cell} />;
+              const day = cell.day;
+              const off = day < firstDay || blockedDays.includes(day);
+              const isSelected = day === selected;
+              return (
+                <Pressable
+                  key={day}
+                  accessibilityRole="button"
+                  accessibilityLabel={shortDay(day)}
+                  accessibilityState={{ selected: isSelected, disabled: off }}
+                  disabled={off}
+                  onPress={() => onSelect(day)}
+                  style={[styles.cell, styles.day, isSelected ? styles.selected : null]}
+                >
+                  <Text
+                    style={[
+                      styles.dayText,
+                      off ? styles.offText : null,
+                      isSelected ? styles.selectedText : null,
+                    ]}
+                  >
+                    {Number(day.slice(8))}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
         ))}
-        {Array.from({ length: leadingBlanks }, (_, index) => (
-          <View key={`blank-${index}`} style={styles.cell} />
-        ))}
-        {days.map((day) => {
-          const off = day < firstDay || blockedDays.includes(day);
-          const isSelected = day === selected;
-          return (
-            <Pressable
-              key={day}
-              accessibilityRole="button"
-              accessibilityLabel={shortDay(day)}
-              accessibilityState={{ selected: isSelected, disabled: off }}
-              disabled={off}
-              onPress={() => onSelect(day)}
-              style={[styles.cell, styles.day, isSelected ? styles.selected : null]}
-            >
-              <Text
-                style={[
-                  styles.dayText,
-                  off ? styles.offText : null,
-                  isSelected ? styles.selectedText : null,
-                ]}
-              >
-                {Number(day.slice(8))}
-              </Text>
-            </Pressable>
-          );
-        })}
       </View>
       <Pressable
         accessibilityRole="button"
@@ -98,6 +115,8 @@ export function MonthCalendar({
     </View>
   );
 }
+
+type Cell = { kind: 'weekday'; label: string } | { kind: 'blank' } | { kind: 'day'; day: string };
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
@@ -114,8 +133,9 @@ const styles = StyleSheet.create({
   arrowText: { fontSize: fontSize.title, color: colors.text },
   off: { opacity: 0.3 },
   title: { fontSize: fontSize.bodyLarge, fontWeight: '700', color: colors.text },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, alignItems: 'center', justifyContent: 'center' },
+  grid: { gap: 2 },
+  week: { flexDirection: 'row' },
+  cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   weekday: {
     fontSize: fontSize.caption,
     fontWeight: '600',
