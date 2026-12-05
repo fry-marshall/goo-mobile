@@ -34,7 +34,8 @@ export function MonthCalendar({
     ...Array.from({ length: leadingBlanks }, () => ({ kind: 'blank' as const })),
     ...days.map((day) => ({ kind: 'day' as const, day })),
   ];
-  while (cells.length % 7 !== 0) cells.push({ kind: 'blank' });
+  // Always 6 weeks: the sheet keeps its height from one month to the next (Shallmar, 5/12).
+  while (cells.length < 7 * 7) cells.push({ kind: 'blank' });
   const rows = Array.from({ length: cells.length / 7 }, (_, row) =>
     cells.slice(row * 7, row * 7 + 7),
   );
