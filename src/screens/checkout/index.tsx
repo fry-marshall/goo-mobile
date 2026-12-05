@@ -1,9 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { BackHandler, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 
+import { isPaymentReturn, setPendingCheckout } from '@/features/payments/pending-checkout';
 import { colors, fontSize, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
@@ -13,10 +14,6 @@ export type CheckoutScreenProps = {
   reference: string;
   method?: string;
 };
-
-// Jeko returns to API_URL/payments/return, which redirects to this deep link (contract,
-// Architecture tab): its scheme is the API's, not the app variant's.
-const RETURN_PATH = '://payment-return';
 
 /**
  * Jeko's « × Fermer » is made for a popup or an iframe: it closes the window or writes to the
@@ -52,12 +49,18 @@ function isWebPage(url: string): boolean {
 export function CheckoutScreen({ rentalId, url, reference, method }: CheckoutScreenProps) {
   const left = useRef(false);
 
+  useEffect(() => {
+    setPendingCheckout({ rentalId, reference, method });
+    return () => setPendingCheckout(null);
+  }, [rentalId, reference, method]);
+
   // closed: the payer closed the page (Jeko's « Fermer », the ✕, back) rather than coming
   // back from Jeko: the result screen then says they did not pay, while still asking the API.
   const leave = useCallback(
     (closed = false) => {
       if (left.current) return;
       left.current = true;
+      setPendingCheckout(null);
       router.replace({
         pathname: '/rentals/[id]/paid',
         params: {
@@ -81,8 +84,10 @@ export function CheckoutScreen({ rentalId, url, reference, method }: CheckoutScr
     }, [leave]),
   );
 
+  // Jeko sends the payer to API_URL/payments/return, which redirects to goo-rentals://: the
+  // first of the two seen ends the page (the redirect alone was missed on iOS, 5/12).
   function onRequest(request: WebViewNavigation): boolean {
-    if (request.url.includes(RETURN_PATH)) {
+    if (isPaymentReturn(request.url)) {
       leave();
       return false;
     }
@@ -111,6 +116,13 @@ export function CheckoutScreen({ rentalId, url, reference, method }: CheckoutScr
         source={{ uri: url }}
         originWhitelist={['*']}
         onShouldStartLoadWithRequest={onRequest}
+        setSupportMultipleWindows={false}
+        onOpenWindow={(event) => {
+          // A link Jeko opens in a new window: the return ends the page, the rest stays here.
+          const target = event.nativeEvent.targetUrl;
+          if (isPaymentReturn(target)) leave();
+          else if (!isWebPage(target)) void Linking.openURL(target).catch(() => undefined);
+        }}
         injectedJavaScriptBeforeContentLoaded={CLOSE_BRIDGE}
         onMessage={(event) => {
           if (event.nativeEvent.data === 'close') leave(true);

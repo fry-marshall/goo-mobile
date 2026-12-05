@@ -18,6 +18,7 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/app/(private)/_layout.tsx`                      | route     |
 | `src/app/(public)/_layout.tsx`                       | route     |
 | `src/app/+not-found.tsx`                             | route     |
+| `src/app/+native-intent.tsx`                         | route     |
 | `src/app/_layout.tsx`                                | route     |
 | `src/components/avatar.tsx`                          | component |
 | `src/components/button.tsx`                          | component |
@@ -209,6 +210,8 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/approved-dialog/index.tsx`                  | screen  |
 | `src/screens/checkout/checkout.test.tsx`                 | test    |
 | `src/screens/checkout/index.tsx`                         | screen  |
+| `src/features/payments/pending-checkout.ts`              | feature |
+| `src/features/payments/pending-checkout.test.ts`         | test    |
 | `src/screens/pay-sheet/index.tsx`                        | screen  |
 | `src/screens/pay-sheet/pay-sheet.test.tsx`               | test    |
 | `src/screens/payment-result/index.tsx`                   | screen  |
