@@ -121,15 +121,20 @@ export function FiltersSheetScreen() {
       : `Voir ${total} ${total > 1 ? 'voitures' : 'voiture'}`;
 
   return (
-    <Sheet title="Filtres" onClose={close}>
+    <Sheet
+      title="Filtres"
+      onClose={close}
+      action={
+        activeFiltersCount(draft) > 0
+          ? { label: 'Tout effacer', onPress: () => setDraft(EMPTY_FILTERS) }
+          : undefined
+      }
+    >
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
         contentContainerStyle={styles.content}
       >
-        {activeFiltersCount(draft) > 0 ? (
-          <Button label="Tout effacer" variant="link" onPress={() => setDraft(EMPTY_FILTERS)} />
-        ) : null}
         <Section title="Quel type de voiture ?">
           {TYPES.map((type) => {
             const selected = draft.types.includes(type);

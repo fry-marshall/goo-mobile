@@ -17,6 +17,8 @@ export type SheetProps = {
   lead?: ReactNode;
   /** The ✕ next to the title; without it, the dimmed backdrop is the « Fermer » button. */
   showClose?: boolean;
+  /** A small link next to the title, as « Tout effacer »: the header keeps its height. */
+  action?: { label: string; onPress: () => void };
 };
 
 export function Sheet({
@@ -28,6 +30,7 @@ export function Sheet({
   onClose,
   lead,
   showClose = true,
+  action,
 }: SheetProps) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
@@ -58,6 +61,17 @@ export function Sheet({
             <Text accessibilityRole="header" style={styles.title}>
               {title}
             </Text>
+            {action ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                hitSlop={spacing.sm}
+                onPress={action.onPress}
+                style={styles.action}
+              >
+                <Text style={styles.actionText}>{action.label}</Text>
+              </Pressable>
+            ) : null}
             {showClose ? (
               <Pressable
                 accessibilityRole="button"
@@ -101,7 +115,13 @@ const styles = StyleSheet.create({
   },
   // Prototype: the link sits 10 px closer to the title than the other blocks.
   lead: { alignSelf: 'flex-start', marginBottom: -10 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: sizes.touchTarget,
+    gap: spacing.xs,
+  },
   title: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text },
   close: {
     width: sizes.touchTarget,
@@ -112,4 +132,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutralSoft,
   },
   closeIcon: { fontSize: fontSize.body, color: colors.text },
+  action: { minHeight: sizes.touchTarget, justifyContent: 'center', paddingHorizontal: spacing.sm },
+  actionText: { fontSize: fontSize.small, fontWeight: '600', color: colors.primaryStrong },
 });

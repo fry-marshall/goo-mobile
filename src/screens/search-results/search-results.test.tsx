@@ -1,4 +1,4 @@
-import { screen, userEvent, within } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
 
 import CarRoute from '@/app/(public)/cars/[id]';
@@ -121,6 +121,45 @@ afterEach(() => {
 });
 
 describe('2. Find a car — SearchResultsScreen', () => {
+  describe('loads the cars 20 at a time, so 5 000 cars stay light (Shallmar, 5/12)', () => {
+    it('shows the count of every car and asks for the next page at the end of the list', async () => {
+      const cars = Array.from({ length: 45 }, (_, index) =>
+        makeSearchItem({ id: `vehicle-${index}`, model: `Modèle ${index}` }),
+      );
+      server.use(
+        http.get(api('/vehicles/available'), ({ request }) => {
+          const params = new URL(request.url).searchParams;
+          const page = Number(params.get('page') ?? 1);
+          const limit = Number(params.get('limit') ?? 20);
+          const items = cars.slice((page - 1) * limit, page * limit);
+          return ok(makeSearch({ items, total: cars.length }));
+        }),
+      );
+      await openList();
+
+      expect(await screen.findByText('45 voitures')).toBeOnTheScreen();
+      expect(lastListRequest()?.get('page')).toBe('1');
+      expect(lastListRequest()?.get('limit')).toBe('20');
+
+      // The list renders a few cards at a time: the pages asked tell what it holds.
+      await fireEvent(screen.getByTestId('search-list'), 'onEndReached');
+      await waitFor(() => expect(lastListRequest()?.get('page')).toBe('2'));
+      await waitFor(() =>
+        expect(screen.queryByLabelText('Chargement des voitures suivantes')).toBeNull(),
+      );
+
+      await fireEvent(screen.getByTestId('search-list'), 'onEndReached');
+      await waitFor(() => expect(lastListRequest()?.get('page')).toBe('3'));
+      await waitFor(() =>
+        expect(screen.queryByLabelText('Chargement des voitures suivantes')).toBeNull(),
+      );
+
+      // 45 cars = 3 pages: nothing more to ask.
+      await fireEvent(screen.getByTestId('search-list'), 'onEndReached');
+      expect(listRequests().map((params) => params.get('page'))).toEqual(['1', '2', '3']);
+    });
+  });
+
   describe('shows each car with photo, area and distance, name and the total price given by the API', () => {
     it('shows the name, "Cocody · 1 km" and the total price of each car', async () => {
       carsOfApi();
