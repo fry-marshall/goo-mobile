@@ -8,7 +8,7 @@ import { EMPTY_FILTERS, useSearchStore } from '@/features/search/search-store';
 import { formatAmount } from '@/lib/format';
 import { api, ok } from '@/test/envelope';
 import { makeUser } from '@/test/factories/user';
-import { makeVehicleDetail } from '@/test/factories/vehicle';
+import { makeMyVehicle, makeVehicleDetail } from '@/test/factories/vehicle';
 import { useToastStore } from '@/components/toast';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
@@ -46,7 +46,11 @@ const DRIVER_CITY: VehicleOfferDto = {
 const CHOICE = /^(button|radio)$/;
 
 function offersOfApi(offers: VehicleOfferDto[]) {
-  server.use(http.get(api('/vehicles/:id'), () => ok(makeVehicleDetail({ offers }))));
+  server.use(
+    // Before /vehicles/:id, which would answer /vehicles/me too: the person owns no car.
+    http.get(api('/vehicles/me'), () => ok([])),
+    http.get(api('/vehicles/:id'), () => ok(makeVehicleDetail({ offers }))),
+  );
 }
 
 async function openCar() {
@@ -264,6 +268,36 @@ describe('2. Find a car — CarScreen', () => {
 
     expect(screen.getByText("Pas de sortie d'Abidjan")).toBeOnTheScreen();
     expect(screen.queryByText("Vous sortez d'Abidjan ?")).not.toBeOnTheScreen();
+  });
+
+  describe('never lets the owner rent their own car (Shallmar, 5/12)', () => {
+    it('says it is their car and offers to see it instead of « Demander »', async () => {
+      offersOfApi([SELF_CITY]);
+      server.use(
+        http.get(api('/vehicles/me'), () => ok([makeMyVehicle({ id: 'vehicle-corolla' })])),
+      );
+      setSignedIn();
+      const user = userEvent.setup();
+      const router = await renderRoutes(
+        { ...ROUTES, 'vehicles/[id]': () => <Text>Ma voiture</Text> },
+        { initialUrl: '/cars/vehicle-corolla' },
+      );
+
+      expect(await screen.findByText(/C'est votre voiture/)).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /^Demander/ })).not.toBeOnTheScreen();
+
+      await user.press(screen.getByRole('button', { name: 'Voir ma voiture' }));
+      expect(router).toHavePathname('/vehicles/vehicle-corolla');
+    });
+
+    it('lets them rent a car of someone else', async () => {
+      offersOfApi([SELF_CITY]);
+      server.use(http.get(api('/vehicles/me'), () => ok([makeMyVehicle({ id: 'vehicle-other' })])));
+      setSignedIn();
+      await openCar();
+
+      expect(screen.queryByText(/C'est votre voiture/)).not.toBeOnTheScreen();
+    });
   });
 
   it('names the button "Changer les dates"', async () => {

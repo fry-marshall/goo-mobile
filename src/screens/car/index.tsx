@@ -20,6 +20,7 @@ import { useVehiclePage } from '@/features/search/use-vehicle-page';
 import { useSessionStore } from '@/features/session/session-store';
 import { TRANSMISSION_LABELS, VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
 import { VEHICLE_ERROR_MESSAGES } from '@/features/vehicles/messages';
+import { useIsMyVehicle } from '@/features/vehicles/use-my-vehicles';
 import { formatAmount, formatDateTime } from '@/lib/format';
 import { colors, fontSize, lineHeight, radii, sizes, spacing } from '@/theme';
 
@@ -84,6 +85,7 @@ export function CarScreen({ id }: CarScreenProps) {
   const me = useMe(isSignedIn);
   const identityOffered = usePreferencesStore((state) => state.identityOffered);
   const requestRental = useRequestRental();
+  const isMine = useIsMyVehicle(id, isSignedIn);
 
   function changeDays() {
     router.push({ pathname: '/search/when', params: { vehicleId: id } });
@@ -217,7 +219,18 @@ export function CarScreen({ id }: CarScreenProps) {
                     {error}
                   </Text>
                 ) : null}
-                {startDate && total === undefined ? (
+                {isMine ? (
+                  <>
+                    <Text style={styles.missing}>
+                      C'est votre voiture : vous ne pouvez pas la louer.
+                    </Text>
+                    <Button
+                      label="Voir ma voiture"
+                      variant="dark"
+                      onPress={() => router.push({ pathname: '/vehicles/[id]', params: { id } })}
+                    />
+                  </>
+                ) : startDate && total === undefined ? (
                   <>
                     <Text style={styles.missing}>{missing}</Text>
                     <Button label="Demander" disabled onPress={request} />
