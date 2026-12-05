@@ -1,4 +1,4 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Link } from 'expo-router';
 import { http } from 'msw';
 
@@ -153,7 +153,11 @@ describe('2. Find a car — WhenSheetScreen', () => {
         ),
       );
       const { user } = await openSheet('car');
-      await user.press(await screen.findByRole('button', { name: dayName('2026-12-01') }));
+      // The tiles wait for the car's closed days before they can be chosen.
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: dayName('2026-12-01') })).toBeEnabled(),
+      );
+      await user.press(screen.getByRole('button', { name: dayName('2026-12-01') }));
 
       await user.press(await screen.findByRole('button', { name: PLUS }));
 

@@ -20,5 +20,7 @@ describe('MonthCalendar', () => {
     const week = saturday.parent;
     expect(week?.children).toHaveLength(7);
     expect(week?.children.indexOf(saturday)).toBe(5);
+    // Weekdays + always 6 weeks, so the sheet does not jump between months.
+    expect(week?.parent?.children).toHaveLength(7);
   });
 });

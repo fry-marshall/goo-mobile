@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
-import { Skeleton } from '@/components/skeleton';
 import { Stepper } from '@/components/stepper';
 import {
   abidjanDay,
@@ -48,6 +47,7 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
   const storedDays = useSearchStore((state) => state.days);
   const apply = useSearchStore((state) => state.apply);
   const vehicle = useVehiclePage(vehicleId);
+  const loadingCar = Boolean(vehicleId) && vehicle.isLoading;
   const blockedDays = vehicle.data?.blocked_days ?? NO_BLOCKED_DAYS;
 
   const today = useMemo(() => new Date(), []);
@@ -91,9 +91,7 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {vehicleId && vehicle.isLoading ? (
-          <Skeleton variant="card" count={1} />
-        ) : month ? (
+        {month ? (
           <MonthCalendar
             month={month}
             selected={day}
@@ -107,7 +105,8 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
           <DayTiles
             days={days}
             selected={day}
-            blockedDays={blockedDays}
+            // While the car's closed days load, the tiles show but wait: the sheet does not grow.
+            blockedDays={loadingCar ? days : blockedDays}
             labelOf={(item) => dayLabel(item, today)}
             onSelect={setDay}
             onOtherDate={() =>
