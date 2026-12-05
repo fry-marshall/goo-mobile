@@ -90,3 +90,11 @@ cap-mes-voitures-vide.png, cap-ajout-etape1-avant.png, cap-ajout-etape1-apres.pn
 - ✅ « Vous sortez de la ville ? » (lot5-e-ville.png).
 - ⚠️ Tirer pour recharger : sur la fiche voiture et l'accueil, la page suit le geste et revient, mais je ne vois pas la roue de chargement sur la vidéo (lot5-f-fiche.png, lot5-f-accueil.png). Mes locations et Mes voitures ne sont pas vérifiés. À confirmer sur le téléphone.
 - Écart : une bande grise entoure parfois le bouton principal de la carte du bas (« Voir les demandes »).
+
+## Lot 6, filtres uniformes (main 0bd4040)
+
+- ✅ Rangée de la recherche : le tri choisi « Les moins chères » est en orange, bordure orange et fond orange clair (lot6-recherche-tri.png).
+- ✅ Feuille Filtres : « SUV » et « Automatique » choisis, même orange (lot6-feuille-filtres.png).
+- ✅ Calendrier : le jour choisi (15 déc.) est en orange (lot6-jour-choisi.png). Une tuile de jour proche passe tout de suite à « Vous la gardez combien de jours ? », donc son état choisi ne se voit pas.
+- ❌ Calendrier « Autre date » : la grille n'a que 6 colonnes. « L » et « D » sont empilés, et les jours tombent sous le mauvais jour de la semaine : le 5 déc. (samedi) est sous « L », le 15 déc. (mardi) sous « V » (lot6-calendrier-colonnes.png).
+- Petit écart : dans la feuille Filtres, la section « Quelle marque ? » n'apparaît qu'après le premier choix, et la feuille saute vers le haut.
