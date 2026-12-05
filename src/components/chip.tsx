@@ -71,12 +71,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selected: { backgroundColor: colors.ink, borderColor: colors.ink },
+  // One look for every choice of the app: orange border on a light orange (Shallmar, 5/12).
+  selected: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryTint },
   disabled: { opacity: 0.4 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   count: { backgroundColor: colors.primary, borderRadius: 10, paddingHorizontal: 7 },
   countText: { fontSize: 13, fontWeight: '600', color: colors.ink },
   label: { fontSize: fontSize.small, fontWeight: '600', color: colors.text },
-  labelSelected: { color: colors.inkInverse },
+  labelSelected: { color: colors.text },
   detail: { fontSize: fontSize.caption, color: colors.textMuted },
 });
