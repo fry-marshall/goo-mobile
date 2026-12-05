@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -119,16 +119,28 @@ export function SearchResultsScreen() {
         >
           {(data) => (
             <FlatList
+              testID="search-list"
               refreshControl={refreshControl}
               showsVerticalScrollIndicator={false}
               data={data.items}
               keyExtractor={(item) => item.id}
+              onEndReached={() => {
+                if (search.hasNextPage && !search.isFetchingNextPage) void search.fetchNextPage();
+              }}
+              onEndReachedThreshold={0.5}
+              ListFooterComponent={
+                search.isFetchingNextPage ? (
+                  <ActivityIndicator
+                    accessibilityLabel="Chargement des voitures suivantes"
+                    color={colors.textMuted}
+                    style={styles.more}
+                  />
+                ) : undefined
+              }
               ListHeaderComponent={
                 <View style={styles.countRow}>
                   <Text style={styles.count}>
-                    {data.items.length > 1
-                      ? `${data.items.length} voitures`
-                      : `${data.items.length} voiture`}
+                    {data.total > 1 ? `${data.total} voitures` : `${data.total} voiture`}
                   </Text>
                   {filtersCount > 0 ? (
                     <Button label="Tout effacer" variant="link" onPress={clearFilters} />
@@ -148,6 +160,7 @@ export function SearchResultsScreen() {
 }
 
 const styles = StyleSheet.create({
+  more: { paddingVertical: spacing.lg },
   container: { flex: 1, backgroundColor: colors.background },
   header: {
     paddingHorizontal: spacing.xl,
