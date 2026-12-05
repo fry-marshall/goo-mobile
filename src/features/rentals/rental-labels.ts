@@ -27,9 +27,9 @@ export function rentalStateLabel(
   return PAST_LABELS[rental.status] ?? 'Non payée';
 }
 
-/** "Vous conduisez · dans Abidjan", "Avec chauffeur · hors d'Abidjan" */
+/** "Vous conduisez · dans la ville", "Avec chauffeur · hors de la ville" */
 export function formulaLabel(rental: { with_driver: boolean; is_outside_city: boolean }): string {
   const driver = rental.with_driver ? 'Avec chauffeur' : 'Vous conduisez';
-  const place = rental.is_outside_city ? "hors d'Abidjan" : 'dans Abidjan';
+  const place = rental.is_outside_city ? 'hors de la ville' : 'dans la ville';
   return `${driver} · ${place}`;
 }

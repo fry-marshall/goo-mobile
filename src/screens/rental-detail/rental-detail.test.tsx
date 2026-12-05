@@ -138,14 +138,14 @@ describe('5. My rentals and my payments — RentalDetailScreen', () => {
       rentalsOfApi([WITH_DRIVER_OUTSIDE]);
       await openRental();
 
-      expect(await screen.findByText(/Avec chauffeur · hors d'Abidjan/)).toBeOnTheScreen();
+      expect(await screen.findByText(/Avec chauffeur · hors de la ville/)).toBeOnTheScreen();
     });
 
-    it('says "Vous conduisez · dans Abidjan" without a driver in the city', async () => {
+    it('says "Vous conduisez · dans la ville" without a driver in the city', async () => {
       rentalsOfApi([makeRenterRental({ with_driver: false, is_outside_city: false })]);
       await openRental();
 
-      expect(await screen.findByText(/Vous conduisez · dans Abidjan/)).toBeOnTheScreen();
+      expect(await screen.findByText(/Vous conduisez · dans la ville/)).toBeOnTheScreen();
     });
 
     it('shows the total of the API', async () => {

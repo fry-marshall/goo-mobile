@@ -360,7 +360,8 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/app/(private)/account/index.tsx`                        | route   |
 | `src/app/(private)/account/payout-accounts/index.tsx`        | route   |
 | `src/app/(private)/account/payout-accounts/new.tsx`          | route   |
-| `src/app/(private)/account/payout-accounts/[id].tsx`         | route   |
+| `src/app/(private)/account/payout-accounts/[id]/index.tsx`   | route   |
+| `src/app/(private)/account/payout-accounts/[id]/edit.tsx`    | route   |
 | `src/app/(private)/account/pin.tsx`                          | route   |
 | `src/features/account/display-name.ts`                       | feature |
 | `src/features/account/messages.ts`                           | feature |
@@ -379,6 +380,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/new-payout-account/edit.tsx`                    | screen  |
 | `src/screens/new-payout-account/new-payout-account.test.tsx` | test    |
 | `src/screens/payout-accounts/index.tsx`                      | screen  |
+| `src/screens/payout-account/index.tsx`                       | screen  |
 | `src/screens/payout-accounts/payout-accounts.test.tsx`       | test    |
 
 ## 11. Highway code

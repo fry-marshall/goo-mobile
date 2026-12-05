@@ -2,7 +2,7 @@ import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
 
 import NewPayoutAccountRoute from '@/app/(private)/account/payout-accounts/new';
-import EditPayoutAccountRoute from '@/app/(private)/account/payout-accounts/[id]';
+import EditPayoutAccountRoute from '@/app/(private)/account/payout-accounts/[id]/edit';
 import { useToastStore } from '@/components/toast';
 import { ACCOUNT_ERROR_MESSAGES } from '@/features/account/messages';
 import { PAYOUT_ERROR_MESSAGES } from '@/features/vehicles/messages';
@@ -14,7 +14,7 @@ import { Text } from '@/components/text';
 
 const ROUTES = {
   'account/payout-accounts/new': NewPayoutAccountRoute,
-  'account/payout-accounts/[id]': EditPayoutAccountRoute,
+  'account/payout-accounts/[id]/edit': EditPayoutAccountRoute,
   'account/payout-accounts/index': () => <Text>Liste des numéros</Text>,
 };
 
@@ -125,7 +125,7 @@ describe('10. My account — change a payout number', () => {
 
   async function openEdit(id = WAVE.id) {
     const user = userEvent.setup();
-    const app = await renderRoutes(ROUTES, { initialUrl: `/account/payout-accounts/${id}` });
+    const app = await renderRoutes(ROUTES, { initialUrl: `/account/payout-accounts/${id}/edit` });
     return { user, app };
   }
 
@@ -154,7 +154,9 @@ describe('10. My account — change a payout number', () => {
       ]),
     );
     await expectMessage('Numéro modifié');
-    await waitFor(() => expect(app.getPathname()).not.toBe(`/account/payout-accounts/${WAVE.id}`));
+    await waitFor(() =>
+      expect(app.getPathname()).not.toBe(`/account/payout-accounts/${WAVE.id}/edit`),
+    );
   });
 
   it('refuses a number already registered with a simple message', async () => {

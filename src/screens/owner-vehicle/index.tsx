@@ -37,7 +37,7 @@ function priceLines(vehicle: VehicleDetailResponseDto): { label: string; value: 
     .sort((a, b) => Number(a.is_outside_city) - Number(b.is_outside_city))
     .map((offer) => ({
       label: `${offer.with_driver ? 'Avec chauffeur' : 'Sans chauffeur'}${
-        offer.is_outside_city ? " · hors d'Abidjan" : ''
+        offer.is_outside_city ? ' · hors de la ville' : ''
       }`,
       value: formatAmount(offer.daily_price),
     }));

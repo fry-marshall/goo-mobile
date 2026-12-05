@@ -1,7 +1,8 @@
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { http } from 'msw';
 
 import PayoutAccountsRoute from '@/app/(private)/account/payout-accounts/index';
+import PayoutAccountRoute from '@/app/(private)/account/payout-accounts/[id]/index';
 import type { PayoutAccountListItemDto } from '@/api/generated/model';
 import { useToastStore } from '@/components/toast';
 import { ACCOUNT_ERROR_MESSAGES } from '@/features/account/messages';
@@ -16,7 +17,8 @@ import { Text } from '@/components/text';
 const ROUTES = {
   'account/payout-accounts/index': PayoutAccountsRoute,
   'account/payout-accounts/new': () => <Text>Nouveau numéro</Text>,
-  'account/payout-accounts/[id]': () => <Text>Modifier un numéro</Text>,
+  'account/payout-accounts/[id]/index': PayoutAccountRoute,
+  'account/payout-accounts/[id]/edit': () => <Text>Modifier un numéro</Text>,
 };
 
 const WAVE = makePayoutAccount({
@@ -65,14 +67,14 @@ async function openAccounts() {
   return { user, app };
 }
 
-/** Touches "Supprimer" on the first number, then confirms if the app asks. */
-async function deleteFirstNumber(user: User) {
-  await user.press(screen.getAllByRole('button', { name: /Supprimer/ })[0]!);
-  const dialog = screen.queryByRole('alert');
-  if (dialog) {
-    const buttons = within(dialog).getAllByRole('button', { name: /Supprimer|Oui/ });
-    await user.press(buttons[0]!);
-  }
+/** Opens the number, touches « Supprimer ce numéro », then confirms. */
+async function deleteNumber(user: User, account: PayoutAccountListItemDto) {
+  const operator = account.operator === 'wave' ? 'Wave' : 'Orange Money';
+  await user.press(
+    screen.getByRole('button', { name: `${operator} ${formatPhone(account.phone)}` }),
+  );
+  await user.press(await screen.findByRole('button', { name: 'Supprimer ce numéro' }));
+  await user.press(screen.getByRole('button', { name: 'Oui, supprimer' }));
 }
 
 /** Shown on the screen or in the small message at the bottom. */
@@ -110,15 +112,29 @@ describe('10. My account — PayoutAccountsScreen', () => {
     });
   });
 
-  it('"Modifier" opens the number to change it', async () => {
-    accountsOfApi([WAVE, ORANGE]);
-    const { user, app } = await openAccounts();
+  describe('opens a number with its chevron, then changes or deletes it there (Shallmar, 5/12)', () => {
+    it('shows no « Modifier » nor « Supprimer » on the list', async () => {
+      accountsOfApi([WAVE, ORANGE]);
+      await openAccounts();
 
-    await user.press(
-      screen.getByRole('button', { name: `Modifier Wave ${formatPhone(WAVE.phone)}` }),
-    );
+      expect(screen.queryByRole('button', { name: /^Modifier/ })).not.toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /^Supprimer/ })).not.toBeOnTheScreen();
+    });
 
-    await waitFor(() => expect(app.getPathname()).toBe(`/account/payout-accounts/${WAVE.id}`));
+    it('opens the detail of the number touched, and « Modifier » there', async () => {
+      accountsOfApi([WAVE, ORANGE]);
+      const { user, app } = await openAccounts();
+
+      await user.press(screen.getByRole('button', { name: `Wave ${formatPhone(WAVE.phone)}` }));
+
+      expect(
+        await screen.findByText('1 voiture reçoit ses gains sur ce numéro.'),
+      ).toBeOnTheScreen();
+      expect(app).toHavePathname(`/account/payout-accounts/${WAVE.id}`);
+
+      await user.press(screen.getByRole('button', { name: 'Modifier' }));
+      expect(await screen.findByText('Modifier un numéro')).toBeOnTheScreen();
+    });
   });
 
   describe('refuses with a simple message to delete a number linked to a car (409 PAYOUT_ACCOUNT_IN_USE)', () => {
@@ -136,7 +152,7 @@ describe('10. My account — PayoutAccountsScreen', () => {
       );
       const { user } = await openAccounts();
 
-      await deleteFirstNumber(user);
+      await deleteNumber(user, WAVE);
 
       await waitFor(() => expect(deleted).toEqual(['payout-wave']));
       await expectMessage(IN_USE_MESSAGE ?? 'PAYOUT_ACCOUNT_IN_USE message');
@@ -144,20 +160,14 @@ describe('10. My account — PayoutAccountsScreen', () => {
       expect(screen.getByText(literal(formatPhone(WAVE.phone)))).toBeOnTheScreen();
     });
 
-    it('removes a number no car uses', async () => {
+    it('removes a number no car uses, then says « Numéro supprimé »', async () => {
       const deleted = accountsOfApi([WAVE, ORANGE]);
       const { user } = await openAccounts();
 
-      const orangeIndex = screen
-        .getAllByText(/07 07 12 34 56|05 05 06 07 08/)
-        .findIndex((node) => String(node.props.children).includes('05 05 06 07 08'));
-      await user.press(screen.getAllByRole('button', { name: /Supprimer/ })[orangeIndex]!);
-      const dialog = screen.queryByRole('alert');
-      if (dialog) {
-        await user.press(within(dialog).getAllByRole('button', { name: /Supprimer|Oui/ })[0]!);
-      }
+      await deleteNumber(user, ORANGE);
 
       await waitFor(() => expect(deleted).toEqual(['payout-orange']));
+      await expectMessage('Numéro supprimé');
       await waitFor(() =>
         expect(screen.queryByText(literal(formatPhone(ORANGE.phone)))).not.toBeOnTheScreen(),
       );
