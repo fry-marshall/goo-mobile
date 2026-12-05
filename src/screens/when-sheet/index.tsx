@@ -47,7 +47,6 @@ function closeSheet(fallback: '/search' | 'back') {
 }
 
 export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
-  const startDate = useSearchStore((state) => state.startDate);
   const storedDays = useSearchStore((state) => state.days);
   const apply = useSearchStore((state) => state.apply);
   const vehicle = useVehiclePage(vehicleId);
@@ -57,8 +56,8 @@ export function WhenSheetScreen({ vehicleId }: WhenSheetScreenProps) {
   const firstDay = abidjanDay(today);
   const days = useMemo(() => nextDays(today), [today]);
 
-  const storedDay = startDate ? abidjanDay(new Date(startDate)) : '';
-  const [day, setDay] = useState(storedDay >= firstDay ? storedDay : '');
+  // No day stays chosen from last time: the sheet opens on a clean choice (Shallmar, 5/12).
+  const [day, setDay] = useState('');
   const [count, setCount] = useState(storedDays);
   const [step, setStep] = useState<'day' | 'days'>('day');
   const [month, setMonth] = useState<string | null>(null);
