@@ -1,9 +1,11 @@
 import { screen, userEvent } from '@testing-library/react-native';
 import { Link } from 'expo-router';
-import { http } from 'msw';
+import { delay, http } from 'msw';
+import { Text } from 'react-native';
 
 import FiltersRoute from '@/app/(public)/search/filters';
 import { EMPTY_FILTERS, useSearchStore } from '@/features/search/search-store';
+import { useVehicleSearch } from '@/features/search/use-vehicle-search';
 import { VEHICLE_TYPE_LABELS } from '@/features/vehicles/labels';
 import { api, ok } from '@/test/envelope';
 import { makeSearch } from '@/test/factories/vehicle';
@@ -82,7 +84,34 @@ beforeEach(() => {
   carsOfApi();
 });
 
+function ListThenSheet() {
+  const list = useVehicleSearch(useSearchStore());
+  return (
+    <>
+      {list.data ? <Text>{`${list.data.total} voitures`}</Text> : null}
+      <Link href="/search/filters">Ouvrir les filtres</Link>
+    </>
+  );
+}
+
 describe('2. Find a car — FiltersSheetScreen', () => {
+  it('shows the brands at once, from the list on screen, so the sheet does not jump (Shallmar, 5/12)', async () => {
+    server.use(
+      http.get(api('/vehicles/available'), async ({ request }) => {
+        if (new URL(request.url).searchParams.get('limit') === '0') await delay('infinite');
+        return ok(makeSearch({ items: [], total: 13, facets: FACETS }));
+      }),
+    );
+    const user = userEvent.setup();
+    await renderRoutes({ ...ROUTES, 'search/index': ListThenSheet }, { initialUrl: '/search' });
+    await screen.findByText('13 voitures');
+
+    await user.press(screen.getByText('Ouvrir les filtres'));
+
+    expect(await screen.findByText('Quelle marque ?')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Voir 13 voitures' })).toBeOnTheScreen();
+  });
+
   describe('shows the vehicle types of the API (Berline, SUV, 4x4, Monospace, Van, Pick-up, Camion)', () => {
     it('offers the seven types of the API', async () => {
       await openSheet();
