@@ -180,40 +180,44 @@ export function CarScreen({ id }: CarScreenProps) {
                     <Spec label="Places" value={String(vehicle.nb_seats)} />
                     <Spec label="Type" value={VEHICLE_TYPE_LABELS[vehicle.vehicle_type]} />
                   </View>
-                  <View style={styles.card}>
-                    {startDate ? (
-                      <>
-                        <View style={styles.row}>
-                          <Text style={styles.rowLabel}>Vous la prenez</Text>
-                          <Text style={styles.rowValue}>{formatDateTime(startDate)}</Text>
-                        </View>
-                        <View style={styles.row}>
-                          <Text style={styles.rowLabel}>Vous la rendez</Text>
-                          <Text style={styles.rowValue}>
-                            {formatDateTime(returnDateTime(startDate, days))}
+                  {isMine ? null : (
+                    <>
+                      <View style={styles.card}>
+                        {startDate ? (
+                          <>
+                            <View style={styles.row}>
+                              <Text style={styles.rowLabel}>Vous la prenez</Text>
+                              <Text style={styles.rowValue}>{formatDateTime(startDate)}</Text>
+                            </View>
+                            <View style={styles.row}>
+                              <Text style={styles.rowLabel}>Vous la rendez</Text>
+                              <Text style={styles.rowValue}>
+                                {formatDateTime(returnDateTime(startDate, days))}
+                              </Text>
+                            </View>
+                          </>
+                        ) : (
+                          <Text style={styles.noDays}>Quels jours voulez-vous la louer ?</Text>
+                        )}
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={startDate ? 'Changer les dates' : 'Choisir les jours'}
+                          onPress={changeDays}
+                          style={styles.change}
+                        >
+                          <Text style={styles.changeText}>
+                            {startDate ? 'Changer les dates' : 'Choisir les jours'}
                           </Text>
-                        </View>
-                      </>
-                    ) : (
-                      <Text style={styles.noDays}>Quels jours voulez-vous la louer ?</Text>
-                    )}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={startDate ? 'Changer les dates' : 'Choisir les jours'}
-                      onPress={changeDays}
-                      style={styles.change}
-                    >
-                      <Text style={styles.changeText}>
-                        {startDate ? 'Changer les dates' : 'Choisir les jours'}
-                      </Text>
-                    </Pressable>
-                  </View>
-                  <OfferChoice
-                    offers={vehicle.offers}
-                    withDriver={choice.withDriver}
-                    outsideCity={choice.outsideCity}
-                    onChange={setChoice}
-                  />
+                        </Pressable>
+                      </View>
+                      <OfferChoice
+                        offers={vehicle.offers}
+                        withDriver={choice.withDriver}
+                        outsideCity={choice.outsideCity}
+                        onChange={setChoice}
+                      />
+                    </>
+                  )}
                 </View>
               </ScrollView>
               <View style={styles.footer}>
