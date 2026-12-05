@@ -123,10 +123,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   day: { height: sizes.touchTarget, borderRadius: radii.md },
-  selected: { backgroundColor: colors.ink },
+  selected: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryTint },
   dayText: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
   offText: { color: colors.disabledText },
-  selectedText: { color: colors.inkInverse },
+  selectedText: { color: colors.primaryStrong },
   back: { alignSelf: 'center', minHeight: sizes.touchTarget, justifyContent: 'center' },
   backText: { fontSize: fontSize.small, fontWeight: '600', color: colors.link },
 });

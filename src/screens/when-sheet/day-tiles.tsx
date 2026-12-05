@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selected: { backgroundColor: colors.ink, borderColor: colors.ink },
+  selected: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryTint },
   off: { backgroundColor: colors.neutralSoft, borderColor: colors.neutralSoft, opacity: 0.5 },
   other: { borderStyle: 'dashed' },
   weekday: { fontSize: fontSize.caption, fontWeight: '600', color: colors.textMuted },
@@ -83,6 +83,6 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   month: { fontSize: fontSize.caption, color: colors.textMuted },
-  inverse: { color: colors.inkInverse },
+  inverse: { color: colors.primaryStrong },
   otherText: { color: colors.primaryStrong },
 });
