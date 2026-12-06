@@ -394,18 +394,26 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | -------------------------------------------------- | ------- |
 | `.maestro/11-highway-code.yaml`                    | e2e     |
 | `src/app/(public)/quiz/index.tsx`                  | route   |
+| `src/app/(public)/quiz/lesson.tsx`                 | route   |
 | `src/app/(public)/quiz/questions.tsx`              | route   |
 | `src/app/(public)/quiz/result.tsx`                 | route   |
 | `src/features/quiz/questions.ts`                   | feature |
+| `src/features/quiz/quiz-progress.ts`               | feature |
 | `src/features/quiz/quiz-store.ts`                  | feature |
 | `src/features/quiz/road-signs.ts`                  | feature |
-| `src/screens/quiz-intro/index.tsx`                 | screen  |
-| `src/screens/quiz-intro/quiz-intro.test.tsx`       | test    |
+| `src/features/quiz/series.test.ts`                 | test    |
+| `src/features/quiz/series.ts`                      | feature |
+| `src/screens/quiz-lesson/index.tsx`                | screen  |
+| `src/screens/quiz-lesson/quiz-lesson.test.tsx`     | test    |
 | `src/screens/quiz-question/index.tsx`              | screen  |
 | `src/screens/quiz-question/quiz-illustration.tsx`  | screen  |
 | `src/screens/quiz-question/quiz-question.test.tsx` | test    |
 | `src/screens/quiz-result/index.tsx`                | screen  |
 | `src/screens/quiz-result/quiz-result.test.tsx`     | test    |
+| `src/screens/quiz-series/index.tsx`                | screen  |
+| `src/screens/quiz-series/quiz-series.test.tsx`     | test    |
+| `src/screens/quiz-series/stars.tsx`                | screen  |
+| `src/test/quiz.tsx`                                | test    |
 
 ## 12. Notifications and badge
 

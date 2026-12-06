@@ -72,6 +72,7 @@ export function QuizQuestionScreen() {
   const next = useQuizStore((state) => state.next);
   const streak = useQuizStore((state) => state.streak);
   const points = useQuizStore((state) => state.points);
+  const seriesId = useQuizStore((state) => state.seriesId);
 
   const total = order.length;
   const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
@@ -102,7 +103,7 @@ export function QuizQuestionScreen() {
         <View style={styles.header}>
           <BackButton />
           <View style={styles.headerTexts}>
-            <Text style={styles.headerTitle}>Code de la route</Text>
+            <Text style={styles.headerTitle}>{`Série ${seriesId} · Quiz`}</Text>
             <Text style={styles.count}>{`Question ${index + 1} sur ${total}`}</Text>
           </View>
           <View style={styles.score}>
@@ -113,7 +114,7 @@ export function QuizQuestionScreen() {
               <Text
                 accessibilityLabel={`${streak} bonnes réponses d'affilée`}
                 style={styles.streak}
-              >{`Série : ${streak}`}</Text>
+              >{`${streak} d'affilée`}</Text>
             ) : null}
           </View>
         </View>

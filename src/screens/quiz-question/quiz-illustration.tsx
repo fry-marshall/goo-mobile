@@ -23,22 +23,23 @@ export function quizImage(visual: QuizVisual): number {
   return 'sign' in visual ? ROAD_SIGNS[visual.sign] : DRAWINGS[visual.illustration];
 }
 
+/** The picture alone, for a lesson card or the tile of a series. */
+export function QuizVisualImage({ visual, size }: { visual: QuizVisual; size: number }) {
+  return (
+    <Image
+      accessible={false}
+      source={quizImage(visual)}
+      style={{ width: size, height: size }}
+      contentFit="contain"
+    />
+  );
+}
+
 /** The sign on a beige panel, as in the prototype. */
 export function QuizVisualView({ visual }: { visual: QuizVisual }) {
   return (
     <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.panel}>
       <Image source={quizImage(visual)} style={styles.image} contentFit="contain" />
-    </View>
-  );
-}
-
-/** The intro: a danger sign, STOP and a traffic light, side by side. */
-export function QuizIntroSigns() {
-  return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.trio}>
-      <Image source={ROAD_SIGNS.danger} style={styles.small} contentFit="contain" />
-      <Image source={DRAWINGS.stop} style={styles.big} contentFit="contain" />
-      <Image source={DRAWINGS.trafficLight} style={styles.small} contentFit="contain" />
     </View>
   );
 }
@@ -52,7 +53,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   image: { width: 112, height: 112 },
-  trio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  small: { width: 64, height: 64 },
-  big: { width: 80, height: 80 },
 });
