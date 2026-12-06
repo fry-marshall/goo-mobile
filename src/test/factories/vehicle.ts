@@ -1,6 +1,7 @@
 import type {
   VehicleClosedDaysResponseDto,
   VehicleDetailResponseDto,
+  VehicleListItemResponseDto,
   VehicleMyListItemResponseDto,
   VehicleMutationResponseDto,
   VehiclePhotoResponseDto,
@@ -149,4 +150,36 @@ export function makeClosedDays(
   overrides: Partial<VehicleClosedDaysResponseDto> = {},
 ): VehicleClosedDaysResponseDto {
   return { closed_weekdays: [], closed_days: [], rented_days: [], ...overrides };
+}
+
+/** One of the 5 latest cars of GET /vehicles/latest (home screen, « Nouvelles voitures »). */
+export function makeLatestVehicle(
+  overrides: Partial<VehicleListItemResponseDto> = {},
+): VehicleListItemResponseDto {
+  return {
+    id: 'vehicle-corolla',
+    brand: 'Toyota',
+    model: 'Corolla',
+    year: 2018,
+    mileage: null,
+    nb_doors: 4,
+    nb_seats: 5,
+    area: 'Cocody',
+    fuel_type: 'gasoline',
+    transmission: 'automatic',
+    vehicle_type: 'berline',
+    daily_price: 25000,
+    daily_price_outside: 30000,
+    daily_price_driver: 35000,
+    daily_price_driver_outside: 40000,
+    status: 'active',
+    created_at: '2026-12-05T10:00:00.000Z',
+    owner: { id: 'owner-koffi', name: 'Koffi Auto' },
+    options: [],
+    photos: ['https://cdn.goo.test/corolla-front.jpg'],
+    average_note: 0,
+    total_rentals: 0,
+    total_ratings_note: 0,
+    ...overrides,
+  };
 }
