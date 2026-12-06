@@ -1,5 +1,5 @@
 import { screen, userEvent } from '@testing-library/react-native';
-import { http } from 'msw';
+import { delay, http } from 'msw';
 
 import CarRoute from '@/app/(public)/cars/[id]';
 import WhenRoute from '@/app/(public)/search/when';
@@ -291,6 +291,25 @@ describe('2. Find a car — CarScreen', () => {
 
       await user.press(screen.getByRole('button', { name: 'Voir ma voiture' }));
       expect(router).toHavePathname('/vehicles/vehicle-corolla');
+    });
+
+    it('never shows « Demander » first, even before « Mes voitures » answers (Shallmar, 6/12)', async () => {
+      server.use(
+        // « Mes voitures » is slow: the page of the car already says it is theirs.
+        http.get(api('/vehicles/me'), async () => {
+          await delay('infinite');
+          return ok([]);
+        }),
+        http.get(api('/vehicles/:id'), () =>
+          ok(makeVehicleDetail({ offers: [SELF_CITY], listing_state: 'online' })),
+        ),
+      );
+      setSignedIn();
+      await renderRoutes(ROUTES, { initialUrl: '/cars/vehicle-corolla' });
+
+      expect(await screen.findByText(/C'est votre voiture/)).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /^Demander/ })).not.toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Choisir les jours' })).not.toBeOnTheScreen();
     });
 
     it('lets them rent a car of someone else', async () => {

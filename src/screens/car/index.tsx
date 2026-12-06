@@ -87,7 +87,7 @@ export function CarScreen({ id }: CarScreenProps) {
   const me = useMe(isSignedIn);
   const identityOffered = usePreferencesStore((state) => state.identityOffered);
   const requestRental = useRequestRental();
-  const isMine = useIsMyVehicle(id, isSignedIn);
+  const inMyVehicles = useIsMyVehicle(id, isSignedIn);
 
   function changeDays() {
     router.push({ pathname: '/search/when', params: { vehicleId: id } });
@@ -98,6 +98,9 @@ export function CarScreen({ id }: CarScreenProps) {
       <BackButton floating />
       <QueryState query={page} skeleton="header" errorMessages={VEHICLE_ERROR_MESSAGES}>
         {(vehicle) => {
+          // The API gives listing_state to the owner only: the page knows at once that the car
+          // is theirs, without waiting for « Mes voitures » (no « Demander » first, Shallmar 6/12).
+          const isMine = isSignedIn && (vehicle.listing_state !== undefined || inMyVehicles);
           const offer = chosenOffer(vehicle.offers, choice);
           const total = offer?.total_price;
           const lowest = Math.min(...vehicle.offers.map((item) => item.daily_price));
