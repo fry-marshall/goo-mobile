@@ -86,9 +86,7 @@ describe('11. Highway code — QuizSeriesScreen', () => {
     await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
 
     expect(screen.getByText('5 réussies sur 5')).toBeOnTheScreen();
-    expect(
-      screen.getByRole('button', { name: 'Tout revoir depuis la série 1' }),
-    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tout revoir depuis la série 1' })).toBeOnTheScreen();
   });
 
   it('keeps the best score of a series, never a lower one', () => {

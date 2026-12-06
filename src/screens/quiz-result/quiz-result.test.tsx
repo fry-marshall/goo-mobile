@@ -106,7 +106,9 @@ describe('11. Highway code — QuizResultScreen', () => {
 
       await user.press(await screen.findByRole('button', { name: 'Toutes les séries' }));
 
-      expect(await screen.findByLabelText(`Série 3 : 2 / ${QUIZ_ROUND}, 0 étoile sur 3`)).toBeOnTheScreen();
+      expect(
+        await screen.findByLabelText(`Série 3 : 2 / ${QUIZ_ROUND}, 0 étoile sur 3`),
+      ).toBeOnTheScreen();
       expect(router.getPathname()).toBe('/quiz');
     });
   });

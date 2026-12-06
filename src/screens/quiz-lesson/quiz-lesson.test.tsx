@@ -37,9 +37,7 @@ describe('11. Highway code — QuizLessonScreen', () => {
       expect(
         await screen.findByText(`À retenir ${index + 1} sur ${SERIES_2.lesson.length}`),
       ).toBeOnTheScreen();
-      expect(
-        screen.getByRole('header', { name: SERIES_2.lesson[index]!.title }),
-      ).toBeOnTheScreen();
+      expect(screen.getByRole('header', { name: SERIES_2.lesson[index]!.title })).toBeOnTheScreen();
     }
 
     expect(screen.queryByRole('button', { name: 'Suivant' })).not.toBeOnTheScreen();
@@ -56,9 +54,7 @@ describe('11. Highway code — QuizLessonScreen', () => {
 
     await user.press(screen.getByRole('button', { name: 'Retour' }));
 
-    expect(
-      await screen.findByText(`À retenir 1 sur ${SERIES_2.lesson.length}`),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText(`À retenir 1 sur ${SERIES_2.lesson.length}`)).toBeOnTheScreen();
   });
 
   it('"Passer au quiz" at the top starts the quiz of this series at once', async () => {

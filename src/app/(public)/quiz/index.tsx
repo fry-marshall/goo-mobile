@@ -1,5 +1,5 @@
-import { QuizIntroScreen } from '@/screens/quiz-intro';
+import { QuizSeriesScreen } from '@/screens/quiz-series';
 
 export default function Route() {
-  return <QuizIntroScreen />;
+  return <QuizSeriesScreen />;
 }
