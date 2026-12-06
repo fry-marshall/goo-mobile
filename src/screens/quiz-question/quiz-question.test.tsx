@@ -1,46 +1,22 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
-import QuizIntroRoute from '@/app/(public)/quiz/index';
-import QuizQuestionsRoute from '@/app/(public)/quiz/questions';
-import QuizResultRoute from '@/app/(public)/quiz/result';
-import { QUIZ_QUESTIONS, QUIZ_ROUND, type QuizQuestion } from '@/features/quiz/questions';
-import { useQuizStore } from '@/features/quiz/quiz-store';
+import { QUIZ_ROUND } from '@/features/quiz/questions';
+import {
+  QUIZ_ROUTES,
+  resetQuizProgress,
+  rightAnswer,
+  shownQuestion,
+  wrongAnswer,
+} from '@/test/quiz';
 import { renderRoutes } from '@/test/routes';
-import { Text } from '@/components/text';
 
-const QUIZ_ROUTES = {
-  index: () => <Text>Accueil</Text>,
-  'quiz/index': QuizIntroRoute,
-  'quiz/questions': QuizQuestionsRoute,
-  'quiz/result': QuizResultRoute,
-};
-
-/** The question on the screen: many sign questions share their text, so the game tells which. */
-function shownQuestion(): QuizQuestion {
-  const { order, index } = useQuizStore.getState();
-  const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
-  if (!question || screen.queryAllByText(question.question).length === 0) {
-    throw new Error('No question of QUIZ_QUESTIONS is on the screen');
-  }
-  return question;
-}
-
-function rightAnswer(question: QuizQuestion) {
-  const answer = question.answers.find((item) => item.correct);
-  if (!answer) throw new Error(`Question ${question.id} has no right answer`);
-  return answer;
-}
-
-function wrongAnswer(question: QuizQuestion) {
-  const answer = question.answers.find((item) => !item.correct);
-  if (!answer) throw new Error(`Question ${question.id} has no wrong answer`);
-  return answer;
-}
+beforeEach(() => resetQuizProgress());
 
 async function startQuiz() {
   const user = userEvent.setup();
   const router = await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
-  await user.press(screen.getByRole('button', { name: 'Commencer' }));
+  await user.press(screen.getByRole('button', { name: 'Commencer : série 1' }));
+  await user.press(await screen.findByRole('button', { name: 'Passer au quiz' }));
   await screen.findByText(`Question 1 sur ${QUIZ_ROUND}`);
   return { user, router };
 }
@@ -50,6 +26,7 @@ describe('11. Highway code — QuizQuestionScreen', () => {
     await startQuiz();
 
     const question = shownQuestion();
+    expect(screen.getByText('Série 1 · Quiz')).toBeOnTheScreen();
     expect(screen.getByText(`Question 1 sur ${QUIZ_ROUND}`)).toBeOnTheScreen();
     for (const answer of question.answers) {
       expect(screen.getByRole('button', { name: answer.label })).toBeOnTheScreen();
@@ -151,6 +128,8 @@ describe('11. Highway code — QuizQuestionScreen', () => {
 
     expect(screen.getByLabelText("3 bonnes réponses d'affilée")).toBeOnTheScreen();
     expect(screen.getByLabelText('40 points')).toBeOnTheScreen();
-    expect(screen.getByText(/3 d'affilée/)).toBeOnTheScreen();
+    // « Série » now names the 5 series: the streak says « 3 d'affilée ».
+    expect(screen.getByText("3 d'affilée")).toBeOnTheScreen();
+    expect(screen.queryByText(/Série : 3/)).not.toBeOnTheScreen();
   });
 });

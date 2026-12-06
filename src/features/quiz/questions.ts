@@ -27,8 +27,8 @@ export type QuizQuestion = {
   explanation: string;
 };
 
-/** How many questions one game asks, drawn from the whole bank. */
-export const QUIZ_ROUND = 10;
+/** How many questions the quiz of a series asks, drawn from the questions of that series. */
+export const QUIZ_ROUND = 8;
 
 const SIGN_QUESTION = 'Que veut dire ce panneau ?';
 const ANSWER_IDS = ['a', 'b', 'c'] as const;
@@ -537,14 +537,6 @@ const RULES: readonly QuizQuestion[] = [
     'Seulement le temps',
     ['Un café bien fort', 'Manger beaucoup'],
     'Rien ne va plus vite que le temps. Attendez plusieurs heures avant de conduire.',
-  ),
-  rule(
-    'speed-town',
-    { sign: 'limite-50' },
-    'En ville, quand aucun panneau n’indique la vitesse, vous roulez au plus à…',
-    '50 km/h',
-    ['80 km/h', '100 km/h'],
-    'En ville, c’est 50 km/h, sauf si un panneau dit autre chose.',
   ),
   rule(
     'speed-rain',

@@ -1,86 +1,57 @@
 import { screen, userEvent } from '@testing-library/react-native';
 
-import QuizIntroRoute from '@/app/(public)/quiz/index';
-import QuizQuestionsRoute from '@/app/(public)/quiz/questions';
-import QuizResultRoute from '@/app/(public)/quiz/result';
-import { QUIZ_QUESTIONS, QUIZ_ROUND, type QuizQuestion } from '@/features/quiz/questions';
-import { quizResultMessage, quizScore, useQuizStore } from '@/features/quiz/quiz-store';
+import { QUIZ_QUESTIONS, QUIZ_ROUND } from '@/features/quiz/questions';
+import { useQuizProgressStore } from '@/features/quiz/quiz-progress';
+import { quizResultTitle, quizScore, useQuizStore } from '@/features/quiz/quiz-store';
+import { QUIZ_SERIES } from '@/features/quiz/series';
+import { playQuiz, QUIZ_ROUTES, resetQuizProgress } from '@/test/quiz';
 import { renderRoutes } from '@/test/routes';
-import { Text } from '@/components/text';
 
-const QUIZ_ROUTES = {
-  index: () => <Text>Accueil</Text>,
-  'quiz/index': QuizIntroRoute,
-  'quiz/questions': QuizQuestionsRoute,
-  'quiz/result': QuizResultRoute,
-};
+beforeEach(() => resetQuizProgress());
 
-type User = ReturnType<typeof userEvent.setup>;
-
-/** The question on the screen: many sign questions share their text, so the game tells which. */
-function shownQuestion(): QuizQuestion {
-  const { order, index } = useQuizStore.getState();
-  const question = QUIZ_QUESTIONS.find((item) => item.id === order[index]);
-  if (!question || screen.queryAllByText(question.question).length === 0) {
-    throw new Error('No question of QUIZ_QUESTIONS is on the screen');
-  }
-  return question;
-}
-
-/** Answers the questions of the game, the first `rightCount` right and the others wrong; returns the order. */
-async function playQuiz(user: User, rightCount: number): Promise<string[]> {
-  const order: string[] = [];
-  for (let index = 1; index <= QUIZ_ROUND; index += 1) {
-    await screen.findByText(`Question ${index} sur ${QUIZ_ROUND}`);
-    const question = shownQuestion();
-    order.push(question.id);
-    const answer = question.answers.find((item) => item.correct === index <= rightCount);
-    await user.press(screen.getByRole('button', { name: answer?.label }));
-    await user.press(
-      screen.getByRole('button', {
-        name: index < QUIZ_ROUND ? 'Question suivante' : 'Voir mon résultat',
-      }),
-    );
-  }
-  return order;
-}
-
-async function startQuiz() {
+async function startSeries(id: number) {
   const user = userEvent.setup();
   const router = await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
-  await user.press(screen.getByRole('button', { name: 'Commencer' }));
+  const series = QUIZ_SERIES.find((item) => item.id === id)!;
+  await user.press(
+    screen.getByRole('button', { name: new RegExp(`Série ${id}.*${series.title}`) }),
+  );
+  await user.press(await screen.findByRole('button', { name: 'Passer au quiz' }));
   return { user, router };
 }
 
 describe('11. Highway code — QuizResultScreen', () => {
-  describe('says "4 / 5 · Très bien, vous connaissez la route !" depending on the score', () => {
-    it('says "8 / 10" and "Très bien, vous connaissez la route !" after 8 right answers', async () => {
-      const { user, router } = await startQuiz();
+  describe('says the score of the series and whether it is passed (6 / 8)', () => {
+    it('says "7 / 8" and "Série 1 réussie !" after 7 right answers, and keeps the stars', async () => {
+      const { user, router } = await startSeries(1);
 
-      await playQuiz(user, 8);
+      await playQuiz(user, 7);
 
-      expect(await screen.findByText('8 / 10')).toBeOnTheScreen();
-      expect(screen.getByText('Très bien, vous connaissez la route !')).toBeOnTheScreen();
+      expect(await screen.findByText('7 / 8')).toBeOnTheScreen();
+      expect(screen.getByText('Série 1 réussie !')).toBeOnTheScreen();
+      expect(screen.getByLabelText('2 étoiles sur 3')).toBeOnTheScreen();
       expect(router.getPathname()).toBe('/quiz/result');
+      expect(useQuizProgressStore.getState().best).toEqual({ 1: 7 });
     });
 
-    it('says "4 / 10" and "Encore un petit effort" after 4 right answers', async () => {
-      const { user } = await startQuiz();
+    it('says "5 / 8" and "Encore un petit effort" after 5 right answers', async () => {
+      const { user } = await startSeries(1);
 
-      await playQuiz(user, 4);
+      await playQuiz(user, 5);
 
-      expect(await screen.findByText('4 / 10')).toBeOnTheScreen();
+      expect(await screen.findByText('5 / 8')).toBeOnTheScreen();
       expect(screen.getByText('Encore un petit effort')).toBeOnTheScreen();
-      expect(screen.queryByText('Très bien, vous connaissez la route !')).not.toBeOnTheScreen();
+      expect(screen.queryByText(/réussie/)).not.toBeOnTheScreen();
     });
 
     it.each([
-      [5, 'Très bien, vous connaissez la route !'],
-      [4, 'Très bien, vous connaissez la route !'],
-      [3, 'Encore un petit effort'],
-      [0, 'Encore un petit effort'],
-    ])('gives the message of a score of %i / 5', (score, message) => {
-      expect(quizResultMessage(score, 5)).toBe(message);
+      [8, 3, false, 'Série 3 réussie !'],
+      [6, 3, false, 'Série 3 réussie !'],
+      [5, 3, false, 'Encore un petit effort'],
+      [0, 3, false, 'Encore un petit effort'],
+      [8, 5, true, 'Bravo, vous avez fini les 5 séries !'],
+    ])('gives the title of %i / 8 in series %i (all done: %s)', (score, series, allDone, title) => {
+      expect(quizResultTitle(score, QUIZ_ROUND, series, allDone)).toBe(title);
     });
 
     it('counts the right answers', () => {
@@ -95,50 +66,74 @@ describe('11. Highway code — QuizResultScreen', () => {
     });
   });
 
-  describe("offers Recommencer and Retour à l'accueil", () => {
-    it('"Retour à l\'accueil" goes to the home screen', async () => {
-      const { user, router } = await startQuiz();
+  describe('leads to the next series once passed', () => {
+    it('"Série suivante" opens the lesson of series 2', async () => {
+      const { user, router } = await startSeries(1);
       await playQuiz(user, QUIZ_ROUND);
 
-      await user.press(await screen.findByRole('button', { name: "Retour à l'accueil" }));
+      await user.press(await screen.findByRole('button', { name: 'Série suivante' }));
 
-      expect(await screen.findByText('Accueil')).toBeOnTheScreen();
-      expect(router.getPathname()).toBe('/');
+      expect(await screen.findByText('Série 2 · Leçon')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/quiz/lesson');
     });
 
-    it('"Recommencer" starts again at question 1 with a new score', async () => {
-      const { user } = await startQuiz();
-      await playQuiz(user, 1);
-
-      await user.press(await screen.findByRole('button', { name: 'Recommencer' }));
+    it('says the 5 series are done after the last one', async () => {
+      for (const series of QUIZ_SERIES.slice(0, 4)) {
+        useQuizProgressStore.getState().record(series.id, 8);
+      }
+      const { user } = await startSeries(5);
       await playQuiz(user, QUIZ_ROUND);
 
-      expect(await screen.findByText(`${QUIZ_ROUND} / ${QUIZ_ROUND}`)).toBeOnTheScreen();
+      expect(await screen.findByText('Bravo, vous avez fini les 5 séries !')).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Série suivante' })).not.toBeOnTheScreen();
     });
   });
 
-  describe('"Recommencer" asks the questions in another order', () => {
-    it('asks other questions, or another order, after "Recommencer"', async () => {
-      const { user } = await startQuiz();
-      const first = await playQuiz(user, QUIZ_ROUND);
+  describe('offers to read the lesson again when the series is not passed', () => {
+    it('"Revoir la leçon" opens the lesson of the same series', async () => {
+      const { user } = await startSeries(3);
+      await playQuiz(user, 2);
 
-      await user.press(await screen.findByRole('button', { name: 'Recommencer' }));
-      const second = await playQuiz(user, QUIZ_ROUND);
+      await user.press(await screen.findByRole('button', { name: 'Revoir la leçon' }));
 
-      expect(second).toHaveLength(QUIZ_ROUND);
-      expect(second).not.toEqual(first);
+      expect(await screen.findByText('Série 3 · Leçon')).toBeOnTheScreen();
+      expect(screen.getByText(/À retenir 1 sur/)).toBeOnTheScreen();
     });
 
-    it('draws a new game of different questions from the whole bank at each start', () => {
-      const ids = new Set(QUIZ_QUESTIONS.map((question) => question.id));
+    it('"Toutes les séries" goes back to the list, with the score of the series', async () => {
+      const { user, router } = await startSeries(3);
+      await playQuiz(user, 2);
+
+      await user.press(await screen.findByRole('button', { name: 'Toutes les séries' }));
+
+      expect(await screen.findByLabelText(`Série 3 : 2 / ${QUIZ_ROUND}, 0 étoile sur 3`)).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/quiz');
+    });
+  });
+
+  describe('"Refaire le quiz" asks the questions of the series again, in another order', () => {
+    it('starts again at question 1 with a new score and keeps the best one', async () => {
+      const { user } = await startSeries(1);
+      await playQuiz(user, QUIZ_ROUND);
+
+      await user.press(await screen.findByRole('button', { name: 'Refaire le quiz' }));
+      await playQuiz(user, 1);
+
+      expect(await screen.findByText(`1 / ${QUIZ_ROUND}`)).toBeOnTheScreen();
+      expect(screen.getByText(`${QUIZ_ROUND}/${QUIZ_ROUND}`)).toBeOnTheScreen();
+      expect(useQuizProgressStore.getState().best).toEqual({ 1: QUIZ_ROUND });
+    });
+
+    it('draws a new set of 8 questions of the series at each start', () => {
+      const series = QUIZ_SERIES[0]!;
 
       let previous: readonly string[] = [];
       for (let round = 0; round < 10; round += 1) {
-        useQuizStore.getState().start();
+        useQuizStore.getState().start(series.id);
         const { order } = useQuizStore.getState();
         expect(order).toHaveLength(QUIZ_ROUND);
         expect(new Set(order).size).toBe(QUIZ_ROUND);
-        expect(order.every((id) => ids.has(id))).toBe(true);
+        expect(order.every((id) => series.questionIds.includes(id))).toBe(true);
         expect(order).not.toEqual(previous);
         previous = order;
       }
@@ -147,7 +142,7 @@ describe('11. Highway code — QuizResultScreen', () => {
 
   describe('keeps the answers of the game', () => {
     it('keeps the first answer of a question and starts with no answer', () => {
-      useQuizStore.getState().start();
+      useQuizStore.getState().start(1);
       const [firstId] = useQuizStore.getState().order;
       const question = QUIZ_QUESTIONS.find((item) => item.id === firstId);
       const [one, two] = question?.answers ?? [];
