@@ -1,4 +1,4 @@
-import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import { http } from 'msw';
 import { Linking } from 'react-native';
 
@@ -626,6 +626,8 @@ describe('1. Opening and visitor home — HomeScreen', () => {
 });
 
 describe('« Nouvelles voitures »: the 5 latest cars of GoO (Shallmar, 6/12, variante A)', () => {
+  afterEach(() => setSignedOut());
+
   function latest(cars: ReturnType<typeof makeLatestVehicle>[]) {
     server.use(http.get(api('/vehicles/latest'), () => ok(cars)));
   }
@@ -692,6 +694,20 @@ describe('« Nouvelles voitures »: the 5 latest cars of GoO (Shallmar, 6/12, va
 
     expect(await screen.findByRole('header', { name: 'Nouvelles voitures' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /Suzuki Swift/ })).toBeOnTheScreen();
+  });
+
+  it('asks again when the visitor signs in, so their own cars go away', async () => {
+    latest(CARS);
+    rentalsOfApi(makeRentals());
+    await renderRoutes(HOME_ROUTES);
+    await screen.findByRole('header', { name: 'Nouvelles voitures' });
+    expect(requestsTo(requests, 'GET', '/vehicles/latest')).toHaveLength(1);
+
+    await act(async () => {
+      setSignedIn();
+    });
+
+    await waitFor(() => expect(requestsTo(requests, 'GET', '/vehicles/latest')).toHaveLength(2));
   });
 
   it('shows 5 cars at most', async () => {
