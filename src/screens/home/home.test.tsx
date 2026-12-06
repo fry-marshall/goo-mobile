@@ -5,14 +5,14 @@ import { Linking } from 'react-native';
 import HomeRoute from '@/app/(public)/index';
 import type { UserRentalsResponseDto } from '@/api/generated/model';
 import { formatAmount, formatSignedAmount } from '@/lib/format';
-import { api, ok } from '@/test/envelope';
+import { api, fail, ok } from '@/test/envelope';
 import {
   makeOwnerRental,
   makePaidRenterRental,
   makeRenterRental,
   makeRentals,
 } from '@/test/factories/rental';
-import { makeSearch } from '@/test/factories/vehicle';
+import { makeLatestVehicle, makeSearch } from '@/test/factories/vehicle';
 import { requestsTo, renderRoutes, setSignedIn, setSignedOut, trackRequests } from '@/test/routes';
 import { server } from '@/test/server';
 import { Text } from '@/components/text';
@@ -64,6 +64,8 @@ const Location = jest.requireMock<LocationMock>('expo-location');
 
 const requests = trackRequests();
 
+const HELP = "Besoin d'aide ? Écrire à GoO";
+
 const HOME_ROUTES = {
   index: HomeRoute,
   phone: () => <Text>Votre numéro</Text>,
@@ -72,6 +74,7 @@ const HOME_ROUTES = {
   'rentals/index': () => <Text>Mes locations</Text>,
   'location-intro': () => <Text>Position</Text>,
   'account/index': () => <Text>Mon compte</Text>,
+  'cars/[id]': () => <Text>Fiche voiture</Text>,
 };
 
 const SWIFT = {
@@ -212,13 +215,19 @@ describe('1. Opening and visitor home — HomeScreen', () => {
     });
   });
 
-  describe('for a visitor, shows the rounds Se connecter, Code de la route and Aide', () => {
-    it('shows Se connecter, Code de la route and Aide', async () => {
+  describe('for a visitor, shows the rounds Se connecter and Code de la route', () => {
+    it('shows Se connecter and Code de la route, no "Aide" round (Shallmar, 6/12)', async () => {
       await renderRoutes(HOME_ROUTES);
 
       expect(await screen.findByRole('button', { name: 'Se connecter' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Code de la route' })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'Aide' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Aide' })).not.toBeOnTheScreen();
+    });
+
+    it('offers "Besoin d\'aide ? Écrire à GoO" at the bottom instead', async () => {
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByRole('button', { name: HELP })).toBeOnTheScreen();
     });
 
     it('never shows a visitor a button that needs an account', async () => {
@@ -257,14 +266,14 @@ describe('1. Opening and visitor home — HomeScreen', () => {
     });
   });
 
-  describe('"Aide" opens WhatsApp, or the browser when WhatsApp is not installed', () => {
+  describe('"Écrire à GoO" opens WhatsApp, or the browser when WhatsApp is not installed', () => {
     it('opens WhatsApp when it is installed', async () => {
       jest.spyOn(Linking, 'canOpenURL').mockResolvedValue(true);
       const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
       const user = userEvent.setup();
       await renderRoutes(HOME_ROUTES);
 
-      await user.press(await screen.findByRole('button', { name: 'Aide' }));
+      await user.press(await screen.findByRole('button', { name: HELP }));
 
       expect(openURL).toHaveBeenCalledTimes(1);
       expect(openURL.mock.calls[0]?.[0]).toBe('whatsapp://send?phone=2250170959928');
@@ -276,7 +285,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       const user = userEvent.setup();
       await renderRoutes(HOME_ROUTES);
 
-      await user.press(await screen.findByRole('button', { name: 'Aide' }));
+      await user.press(await screen.findByRole('button', { name: HELP }));
 
       expect(openURL).toHaveBeenCalledTimes(1);
       expect(openURL.mock.calls[0]?.[0]).toBe('https://wa.me/2250170959928');
@@ -595,6 +604,16 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(within(request).getByText('À répondre')).toHaveStyle({ color: '#B3261E' });
     });
 
+    it('shows no "Aide" round nor help line: help is in Mon compte (Shallmar, 6/12)', async () => {
+      rentalsOfApi(makeRentals());
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByRole('button', { name: /^Locations/ })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'Aide' })).not.toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: HELP })).not.toBeOnTheScreen();
+    });
+
     it('says "Vos locations s\'afficheront ici." without any rental', async () => {
       rentalsOfApi(makeRentals());
 
@@ -603,6 +622,140 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(await screen.findByText("Vos locations s'afficheront ici.")).toBeOnTheScreen();
       expect(screen.queryByRole('header', { name: 'À faire' })).not.toBeOnTheScreen();
     });
+  });
+});
+
+describe('« Nouvelles voitures »: the 5 latest cars of GoO (Shallmar, 6/12, variante A)', () => {
+  function latest(cars: ReturnType<typeof makeLatestVehicle>[]) {
+    server.use(http.get(api('/vehicles/latest'), () => ok(cars)));
+  }
+
+  const CARS = [
+    makeLatestVehicle({
+      id: 'v1',
+      brand: 'Toyota',
+      model: 'Corolla',
+      area: 'Cocody',
+      daily_price: 25000,
+    }),
+    makeLatestVehicle({
+      id: 'v2',
+      brand: 'Hyundai',
+      model: 'Tucson',
+      area: 'Marcory',
+      daily_price: 35000,
+    }),
+    makeLatestVehicle({
+      id: 'v3',
+      brand: 'Kia',
+      model: 'Picanto',
+      area: 'Yopougon',
+      daily_price: 15000,
+    }),
+    makeLatestVehicle({
+      id: 'v4',
+      brand: 'Toyota',
+      model: 'Prado',
+      area: 'Plateau',
+      daily_price: 60000,
+    }),
+    makeLatestVehicle({
+      id: 'v5',
+      brand: 'Suzuki',
+      model: 'Swift',
+      area: 'Riviera',
+      daily_price: 20000,
+    }),
+  ];
+
+  it('shows the 5 cars to a visitor: name, area and price per day', async () => {
+    latest(CARS);
+
+    await renderRoutes(HOME_ROUTES);
+
+    expect(await screen.findByRole('header', { name: 'Nouvelles voitures' })).toBeOnTheScreen();
+    expect(requestsTo(requests, 'GET', '/vehicles/latest')).not.toHaveLength(0);
+    const corolla = screen.getByRole('button', { name: /Toyota Corolla/ });
+    expect(within(corolla).getByText('Cocody')).toBeOnTheScreen();
+    expect(within(corolla).getByText(`${formatAmount(25000)} / jour`)).toBeOnTheScreen();
+    for (const name of [/Hyundai Tucson/, /Kia Picanto/, /Toyota Prado/, /Suzuki Swift/]) {
+      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    }
+  });
+
+  it('shows them to a signed-in user too', async () => {
+    setSignedIn();
+    rentalsOfApi(makeRentals());
+    latest(CARS);
+
+    await renderRoutes(HOME_ROUTES);
+
+    expect(await screen.findByRole('header', { name: 'Nouvelles voitures' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /Suzuki Swift/ })).toBeOnTheScreen();
+  });
+
+  it('shows 5 cars at most', async () => {
+    latest([...CARS, makeLatestVehicle({ id: 'v6', brand: 'Renault', model: 'Duster' })]);
+
+    await renderRoutes(HOME_ROUTES);
+
+    await screen.findByRole('header', { name: 'Nouvelles voitures' });
+    expect(screen.queryByRole('button', { name: /Renault Duster/ })).not.toBeOnTheScreen();
+  });
+
+  it('shows the price with driver when the car has no price without driver', async () => {
+    latest([makeLatestVehicle({ id: 'v1', daily_price: null, daily_price_driver: 45000 })]);
+
+    await renderRoutes(HOME_ROUTES);
+
+    const car = await screen.findByRole('button', { name: /Toyota Corolla/ });
+    expect(within(car).getByText(`${formatAmount(45000)} / jour`)).toBeOnTheScreen();
+  });
+
+  it('touching a car opens its page', async () => {
+    latest(CARS);
+    const user = userEvent.setup();
+    const router = await renderRoutes(HOME_ROUTES);
+
+    await user.press(await screen.findByRole('button', { name: /Hyundai Tucson/ }));
+
+    expect(await screen.findByText('Fiche voiture')).toBeOnTheScreen();
+    expect(router.getPathname()).toBe('/cars/v2');
+  });
+
+  it('"Tout voir" opens the choice of the day, as "Trouver une voiture"', async () => {
+    latest(CARS);
+    const user = userEvent.setup();
+    const router = await renderRoutes(HOME_ROUTES);
+
+    await user.press(await screen.findByRole('button', { name: 'Tout voir' }));
+
+    expect(router.getPathname()).toBe('/search/when');
+  });
+
+  it('shows nothing when GoO has no car yet', async () => {
+    latest([]);
+
+    await renderRoutes(HOME_ROUTES);
+
+    await screen.findByRole('button', { name: 'Se connecter' });
+    await waitFor(() =>
+      expect(requestsTo(requests, 'GET', '/vehicles/latest')).not.toHaveLength(0),
+    );
+    expect(screen.queryByRole('header', { name: 'Nouvelles voitures' })).not.toBeOnTheScreen();
+  });
+
+  it('shows no error when the cars cannot be loaded: the rest of the home stays', async () => {
+    server.use(http.get(api('/vehicles/latest'), () => fail(500, 'Erreur')));
+
+    await renderRoutes(HOME_ROUTES);
+
+    await screen.findByRole('button', { name: 'Se connecter' });
+    await waitFor(() =>
+      expect(requestsTo(requests, 'GET', '/vehicles/latest')).not.toHaveLength(0),
+    );
+    expect(screen.queryByRole('header', { name: 'Nouvelles voitures' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
   });
 });
 
@@ -617,20 +770,13 @@ describe('the rounds of the home screen, 4 per line as in the prototype', () => 
         (round) => round.label,
       );
 
-    expect(labels(false)).toEqual([
-      'Louer',
-      'Locations',
-      'Mes voitures',
-      'Code de la route',
-      'Aide',
-    ]);
+    expect(labels(false)).toEqual(['Louer', 'Locations', 'Mes voitures', 'Code de la route']);
     expect(labels(true)).toEqual([
       'Louer',
       'Mes voitures',
       'Locations',
       'Mes gains',
       'Code de la route',
-      'Aide',
     ]);
   });
 

@@ -92,6 +92,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/features/home/rentals-round-count.ts`           | feature |
 | `src/features/home/use-free-vehicles-count.ts`       | feature |
 | `src/features/home/use-home-rentals.ts`              | feature |
+| `src/features/home/use-latest-vehicles.ts`           | feature |
 | `src/features/location/use-device-location.ts`       | feature |
 | `src/features/monitoring/monitoring.ts`              | feature |
 | `src/features/monitoring/monitoring.test.ts`         | test    |
@@ -104,6 +105,7 @@ Opening (splash, location), visitor and signed-in home: banner, action rounds, r
 | `src/screens/home/home-panel.tsx`                    | screen  |
 | `src/screens/home/home.test.tsx`                     | test    |
 | `src/screens/home/index.tsx`                         | screen  |
+| `src/screens/home/latest-cars.tsx`                   | screen  |
 | `src/screens/home/rental-sections.tsx`               | screen  |
 | `src/screens/location-intro/index.tsx`               | screen  |
 | `src/screens/location-intro/location-intro.test.tsx` | test    |

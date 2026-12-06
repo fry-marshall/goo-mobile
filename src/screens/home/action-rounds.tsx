@@ -2,7 +2,6 @@ import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
-import { openGooWhatsApp } from '@/lib/links';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
 import { Text } from '@/components/text';
 
@@ -39,11 +38,6 @@ export function rounds({
     icon: 'road' as IconName,
     onPress: go('/quiz'),
   };
-  const help: Round = {
-    label: 'Aide',
-    icon: 'help' as IconName,
-    onPress: () => void openGooWhatsApp(),
-  };
   const list: Round[] = showRent ? [rent] : [];
   if (!isSignedIn) {
     return [
@@ -54,7 +48,6 @@ export function rounds({
         onPress: go('/phone'),
       },
       quiz,
-      help,
     ];
   }
   const cars: Round = { label: 'Mes voitures', icon: 'car' as IconName, onPress: go('/vehicles') };
@@ -65,14 +58,14 @@ export function rounds({
     onPress: go('/rentals'),
   };
   // Prototype: an owner sees « Mes voitures » first, then « Mes gains »; a renter « Locations » first.
-  if (!hasVehicles) return [...list, rentals, cars, quiz, help];
+  // No « Aide » round (Shallmar, 6/12): help is in Mon compte, and a line at the bottom for a visitor.
+  if (!hasVehicles) return [...list, rentals, cars, quiz];
   return [
     ...list,
     cars,
     rentals,
     { label: 'Mes gains', icon: 'wallet' as IconName, onPress: go('/earnings') },
     quiz,
-    help,
   ];
 }
 

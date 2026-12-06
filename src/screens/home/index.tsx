@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -8,6 +8,7 @@ import { usePullToRefresh } from '@/components/pull-to-refresh';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { Skeleton } from '@/components/skeleton';
+import { Text } from '@/components/text';
 import { displayName } from '@/features/account/display-name';
 import { useMe } from '@/features/account/use-me';
 import { getErrorMessage } from '@/features/errors/messages';
@@ -16,13 +17,16 @@ import { groupRentals } from '@/features/home/rental-groups';
 import { rentalsRoundCount } from '@/features/home/rentals-round-count';
 import { useFreeVehiclesCount } from '@/features/home/use-free-vehicles-count';
 import { useHomeRentals } from '@/features/home/use-home-rentals';
+import { useLatestVehicles } from '@/features/home/use-latest-vehicles';
 import { useDeviceLocation } from '@/features/location/use-device-location';
 import { useSessionStore } from '@/features/session/session-store';
+import { openGooWhatsApp } from '@/lib/links';
 import { ActionRounds } from '@/screens/home/action-rounds';
 import { HomeBanner } from '@/screens/home/home-banner';
 import { HomeHeader } from '@/screens/home/home-header';
+import { LatestCars } from '@/screens/home/latest-cars';
 import { RentalSections } from '@/screens/home/rental-sections';
-import { colors, spacing } from '@/theme';
+import { colors, fontSize, sizes, spacing } from '@/theme';
 
 export function HomeScreen() {
   const refreshControl = usePullToRefresh();
@@ -33,6 +37,7 @@ export function HomeScreen() {
   const freeCars = useFreeVehiclesCount(location, countReady);
   const rentals = useHomeRentals(isSignedIn);
   const me = useMe(isSignedIn);
+  const latestCars = useLatestVehicles();
   const insets = useSafeAreaInsets();
 
   // Back on the home screen, the count and the rentals are asked again: a car may have gone
@@ -40,6 +45,7 @@ export function HomeScreen() {
   const firstFocus = useRef(true);
   const { refetch: refetchFreeCars } = freeCars;
   const { refetch: refetchRentals } = rentals;
+  const { refetch: refetchLatestCars } = latestCars;
   useFocusEffect(
     useCallback(() => {
       if (firstFocus.current) {
@@ -48,7 +54,8 @@ export function HomeScreen() {
       }
       if (countReady) void refetchFreeCars();
       if (isSignedIn) void refetchRentals();
-    }, [countReady, isSignedIn, refetchFreeCars, refetchRentals]),
+      void refetchLatestCars();
+    }, [countReady, isSignedIn, refetchFreeCars, refetchRentals, refetchLatestCars]),
   );
 
   const { banner, otherRentalsCount, others } = pickHomeBanner(rentals.data, {
@@ -127,7 +134,24 @@ export function HomeScreen() {
             hasVehicles={me.data?.has_vehicles ?? false}
           />
         )}
+        {/* The latest cars on GoO, under the rounds (Shallmar, 6/12, variante A). Hidden while
+            loading, empty or failed: the rest of the home screen does not depend on them. */}
+        {rentalsLoading ? null : <LatestCars cars={latestCars.data ?? []} />}
         <View>{renderRentals()}</View>
+        {isSignedIn ? null : (
+          // No « Aide » round any more: a visitor has no Mon compte, so help stays here.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Besoin d'aide ? Écrire à GoO"
+            onPress={() => void openGooWhatsApp()}
+            style={styles.help}
+          >
+            <Text style={styles.helpText}>
+              {"Besoin d'aide ? "}
+              <Text style={styles.helpLink}>Écrire à GoO</Text>
+            </Text>
+          </Pressable>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -138,4 +162,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.xl, gap: spacing.xl },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end' },
   panel: { marginHorizontal: -spacing.xl, marginTop: -spacing.xl },
+  help: { minHeight: sizes.touchTarget, alignItems: 'center', justifyContent: 'center' },
+  helpText: { fontSize: fontSize.small, color: colors.textMuted, textAlign: 'center' },
+  helpLink: { fontWeight: '700', color: colors.link },
 });
