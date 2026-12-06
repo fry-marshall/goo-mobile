@@ -37,7 +37,10 @@ export function HomeScreen() {
   const freeCars = useFreeVehiclesCount(location, countReady);
   const rentals = useHomeRentals(isSignedIn);
   const me = useMe(isSignedIn);
-  const latestCars = useLatestVehicles();
+  const account = useSessionStore((state) =>
+    state.status === 'signedIn' ? (state.profile?.phone ?? 'signedIn') : null,
+  );
+  const latestCars = useLatestVehicles(account);
   const insets = useSafeAreaInsets();
 
   // Back on the home screen, the count and the rentals are asked again: a car may have gone
