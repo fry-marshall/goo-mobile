@@ -79,7 +79,13 @@ function CarCard({ car }: { car: VehicleListItemResponseDto }) {
       <Text style={styles.name} numberOfLines={1}>
         {name}
       </Text>
-      {priceText ? <Text style={styles.price}>{priceText}</Text> : null}
+      {price === null ? null : (
+        // Maquette: the amount bold, « / jour » thinner and grey.
+        <Text style={styles.price}>
+          {formatAmount(price)}
+          <Text style={styles.perDay}> / jour</Text>
+        </Text>
+      )}
     </Pressable>
   );
 }
@@ -112,4 +118,5 @@ const styles = StyleSheet.create({
   chipText: { fontSize: fontSize.caption, fontWeight: '700', color: colors.text },
   name: { fontSize: fontSize.sub, fontWeight: '700', color: colors.text },
   price: { fontSize: fontSize.small, fontWeight: '700', color: colors.text },
+  perDay: { fontWeight: '500', color: colors.textMuted },
 });
