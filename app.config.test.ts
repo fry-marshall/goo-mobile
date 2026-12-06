@@ -18,10 +18,10 @@ describe('app config', () => {
     expect(config.android?.package).toBe(identifier);
   });
 
-  it('is version 2.0.0 in every variant', () => {
-    expect(APP_VERSION).toBe('2.0.0');
+  it('is version 1.0.0 in every variant (Shallmar, 5/12)', () => {
+    expect(APP_VERSION).toBe('1.0.0');
     for (const variant of ['development', 'staging', 'production']) {
-      expect(buildConfig({}, { APP_VARIANT: variant }).version).toBe('2.0.0');
+      expect(buildConfig({}, { APP_VARIANT: variant }).version).toBe('1.0.0');
     }
   });
 
