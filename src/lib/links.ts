@@ -1,8 +1,8 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
-// GoO's WhatsApp, +225 01 70 95 99 28 (Shallmar, 2/12). EXPO_PUBLIC_GOO_WHATSAPP may override it.
-export const GOO_WHATSAPP = '2250170959928';
+// GoO's WhatsApp, +225 07 15 36 70 84 (Shallmar, 7/12). EXPO_PUBLIC_GOO_WHATSAPP may override it.
+export const GOO_WHATSAPP = '2250715367084';
 
 function gooWhatsAppNumber(): string {
   return (process.env.EXPO_PUBLIC_GOO_WHATSAPP ?? '').replace(/\D/g, '') || GOO_WHATSAPP;
