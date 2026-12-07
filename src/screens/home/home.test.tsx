@@ -276,7 +276,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       await user.press(await screen.findByRole('button', { name: HELP }));
 
       expect(openURL).toHaveBeenCalledTimes(1);
-      expect(openURL.mock.calls[0]?.[0]).toBe('whatsapp://send?phone=2250170959928');
+      expect(openURL.mock.calls[0]?.[0]).toBe('whatsapp://send?phone=2250715367084');
     });
 
     it('opens the browser on wa.me when WhatsApp is not installed', async () => {
@@ -288,7 +288,7 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       await user.press(await screen.findByRole('button', { name: HELP }));
 
       expect(openURL).toHaveBeenCalledTimes(1);
-      expect(openURL.mock.calls[0]?.[0]).toBe('https://wa.me/2250170959928');
+      expect(openURL.mock.calls[0]?.[0]).toBe('https://wa.me/2250715367084');
     });
   });
 
