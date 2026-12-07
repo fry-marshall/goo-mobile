@@ -37,7 +37,11 @@ function SeriesRow({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Série ${series.id}, ${series.title}`}
+      accessibilityLabel={
+        state
+          ? `Série ${series.id}, ${series.title}, ${passed ? 'réussie' : `${best} / ${QUIZ_ROUND}`}, ${starsLabel(stars)}`
+          : `Série ${series.id}, ${series.title}`
+      }
       onPress={() => openLesson(series.id)}
       style={[styles.row, next ? styles.rowNext : null]}
     >
