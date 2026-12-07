@@ -100,6 +100,18 @@ describe('11. Highway code — QuizResultScreen', () => {
       expect(screen.getByText(/À retenir 1 sur/)).toBeOnTheScreen();
     });
 
+    it('"Retour" on the lesson opened again goes back to the list at the first tap', async () => {
+      const { user, router } = await startSeries(3);
+      await playQuiz(user, 2);
+      await user.press(await screen.findByRole('button', { name: 'Revoir la leçon' }));
+      await screen.findByText('Série 3 · Leçon');
+
+      await user.press(screen.getByRole('button', { name: 'Retour' }));
+
+      expect(await screen.findByText('Code de la route')).toBeOnTheScreen();
+      expect(router.getPathname()).toBe('/quiz');
+    });
+
     it('"Toutes les séries" goes back to the list, with the score of the series', async () => {
       const { user, router } = await startSeries(3);
       await playQuiz(user, 2);

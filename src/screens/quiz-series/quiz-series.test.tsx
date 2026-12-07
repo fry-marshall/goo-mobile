@@ -81,6 +81,24 @@ describe('11. Highway code — QuizSeriesScreen', () => {
     expect(screen.getByRole('button', { name: 'Continuer : série 2' })).toBeOnTheScreen();
   });
 
+  it('says the state of each series to the screen reader on the row itself', async () => {
+    useQuizProgressStore.getState().record(1, 8);
+    useQuizProgressStore.getState().record(2, 5);
+    await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
+
+    expect(
+      screen.getByRole('button', {
+        name: 'Série 1, Les panneaux de danger, réussie, 3 étoiles sur 3',
+      }),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', {
+        name: `Série 2, Les panneaux d’interdiction, ${'5'} / ${QUIZ_ROUND}, 1 étoile sur 3`,
+      }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Série 3, Les panneaux bleus' })).toBeOnTheScreen();
+  });
+
   it('offers to go over everything again once the 5 series are passed', async () => {
     for (const series of QUIZ_SERIES) useQuizProgressStore.getState().record(series.id, 7);
     await renderRoutes(QUIZ_ROUTES, { initialUrl: '/quiz' });
