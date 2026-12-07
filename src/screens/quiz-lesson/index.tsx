@@ -45,7 +45,9 @@ export function QuizLessonScreen() {
   function startQuiz() {
     if (!series) return;
     start(series.id);
-    router.push('/quiz/questions');
+    // Replace, not push: the result opens a lesson again in its place, and « Retour » must lead
+    // back to the list, never to an older copy of the same lesson.
+    router.replace('/quiz/questions');
   }
 
   return (
