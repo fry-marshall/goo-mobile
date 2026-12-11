@@ -23,6 +23,7 @@ npm run lint         # expo lint (eslint-config-expo + prettier)
 npm test             # jest-expo + React Native Testing Library
 npm run e2e          # Maestro flows in .maestro/, on a development build
 npm run api:gen      # Orval client from goo-api's OpenAPI document into src/api/generated
+npm run build:android:prod   # local builds on the Mac (also :staging, build:ios:*), see docs/build-android-production.md
 npx expo install <package>   # never plain npm install: versions must match the SDK
 ```
 
