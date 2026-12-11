@@ -20,13 +20,22 @@ Le .aab de Google Play se construit sur le Mac (SDK Android + Java 17), pas avec
 ## À chaque version
 
 ```sh
-APP_VARIANT=production \
-EXPO_PUBLIC_API_URL=https://api.goo.rentals \
-GOOGLE_SERVICES_JSON=/chemin/vers/google-services.json \
-npx expo prebuild -p android --clean
-
-cd android && ./gradlew bundleRelease
+npm run build:android:prod
 ```
+
+Le script (`scripts/build.js`) fait le `expo prebuild` avec `APP_VARIANT=production`,
+l'API `https://api.goo.rentals` et `../goo-app/android/app/google-services.json`, puis
+`./gradlew bundleRelease`. Il s'arrête avant si la clé d'upload manque dans
+`~/.gradle/gradle.properties` (on peut aussi la passer : `npm run build:android:prod -- -PGOO_UPLOAD_STORE_FILE=...`).
+Un autre fichier Firebase : `GOOGLE_SERVICES_JSON=/chemin npm run build:android:prod`.
+
+Autres commandes :
+
+- `npm run build:android:staging` : APK de staging (`rentals.goo.app.staging`, API `https://goo-api.mfry.io`),
+  avec `GOOGLE_SERVICES_JSON=` le fichier Firebase de l'app staging (obligatoire).
+- `npm run build:ios:prod` / `npm run build:ios:staging` : prépare le projet iOS et ouvre Xcode ;
+  la signature et l'envoi se font dans Xcode (Product > Archive, puis Distribute App).
+  En staging, `GOOGLE_SERVICE_INFO_PLIST=` le fichier Firebase de l'app staging.
 
 Le fichier sort dans `android/app/build/outputs/bundle/release/app-release.aab`.
 
