@@ -1,5 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const withReleaseSigning = require('./plugins/with-release-signing');
+
 export const APP_VERSION = '1.0.0';
 export const BASE_IDENTIFIER = 'rentals.goo.app';
 
@@ -131,4 +134,6 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
   };
 }
 
-export default ({ config }: ConfigContext): ExpoConfig => buildConfig(config, process.env);
+// Local release builds are signed with the Play upload key; the key stays outside the repo.
+export default ({ config }: ConfigContext): ExpoConfig =>
+  withReleaseSigning(buildConfig(config, process.env));
