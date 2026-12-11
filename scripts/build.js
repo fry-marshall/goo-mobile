@@ -10,8 +10,10 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 
+// Staging is the store app (rentals.goo.app, production Firebase files) talking to the
+// staging API, like the eas.json `testflight` profile: no separate Firebase app to keep.
 const ENVIRONMENTS = {
-  staging: { variant: 'staging', apiUrl: 'https://goo-api.mfry.io' },
+  staging: { variant: 'production', apiUrl: 'https://goo-api.mfry.io' },
   prod: { variant: 'production', apiUrl: 'https://api.goo.rentals' },
 };
 
@@ -43,15 +45,7 @@ function planBuild({ platform, environment, env, exists, gradleProperties, extra
   if (!target) return { error: `Environnement inconnu « ${environment} » : staging ou prod.` };
 
   const firebaseVar = FIREBASE_VAR[platform];
-  const firebaseFile =
-    env[firebaseVar] || (environment === 'prod' ? path.resolve(ROOT, PROD_FIREBASE[platform]) : '');
-  if (!firebaseFile) {
-    return {
-      error:
-        `Le build ${environment} demande le fichier Firebase de son app : ` +
-        `${firebaseVar}=/chemin/vers/le/fichier npm run build:${platform}:${environment}`,
-    };
-  }
+  const firebaseFile = env[firebaseVar] || path.resolve(ROOT, PROD_FIREBASE[platform]);
   if (!exists(firebaseFile)) return { error: `Fichier Firebase introuvable : ${firebaseFile}` };
 
   const buildEnv = {

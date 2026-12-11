@@ -31,11 +31,12 @@ Un autre fichier Firebase : `GOOGLE_SERVICES_JSON=/chemin npm run build:android:
 
 Autres commandes :
 
-- `npm run build:android:staging` : APK de staging (`rentals.goo.app.staging`, API `https://goo-api.mfry.io`),
-  avec `GOOGLE_SERVICES_JSON=` le fichier Firebase de l'app staging (obligatoire).
+- `npm run build:android:staging` : APK de staging. C'est l'app du store (`rentals.goo.app`, fichiers Firebase
+  de prod) branchée sur l'API `https://goo-api.mfry.io`, comme le profil `testflight` : elle remplace l'app de
+  prod sur le téléphone.
 - `npm run build:ios:prod` / `npm run build:ios:staging` : prépare le projet iOS et ouvre Xcode ;
   la signature et l'envoi se font dans Xcode (Product > Archive, puis Distribute App).
-  En staging, `GOOGLE_SERVICE_INFO_PLIST=` le fichier Firebase de l'app staging.
+  Même règle en staging : app du store, API de staging.
 
 Le fichier sort dans `android/app/build/outputs/bundle/release/app-release.aab`.
 
