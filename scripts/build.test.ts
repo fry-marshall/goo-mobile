@@ -47,24 +47,22 @@ describe('planBuild', () => {
     expect(plan.steps[1].cmd).toEqual(['./gradlew', 'bundleRelease', ...args]);
   });
 
-  it('builds a staging APK against the staging API with its own Firebase file', () => {
-    const plan = planBuild({
-      ...base,
-      env: { GOOGLE_SERVICES_JSON: '/f/staging.json' },
-      platform: 'android',
-      environment: 'staging',
-    });
-    expect(plan.env).toEqual({
-      APP_VARIANT: 'staging',
-      EXPO_PUBLIC_API_URL: 'https://goo-api.mfry.io',
-      GOOGLE_SERVICES_JSON: '/f/staging.json',
-    });
+  it('builds a staging APK: the store app against the staging API', () => {
+    const plan = planBuild({ ...base, platform: 'android', environment: 'staging' });
+    expect(plan.env.APP_VARIANT).toBe('production');
+    expect(plan.env.EXPO_PUBLIC_API_URL).toBe('https://goo-api.mfry.io');
+    expect(plan.env.GOOGLE_SERVICES_JSON).toMatch(/goo-app\/android\/app\/google-services\.json$/);
     expect(plan.steps[1].cmd).toEqual(['./gradlew', 'assembleRelease']);
   });
 
-  it('asks for the staging Firebase file instead of using the production one', () => {
-    const plan = planBuild({ ...base, platform: 'android', environment: 'staging' });
-    expect(plan.error).toMatch(/GOOGLE_SERVICES_JSON=/);
+  it('uses another Firebase file when given one', () => {
+    const plan = planBuild({
+      ...base,
+      env: { GOOGLE_SERVICE_INFO_PLIST: '/f/other.plist' },
+      platform: 'ios',
+      environment: 'staging',
+    });
+    expect(plan.env.GOOGLE_SERVICE_INFO_PLIST).toBe('/f/other.plist');
   });
 
   it('stops when the Firebase file is missing', () => {
