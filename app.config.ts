@@ -2,8 +2,13 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const withReleaseSigning = require('./plugins/with-release-signing');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const buildNumberFile: { buildNumber: number } = require('./build-number.json');
 
 export const APP_VERSION = '1.0.0';
+// The stores' build number (iOS buildNumber, Android versionCode), one counter for both.
+// `npm run build:android:prod` and `build:ios:*` add 1 before building: commit the file after.
+export const BUILD_NUMBER = buildNumberFile.buildNumber;
 export const BASE_IDENTIFIER = 'rentals.goo.app';
 
 // Filled in once the project is linked with `eas init` (the id is public, not a secret).
@@ -50,7 +55,7 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       : { extra: { ...config.extra, appVariant: variant } }),
     ios: {
       bundleIdentifier: identifier,
-      buildNumber: '8',
+      buildNumber: String(BUILD_NUMBER),
       supportsTablet: false,
       // "Aide" checks that WhatsApp is installed before opening it.
       infoPlist: {
@@ -65,6 +70,7 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
     },
     android: {
       package: identifier,
+      versionCode: BUILD_NUMBER,
       adaptiveIcon: {
         backgroundColor: '#EF8E34',
         foregroundImage: './assets/images/android-icon-foreground.png',

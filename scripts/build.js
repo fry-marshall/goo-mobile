@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
+const BUILD_NUMBER_FILE = path.join(ROOT, 'build-number.json');
 
 // Staging is the store app (rentals.goo.app, production Firebase files) talking to the
 // staging API, like the eas.json `testflight` profile: no separate Firebase app to keep.
@@ -57,7 +58,13 @@ function planBuild({ platform, environment, env, exists, gradleProperties, extra
 
   if (platform === 'ios') {
     // Signing and upload go through Xcode (Product > Archive), with the Apple account set there.
-    return { env: buildEnv, steps: [{ cmd: prebuild }, { cmd: ['xed', 'ios'] }], output: null };
+    // Every iOS archive goes to App Store Connect (TestFlight for staging): a new build number.
+    return {
+      env: buildEnv,
+      steps: [{ cmd: prebuild }, { cmd: ['xed', 'ios'] }],
+      output: null,
+      bumpBuildNumber: true,
+    };
   }
 
   if (environment === 'staging') {
@@ -68,6 +75,8 @@ function planBuild({ platform, environment, env, exists, gradleProperties, extra
         { cmd: ['./gradlew', 'assembleRelease', ...extraArgs], cwd: 'android' },
       ],
       output: 'android/app/build/outputs/apk/release/app-release.apk',
+      // The staging APK is installed by hand, never sent to Google Play: same number.
+      bumpBuildNumber: false,
     };
   }
 
@@ -92,7 +101,21 @@ function planBuild({ platform, environment, env, exists, gradleProperties, extra
       { cmd: ['./gradlew', 'bundleRelease', ...extraArgs], cwd: 'android' },
     ],
     output: 'android/app/build/outputs/bundle/release/app-release.aab',
+    bumpBuildNumber: true,
   };
+}
+
+/**
+ * The build-number.json content with the number plus one.
+ * @param {string} content
+ */
+function nextBuildNumber(content) {
+  const current = JSON.parse(content).buildNumber;
+  if (!Number.isInteger(current) || current < 1) {
+    throw new Error(`Numéro de build invalide dans build-number.json : ${current}`);
+  }
+  const next = current + 1;
+  return { next, content: `${JSON.stringify({ buildNumber: next }, null, 2)}\n` };
 }
 
 function readGradleProperties() {
@@ -118,7 +141,15 @@ function main() {
     console.error(`\n✖ ${plan.error}\n`);
     process.exit(1);
   }
-  console.log(`\n▶ Build ${platform} ${environment} (${plan.env.EXPO_PUBLIC_API_URL})\n`);
+  let buildNumber = JSON.parse(fs.readFileSync(BUILD_NUMBER_FILE, 'utf8')).buildNumber;
+  if (plan.bumpBuildNumber) {
+    const bumped = nextBuildNumber(fs.readFileSync(BUILD_NUMBER_FILE, 'utf8'));
+    fs.writeFileSync(BUILD_NUMBER_FILE, bumped.content);
+    buildNumber = bumped.next;
+  }
+  console.log(
+    `\n▶ Build ${platform} ${environment} n° ${buildNumber} (${plan.env.EXPO_PUBLIC_API_URL})\n`,
+  );
   for (const step of plan.steps) {
     const [cmd, ...args] = step.cmd;
     const result = spawnSync(cmd, args, {
@@ -128,10 +159,13 @@ function main() {
     });
     if (result.status !== 0) process.exit(result.status ?? 1);
   }
+  if (plan.bumpBuildNumber) {
+    console.log(`\nℹ Numéro de build passé à ${buildNumber} : pense à commiter build-number.json.`);
+  }
   if (plan.output) console.log(`\n✔ Fichier prêt : ${path.join(ROOT, plan.output)}\n`);
   else console.log('\n✔ Projet iOS prêt. Dans Xcode : Product > Archive, puis Distribute App.\n');
 }
 
 if (require.main === module) main();
 
-module.exports = { planBuild };
+module.exports = { planBuild, nextBuildNumber };

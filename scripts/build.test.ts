@@ -1,5 +1,5 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { planBuild } = require('./build');
+const { planBuild, nextBuildNumber } = require('./build');
 
 const SIGNING = [
   'GOO_UPLOAD_STORE_FILE=/Users/me/goo-upload.jks',
@@ -79,5 +79,28 @@ describe('planBuild', () => {
   it('rejects an unknown platform or environment', () => {
     expect(planBuild({ ...base, platform: 'web', environment: 'prod' }).error).toBeDefined();
     expect(planBuild({ ...base, platform: 'android', environment: 'dev' }).error).toBeDefined();
+  });
+
+  it('adds 1 to the build number for the store builds only', () => {
+    const bumps = (platform: string, environment: string) =>
+      planBuild({ ...base, platform, environment }).bumpBuildNumber;
+    expect(bumps('android', 'prod')).toBe(true);
+    expect(bumps('ios', 'prod')).toBe(true);
+    expect(bumps('ios', 'staging')).toBe(true);
+    expect(bumps('android', 'staging')).toBe(false);
+  });
+});
+
+describe('nextBuildNumber', () => {
+  it('adds 1 and keeps the file format', () => {
+    expect(nextBuildNumber('{\n  "buildNumber": 8\n}\n')).toEqual({
+      next: 9,
+      content: '{\n  "buildNumber": 9\n}\n',
+    });
+  });
+
+  it('refuses a number that is not a positive integer', () => {
+    expect(() => nextBuildNumber('{"buildNumber": "8"}')).toThrow(/invalide/);
+    expect(() => nextBuildNumber('{}')).toThrow(/invalide/);
   });
 });
