@@ -49,6 +49,8 @@ Shared rules: envelope and ApiError (code from the API), four data states, offli
 | `src/components/shot-tile.tsx`                       | component |
 | `src/components/sheet.test.tsx`                      | test      |
 | `src/components/sheet.tsx`                           | component |
+| `src/components/staging-badge.test.tsx`              | test      |
+| `src/components/staging-badge.tsx`                   | component |
 | `src/components/skeleton.tsx`                        | component |
 | `src/components/stepper.tsx`                         | component |
 | `src/components/text.tsx`                            | component |

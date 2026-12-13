@@ -4,12 +4,14 @@ import { type ErrorBoundaryProps, Stack, useRootNavigationState, useRouter } fro
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { queryClient } from '@/api/query-client';
 import { ErrorState } from '@/components/error-state';
 import { InAppBanner } from '@/components/in-app-banner';
 import { OfflineBanner } from '@/components/offline-banner';
+import { StagingBadge } from '@/components/staging-badge';
 import { Toast } from '@/components/toast';
 import { reportError } from '@/features/monitoring/monitoring';
 import { useScreenTracking } from '@/features/monitoring/use-screen-tracking';
@@ -100,29 +102,32 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <View style={styles.root}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={status === 'locked'}>
-            <Stack.Screen name="unlock" />
-          </Stack.Protected>
-          <Stack.Protected guard={status !== 'locked'}>
-            <Stack.Screen name="(public)" />
-            <Stack.Protected guard={status === 'signedIn'}>
-              <Stack.Screen name="(private)" />
+      <KeyboardProvider>
+        <View style={styles.root}>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Protected guard={status === 'locked'}>
+              <Stack.Screen name="unlock" />
             </Stack.Protected>
-          </Stack.Protected>
-          {/* Locked, "Code oublié ?" goes through the SMS code and the new PIN screens. */}
-          <Stack.Protected guard={status === 'signedOut' || status === 'locked'}>
-            <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <SafeAreaView edges={['top']} pointerEvents="none" style={styles.banner}>
-          <OfflineBanner />
-        </SafeAreaView>
-        <Notifications />
-        <Toast />
-      </View>
+            <Stack.Protected guard={status !== 'locked'}>
+              <Stack.Screen name="(public)" />
+              <Stack.Protected guard={status === 'signedIn'}>
+                <Stack.Screen name="(private)" />
+              </Stack.Protected>
+            </Stack.Protected>
+            {/* Locked, "Code oublié ?" goes through the SMS code and the new PIN screens. */}
+            <Stack.Protected guard={status === 'signedOut' || status === 'locked'}>
+              <Stack.Screen name="(auth)" />
+            </Stack.Protected>
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <SafeAreaView edges={['top']} pointerEvents="none" style={styles.banner}>
+            <OfflineBanner />
+          </SafeAreaView>
+          <Notifications />
+          <Toast />
+          <StagingBadge />
+        </View>
+      </KeyboardProvider>
     </QueryClientProvider>
   );
 }
