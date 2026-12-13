@@ -1,4 +1,4 @@
-import { APP_VERSION, buildConfig, getAppVariant } from './app.config';
+import { APP_VERSION, BUILD_NUMBER, buildConfig, getAppVariant } from './app.config';
 
 describe('app config', () => {
   it('uses rentals.goo.app on iOS and Android in production', () => {
@@ -23,6 +23,14 @@ describe('app config', () => {
     for (const variant of ['development', 'staging', 'production']) {
       expect(buildConfig({}, { APP_VARIANT: variant }).version).toBe('1.0.0');
     }
+  });
+
+  it('takes the iOS build number and the Android versionCode from build-number.json', () => {
+    const config = buildConfig({}, { APP_VARIANT: 'production' });
+
+    expect(Number.isInteger(BUILD_NUMBER)).toBe(true);
+    expect(config.ios?.buildNumber).toBe(String(BUILD_NUMBER));
+    expect(config.android?.versionCode).toBe(BUILD_NUMBER);
   });
 
   it('defaults to development and rejects an unknown variant', () => {

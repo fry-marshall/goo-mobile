@@ -41,5 +41,8 @@ Autres commandes :
 Le fichier sort dans `android/app/build/outputs/bundle/release/app-release.aab`.
 
 - `google-services.json` doit couvrir le package `rentals.goo.app` ; il n'est jamais commité.
-- `versionCode` vaut 1 pour le premier envoi ; il faudra l'augmenter à chaque nouvel envoi sur Google Play.
+- Numéro de build (`versionCode` Android et `buildNumber` iOS) : un seul compteur, dans `build-number.json`.
+  `npm run build:android:prod`, `build:ios:prod` et `build:ios:staging` l'augmentent de 1 avant de construire
+  (Google Play et App Store Connect refusent un numéro déjà envoyé). L'APK de staging garde le numéro actuel.
+  Commiter `build-number.json` après le build.
 - Le premier .aab s'envoie à la main dans la Play Console (Tests internes).
