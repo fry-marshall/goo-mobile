@@ -60,6 +60,7 @@ module.exports = {
     // No native module under Jest: the package's own in-memory mock.
     '^@react-native-async-storage/async-storage$':
       '@react-native-async-storage/async-storage/jest/async-storage-mock',
+    '^react-native-keyboard-controller$': 'react-native-keyboard-controller/jest',
     '^@react-native-firebase/messaging$':
       '<rootDir>/src/test/mocks/react-native-firebase-messaging.ts',
     '^@react-native-firebase/analytics$':

@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { type ReactNode, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/back-button';
 import { usePullToRefresh } from '@/components/pull-to-refresh';
@@ -37,6 +38,8 @@ export function Screen({
   refreshable = !keyboardAware,
 }: ScreenProps) {
   const refreshControl = usePullToRefresh();
+  const insets = useSafeAreaInsets();
+  const [footerHeight, setFooterHeight] = useState(0);
   const content = (
     <>
       {title ? (
@@ -55,29 +58,43 @@ export function Screen({
       {children}
     </>
   );
-  const body = scroll ? (
-    <ScrollView
-      refreshControl={refreshable ? refreshControl : undefined}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      {content}
-    </ScrollView>
-  ) : (
+  const scrollProps = {
+    refreshControl: refreshable ? refreshControl : undefined,
+    showsVerticalScrollIndicator: false,
+    contentContainerStyle: styles.content,
+    keyboardShouldPersistTaps: 'handled' as const,
+  };
+  // Forms: the touched field scrolls above the keyboard and the footer, on Android too, where
+  // the app draws edge to edge and the window is no longer resized for the keyboard (Shallmar, 13/12).
+  const body = !scroll ? (
     <View style={[styles.content, styles.fill]}>{content}</View>
+  ) : keyboardAware ? (
+    <KeyboardAwareScrollView {...scrollProps} bottomOffset={footerHeight + spacing.lg}>
+      {content}
+    </KeyboardAwareScrollView>
+  ) : (
+    <ScrollView {...scrollProps}>{content}</ScrollView>
   );
+  const footerView = footer ? (
+    <View
+      style={styles.footer}
+      onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+    >
+      {footer}
+    </View>
+  ) : null;
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.container, grey ? styles.grey : null]}>
-      <KeyboardAvoidingView
-        enabled={keyboardAware}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.fill}
-      >
-        {body}
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
-      </KeyboardAvoidingView>
+      {body}
+      {footerView && keyboardAware ? (
+        // Lifted onto the keyboard; the bottom safe area is under the keyboard then.
+        <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
+          {footerView}
+        </KeyboardStickyView>
+      ) : (
+        footerView
+      )}
     </SafeAreaView>
   );
 }
