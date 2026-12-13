@@ -471,7 +471,6 @@ Build, lint, CI, MSW server, envelope helpers, data factories. `src/api/generate
 | `assets/images/android-icon-monochrome.png`           | other |
 | `assets/images/favicon.png`                           | other |
 | `assets/images/icon.png`                              | other |
-| `assets/images/splash-icon.png`                       | other |
 | `assets/operators/djamo.png`                          | other |
 | `assets/operators/moov.png`                           | other |
 | `assets/operators/mtn.png`                            | other |

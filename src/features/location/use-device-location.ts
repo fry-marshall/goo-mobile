@@ -9,6 +9,8 @@ export type LocationPermission = 'unknown' | 'granted' | 'denied';
 export type DeviceLocationState = {
   location: DeviceLocation | null;
   permission: LocationPermission;
+  /** Allowed, and the phone is still finding where it is. */
+  locating: boolean;
   request: () => Promise<DeviceLocation | null>;
 };
 
@@ -23,10 +25,27 @@ async function currentPosition(): Promise<DeviceLocation | null> {
   }
 }
 
-/** The phone's position when the user allowed it; a refusal is never an error. */
+/** The position the phone already knows, at once (null when it has none, or a too old one). */
+async function lastKnownPosition(): Promise<DeviceLocation | null> {
+  try {
+    const last = await Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS });
+    return last ? { latitude: last.coords.latitude, longitude: last.coords.longitude } : null;
+  } catch {
+    return null;
+  }
+}
+
+const LAST_KNOWN_MAX_AGE_MS = 10 * 60 * 1000;
+
+/**
+ * The phone's position when the user allowed it; a refusal is never an error. The permission is
+ * known at once: finding the position can take seconds on Android, and nothing waits for it
+ * but the place of the cars (Shallmar, 13/12).
+ */
 export function useDeviceLocation(): DeviceLocationState {
   const [location, setLocation] = useState<DeviceLocation | null>(null);
   const [permission, setPermission] = useState<LocationPermission>('unknown');
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -34,10 +53,19 @@ export function useDeviceLocation(): DeviceLocationState {
       const { granted } = await Location.getForegroundPermissionsAsync().catch(() => ({
         granted: false,
       }));
-      const position = granted ? await currentPosition() : null;
       if (!active) return;
-      setLocation(position);
-      setPermission(granted ? 'granted' : 'denied');
+      if (!granted) {
+        setPermission('denied');
+        return;
+      }
+      setLocating(true);
+      setPermission('granted');
+      const last = await lastKnownPosition();
+      if (active && last) setLocation(last);
+      const position = await currentPosition();
+      if (!active) return;
+      if (position) setLocation(position);
+      setLocating(false);
     })();
     return () => {
       active = false;
@@ -58,5 +86,5 @@ export function useDeviceLocation(): DeviceLocationState {
     return position;
   }, []);
 
-  return { location, permission, request };
+  return { location, permission, locating, request };
 }

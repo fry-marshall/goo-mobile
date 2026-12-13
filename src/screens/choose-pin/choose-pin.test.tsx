@@ -114,7 +114,7 @@ async function openChoosePin(purpose: 'signup' | 'reset_pin' = 'signup') {
   const user = userEvent.setup();
   const router = await renderRoutes(ROUTES, { initialUrl: '/choose-pin' });
   await screen.findByRole('header', { name: 'Choisissez votre code secret' });
-  return { user, router };
+  return { user, router, queryClient: router.queryClient };
 }
 
 describe('3. Sign in, create an account — ChoosePinScreen', () => {
@@ -247,6 +247,39 @@ describe('3. Sign in, create an account — ChoosePinScreen', () => {
         await screen.findByRole('header', { name: 'Ouvrir avec votre doigt ?' }),
       ).toBeOnTheScreen();
       expect(router.getPathname()).toBe('/biometrics');
+    });
+  });
+
+  describe('opens the home screen of a new account at once, without waiting for its rentals (Shallmar, 13/12)', () => {
+    it('knows right after the sign up that the new account has no rentals', async () => {
+      const { user, queryClient } = await openChoosePin();
+      await pressDigits(user, '4825');
+      await screen.findByRole('header', { name: 'Retapez votre code secret' });
+
+      await pressDigits(user, '4825');
+      await screen.findByText('Accueil');
+
+      expect(queryClient.getQueryData(['/rentals/me'])).toEqual({
+        as_renter: [],
+        as_owner: [],
+        summary: {
+          to_pay: { count: 0, total: 0 },
+          to_answer: { count: 0, owner_amount_total: 0 },
+          keys_today: [],
+        },
+      });
+    });
+
+    it('still asks the API for the rentals of an account that already exists', async () => {
+      server.use(http.post(api('/auth/pin'), () => ok(makeTokens())));
+      const { user, queryClient } = await openChoosePin('reset_pin');
+      await pressDigits(user, '4825');
+      await screen.findByRole('header', { name: 'Retapez votre code secret' });
+
+      await pressDigits(user, '4825');
+      await screen.findByText('Accueil');
+
+      expect(queryClient.getQueryData(['/rentals/me'])).toBeUndefined();
     });
   });
 });

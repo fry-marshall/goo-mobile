@@ -31,9 +31,10 @@ import { colors, fontSize, sizes, spacing } from '@/theme';
 export function HomeScreen() {
   const refreshControl = usePullToRefresh();
   const isSignedIn = useSessionStore((state) => state.status === 'signedIn');
-  const { location, permission, request } = useDeviceLocation();
-  // The count waits for the permission answer, so it is asked once, around the right point.
-  const countReady = permission !== 'unknown';
+  const { location, permission, locating, request } = useDeviceLocation();
+  // The count waits for the permission answer and a first position, so it is asked around the
+  // right point; the panel itself never waits for the position (Shallmar, 13/12).
+  const countReady = permission !== 'unknown' && (!locating || location !== null);
   const freeCars = useFreeVehiclesCount(location, countReady);
   const rentals = useHomeRentals(isSignedIn);
   const me = useMe(isSignedIn);
@@ -95,7 +96,7 @@ export function HomeScreen() {
       <View style={styles.panel}>
         <HomeHeader
           area={banner.area}
-          hasLocation={location !== null}
+          hasLocation={location !== null || locating}
           onAskLocation={() => void request()}
           avatar={avatar}
           topInset={insets.top}

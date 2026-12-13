@@ -4,7 +4,9 @@ import { Linking } from 'react-native';
 
 import HomeRoute from '@/app/(public)/index';
 import type { UserRentalsResponseDto } from '@/api/generated/model';
+import { seedNewAccountRentals } from '@/features/home/use-home-rentals';
 import { formatAmount, formatSignedAmount } from '@/lib/format';
+import { createTestQueryClient } from '@/test/render';
 import { api, fail, ok } from '@/test/envelope';
 import {
   makeOwnerRental,
@@ -24,6 +26,7 @@ type LocationMock = {
   getForegroundPermissionsAsync: jest.Mock;
   requestForegroundPermissionsAsync: jest.Mock;
   getCurrentPositionAsync: jest.Mock;
+  getLastKnownPositionAsync: jest.Mock;
 };
 
 const mockLocationState: { permission: Permission; answer: Permission } = {
@@ -201,6 +204,32 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(count?.url.searchParams.get('lat')).toBe('5.3599');
       expect(count?.url.searchParams.get('lng')).toBe('-3.9877');
       expect(count?.url.searchParams.get('limit')).toBe('0');
+    });
+
+    it('shows "Trouver une voiture" at once while the phone is still finding its position (Shallmar, 13/12)', async () => {
+      mockLocationState.permission = 'granted';
+      Location.getCurrentPositionAsync.mockImplementationOnce(() => new Promise(() => undefined));
+      Location.getLastKnownPositionAsync.mockResolvedValueOnce(null);
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByRole('button', { name: 'Trouver une voiture' })).toBeOnTheScreen();
+      expect(screen.getByText('Des voitures près de vous')).toBeOnTheScreen();
+      expect(
+        screen.queryByRole('button', { name: 'Voir les plus proches de moi' }),
+      ).not.toBeOnTheScreen();
+    });
+
+    it('starts from the last known position of the phone, without waiting for a new one', async () => {
+      mockLocationState.permission = 'granted';
+      freeCars(124, 'Cocody');
+      Location.getCurrentPositionAsync.mockImplementationOnce(() => new Promise(() => undefined));
+
+      await renderRoutes(HOME_ROUTES);
+
+      expect(await screen.findByText('Cocody')).toBeOnTheScreen();
+      const count = countRequests().find((request) => request.url.searchParams.has('lat'));
+      expect(count?.url.searchParams.get('lat')).toBe('5.3599');
     });
 
     it('"Trouver une voiture" opens the choice of the day', async () => {
@@ -395,6 +424,16 @@ describe('1. Opening and visitor home — HomeScreen', () => {
       expect(await screen.findByText('Cocody')).toBeOnTheScreen();
       expect(screen.queryByText('124')).not.toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Trouver une voiture' })).toBeOnTheScreen();
+    });
+
+    it('shows "Trouver une voiture" at once after a sign up, while the rentals are asked again (Shallmar, 13/12)', async () => {
+      server.use(http.get(api('/rentals/me'), () => new Promise<Response>(() => undefined)));
+      const queryClient = createTestQueryClient();
+      seedNewAccountRentals(queryClient);
+
+      await renderRoutes(HOME_ROUTES, { queryClient });
+
+      expect(await screen.findByRole('button', { name: 'Trouver une voiture' })).toBeOnTheScreen();
     });
   });
 

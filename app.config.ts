@@ -120,10 +120,11 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
       [
         'expo-splash-screen',
         {
-          // Prototype splash: GoO and its tagline on orange.
-          backgroundColor: '#FF8800',
-          image: './assets/images/splash-icon.png',
-          imageWidth: 265,
+          // The app icon: the white steering wheel on the same orange (Shallmar, 13/12). Android 12+
+          // shows the splash image in a round mask, as the adaptive icon: the same picture fits it.
+          backgroundColor: '#EF8E34',
+          image: './assets/images/android-icon-foreground.png',
+          imageWidth: 200,
         },
       ],
     ],

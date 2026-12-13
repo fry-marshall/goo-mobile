@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { colors, fontSize, radii, sizes, spacing } from '@/theme';
@@ -34,11 +34,10 @@ export function Sheet({
 }: SheetProps) {
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      {/* The keyboard pushes the sheet up, so a field in it (« Où ») stays in sight. */}
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.root}
-      >
+      {/* The keyboard pushes the sheet up as soon as it opens, so a field in it (« Où ») and
+          what comes under it stay in sight. Android draws edge to edge: the window is no longer
+          resized for the keyboard, so the sheet is lifted there too (Shallmar, 13/12). */}
+      <KeyboardAvoidingView behavior="padding" testID="sheet-keyboard" style={styles.root}>
         {showClose ? (
           <Pressable
             accessible={false}
