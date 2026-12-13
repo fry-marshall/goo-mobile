@@ -51,7 +51,7 @@ describe('app config', () => {
     expect(buildConfig({}, {}).runtimeVersion).toEqual({ policy: 'fingerprint' });
   });
 
-  it('uses the GoO icon and the orange splash of the prototype', () => {
+  it('uses the GoO icon, and the same steering wheel on the same orange for the splash (Shallmar, 13/12)', () => {
     const config = buildConfig({}, { APP_VARIANT: 'production' });
 
     expect(config.icon).toBe('./assets/images/icon.png');
@@ -63,8 +63,8 @@ describe('app config', () => {
     expect(splash).toEqual([
       'expo-splash-screen',
       expect.objectContaining({
-        backgroundColor: '#FF8800',
-        image: './assets/images/splash-icon.png',
+        backgroundColor: '#EF8E34',
+        image: './assets/images/android-icon-foreground.png',
       }),
     ]);
   });

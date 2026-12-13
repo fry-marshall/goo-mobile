@@ -1,6 +1,6 @@
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { DeviceEventEmitter, Platform, Pressable, View } from 'react-native';
 
 import { Sheet } from '@/components/sheet';
 import { Text } from '@/components/text';
@@ -121,5 +121,33 @@ describe('Common rules — Sheet', () => {
 
       expect(screen.getByText('Jours : 28 nov.')).toBeOnTheScreen();
     });
+  });
+
+  describe('rises above the keyboard as soon as it opens, on Android as on iPhone (Shallmar, 13/12)', () => {
+    it.each(['ios', 'android'] as const)(
+      'lifts the sheet by the keyboard height on %s',
+      async (os) => {
+        jest.replaceProperty(Platform, 'OS', os);
+
+        await render(
+          <Sheet title="Où ?" onClose={jest.fn()}>
+            <Text>Lieu</Text>
+          </Sheet>,
+        );
+
+        await fireEvent(screen.getByTestId('sheet-keyboard'), 'layout', {
+          persist: () => undefined,
+          nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
+        });
+        await act(async () => {
+          const keyboard = {
+            endCoordinates: { screenX: 0, screenY: 500, width: 400, height: 300 },
+          };
+          DeviceEventEmitter.emit(os === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', keyboard);
+        });
+
+        expect(screen.getByTestId('sheet-keyboard')).toHaveStyle({ paddingBottom: 300 });
+      },
+    );
   });
 });

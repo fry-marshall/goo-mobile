@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
@@ -22,6 +23,7 @@ import { PIN_LENGTH, isEasyPin } from '@/features/auth/pin-rules';
 import { useResetPin } from '@/features/auth/use-reset-pin';
 import { useSignUp } from '@/features/auth/use-sign-up';
 import { getErrorMessage } from '@/features/errors/messages';
+import { seedNewAccountRentals } from '@/features/home/use-home-rentals';
 import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { useSessionStore } from '@/features/session/session-store';
 import { colors, fontSize, lineHeight, spacing } from '@/theme';
@@ -43,6 +45,7 @@ function signupBody(otpToken: string, profile: SignupProfile, pin: string): Sign
 
 export function ChoosePinScreen() {
   const signIn = useSessionStore((state) => state.signIn);
+  const queryClient = useQueryClient();
   const signUp = useSignUp();
   const resetPin = useResetPin();
   const [step, setStep] = useState<Step>('new');
@@ -72,6 +75,7 @@ export function ChoosePinScreen() {
         const created = await signUp.mutateAsync({ data: signupBody(otpToken, profile, pin) });
         tokens = created;
         name = created.user.first_name ?? created.user.company_name ?? null;
+        seedNewAccountRentals(queryClient);
       }
       await signIn(tokens, { phone, displayName: name });
       const kind = await getBiometryKind().catch(() => null);
