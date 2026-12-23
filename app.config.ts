@@ -62,6 +62,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
         LSApplicationQueriesSchemes: ['whatsapp'],
         // FCM wakes the app for data pushes (BADGE_UPDATE).
         UIBackgroundModes: ['remote-notification'],
+        // Only standard encryption (HTTPS, iOS keychain): no export compliance question per build.
+        ITSAppUsesNonExemptEncryption: false,
       },
       // Firebase config files are EAS file environment variables, never committed.
       ...(env.GOOGLE_SERVICE_INFO_PLIST
@@ -101,18 +103,17 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
         {
           locationWhenInUsePermission:
             'GoO utilise votre position pour vous montrer les voitures près de chez vous.',
+          // Position only while the app is open, and no motion: `false` removes the iOS key, which
+          // the plugin otherwise fills with a default English text.
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          locationFullAccuracyPermission: false,
+          motionUsagePermission: false,
         },
       ],
       [
         'expo-local-authentication',
         { faceIDPermission: "GoO utilise Face ID pour ouvrir l'app sans taper votre code secret." },
-      ],
-      [
-        'expo-location',
-        {
-          locationWhenInUsePermission:
-            'GoO utilise votre position pour vous montrer les voitures près de vous.',
-        },
       ],
       [
         'expo-image-picker',
@@ -121,6 +122,8 @@ export function buildConfig(config: Partial<ExpoConfig>, env: Env): ExpoConfig {
             "GoO utilise l'appareil photo pour les photos de votre voiture et de vos papiers.",
           photosPermission:
             'GoO utilise vos photos pour les photos de votre voiture et de vos papiers.',
+          // Photos only, never video. Also blocks RECORD_AUDIO on Android.
+          microphonePermission: false,
         },
       ],
       [
