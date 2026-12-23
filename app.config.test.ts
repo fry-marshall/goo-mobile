@@ -76,4 +76,53 @@ describe('app config', () => {
       }),
     ]);
   });
+
+  describe('iOS permissions', () => {
+    const plugins = buildConfig({}, { APP_VARIANT: 'production' }).plugins ?? [];
+    const optionsOf = (name: string) =>
+      plugins.flatMap((plugin) => (Array.isArray(plugin) && plugin[0] === name ? [plugin[1]] : []));
+
+    it('declares each plugin once: Expo ignores a second declaration', () => {
+      const names = plugins.map((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin));
+
+      expect(names).toEqual([...new Set(names)]);
+    });
+
+    it('asks for the position only while the app is open, and never for motion', () => {
+      expect(optionsOf('expo-location')).toEqual([
+        {
+          locationWhenInUsePermission:
+            'GoO utilise votre position pour vous montrer les voitures près de chez vous.',
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          locationFullAccuracyPermission: false,
+          motionUsagePermission: false,
+        },
+      ]);
+    });
+
+    it('asks for the camera and the photos in French, never for the microphone', () => {
+      expect(optionsOf('expo-image-picker')).toEqual([
+        {
+          cameraPermission:
+            "GoO utilise l'appareil photo pour les photos de votre voiture et de vos papiers.",
+          photosPermission:
+            'GoO utilise vos photos pour les photos de votre voiture et de vos papiers.',
+          microphonePermission: false,
+        },
+      ]);
+    });
+
+    it('asks for Face ID in French', () => {
+      expect(optionsOf('expo-local-authentication')).toEqual([
+        { faceIDPermission: "GoO utilise Face ID pour ouvrir l'app sans taper votre code secret." },
+      ]);
+    });
+  });
+
+  it('declares only exempt encryption to the App Store', () => {
+    const config = buildConfig({}, { APP_VARIANT: 'production' });
+
+    expect(config.ios?.infoPlist?.ITSAppUsesNonExemptEncryption).toBe(false);
+  });
 });
